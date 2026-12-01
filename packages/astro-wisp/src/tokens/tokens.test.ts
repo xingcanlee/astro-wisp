@@ -61,6 +61,7 @@ describe('生成', () => {
     expect(css).toContain('color-scheme: light dark;');
     expect(css).toContain('accent-color: var(--wisp-accent);');
     expect(css).toContain('--wisp-bg: light-dark(#fcfcfb, #111214);');
+    expect(css).toContain('--wisp-inline-code-bg: light-dark(#ececec, #262729);');
     expect(css).toContain(':root:has(> head > meta[name="color-scheme"][content="dark"])');
     expect(css).toContain(':root:has(> head > meta[name="color-scheme"][content="light"])');
     expect(css).toContain('--wisp-sem-q: var(--wisp-hue-blue);');
@@ -115,7 +116,13 @@ describe('覆盖调色板', () => {
     expect(p.color.base.accent).toEqual({ light: '#0a5c36', dark: '#5ad19a' });
     expect(p.color.base.fg).toEqual(palette.color.base.fg);
     expect(Object.keys(p.color.hue)).toEqual(Object.keys(palette.color.hue));
-    expect(genTokens(p)).toContain('--wisp-accent: light-dark(#0a5c36, #5ad19a);');
+    const tokensCss = genTokens(p);
+    expect(tokensCss).toContain('--wisp-accent: light-dark(#0a5c36, #5ad19a);');
+    expect(tokensCss).toContain('--wisp-inline-code-bg: light-dark(#ececec, #262729);');
+    const customBg = mergePalette({
+      color: { base: { bg: { light: '#ffffff', dark: '#000000' } } },
+    });
+    expect(genTokens(customBg)).toContain('--wisp-inline-code-bg: light-dark(#efefef, #171717);');
   });
   it('数组整体替换', () => {
     const p = mergePalette({ font: { sans: ['Inter'] } });
@@ -175,7 +182,7 @@ describe('覆盖调色板', () => {
 describe('对比度', () => {
   it('全部 ≥ 4.5', () => {
     const rows = checkContrast();
-    expect(rows.length).toBe(2 * (3 + 24));
+    expect(rows.length).toBe(2 * (4 + 24));
     expect(rows.filter((r) => !r.pass)).toEqual([]);
   });
   it('mixSrgb 支持 #rgb、#rrggbbaa 与 oklch(...) 并夹紧通道', () => {

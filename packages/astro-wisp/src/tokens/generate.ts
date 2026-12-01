@@ -1,3 +1,4 @@
+import { formatHex, rgb } from 'culori';
 import { FONT_STACK_VARS } from './font-vars';
 import { hueNamesOf, palette as defaultPalette, type Palette } from './palette';
 
@@ -39,6 +40,24 @@ const stack = (fs: string[]) =>
 /** Pele 的面积图 / 饼图填充：描边色混入背景，避免调色板重调后变成深色墨块。 */
 export const PELE_FILL_STROKE_PERCENT = { light: 58, dark: 40 } as const;
 
+/** 行内代码浅底：按主题将前景色混入纸底，编译期预算出静态十六进制色，避免 CSS color-mix 降级回退成 fg。 */
+export const INLINE_CODE_BG_FG_PERCENT = { light: 7, dark: 10 } as const;
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+export const mixSrgb = (a: string, b: string, aPercent: number): string => {
+  const ca = rgb(a);
+  const cb = rgb(b);
+  if (!ca || !cb) throw new Error(`无法解析颜色: ${!ca ? a : b}`);
+  const weight = aPercent / 100;
+  return formatHex({
+    mode: 'rgb',
+    r: clamp01(ca.r * weight + cb.r * (1 - weight)),
+    g: clamp01(ca.g * weight + cb.g * (1 - weight)),
+    b: clamp01(ca.b * weight + cb.b * (1 - weight)),
+  });
+};
+
 function indentLines(text: string, spaces = 2): string {
   const pad = ' '.repeat(spaces);
   return text
@@ -52,6 +71,17 @@ function lightDarkVars(p: Palette): string {
   for (const [k, v] of Object.entries(p.color.base)) {
     lines.push(`  --wisp-${k}: light-dark(${v.light}, ${v.dark});`);
   }
+  const inlineCodeLight = mixSrgb(
+    p.color.base.fg.light,
+    p.color.base.bg.light,
+    INLINE_CODE_BG_FG_PERCENT.light,
+  );
+  const inlineCodeDark = mixSrgb(
+    p.color.base.fg.dark,
+    p.color.base.bg.dark,
+    INLINE_CODE_BG_FG_PERCENT.dark,
+  );
+  lines.push(`  --wisp-inline-code-bg: light-dark(${inlineCodeLight}, ${inlineCodeDark});`);
   for (const [k, v] of Object.entries(p.color.hue)) {
     lines.push(`  --wisp-hue-${k}: light-dark(${v.stroke.light}, ${v.stroke.dark});`);
     lines.push(`  --wisp-hue-${k}-fill: light-dark(${v.fill.light}, ${v.fill.dark});`);

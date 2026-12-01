@@ -508,10 +508,7 @@
   font-weight: 400;
   padding: 0.125em 0.3em;
   border-radius: 3px;
-  background-color: light-dark(
-    color-mix(in srgb, var(--wisp-fg) 7%, var(--wisp-bg)),
-    color-mix(in srgb, var(--wisp-fg) 10%, var(--wisp-bg))
-  );
+  background-color: var(--wisp-inline-code-bg);
   color: var(--wisp-fg);
   overflow-wrap: anywhere;
   -webkit-box-decoration-break: clone;
@@ -869,7 +866,6 @@
   color: inherit;
   font-size: 0.85em;
   padding: 0.075em 0.25em;
-  background-color: var(--wisp-code-bg);
 }
 .prose section[data-footnotes] a:not([data-footnote-backref]) {
   color: var(--wisp-muted);

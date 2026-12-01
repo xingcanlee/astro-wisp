@@ -139,7 +139,7 @@ components:
     typography: '{typography.code}'
     rounded: '{rounded.box}'
   inline-code:
-    backgroundColor: 'light-dark(color-mix(in srgb, fg 7%, paper), color-mix(in srgb, fg 10%, paper))'
+    backgroundColor: 'light-dark(#ececec, #262729) (--wisp-inline-code-bg)'
     textColor: '{colors.ink}'
     rounded: '{rounded.mark}'
     padding: '0.125em 0.3em'
@@ -201,7 +201,7 @@ The site uses a restrained palette: cool paper white paired with charcoal ink an
 - **Muted** (`muted` `#5c6067`): metadata, captions, table headers, and inactive TOC labels; maintains ≥ 4.5:1 contrast against `paper`.
 - **Subtle** (`subtle` `#8b9098`): strictly non-text cues — dot leaders, code line numbers, list markers, and `/` or `·` delimiters in the running head. Number columns in the home index, archive, series rail, and TOC aid navigation and therefore use `muted`. Because `subtle` does not meet AA body-text contrast, **never use it for readable copy**.
 - **Rule** (`rule` `#dbdbd3` / dark `#2b2d31`): all `1px` dividers and borders.
-- **Surface** (`surface` `#f1f1ed` / `surface-2` `#e7e7e1`): note blocks (`blockquote`), callout containers, disclosure wells, and explainer caption wells. Inline code chips use `color-mix(in srgb, var(--wisp-fg) 7%/10%, var(--wisp-bg))` on paper (`var(--wisp-bg)` when nested inside `details`, `blockquote`, or `.wisp-callout`) so chips stay scannable without looking like buttons.
+- **Surface** (`surface` `#f1f1ed` / `surface-2` `#e7e7e1`): note blocks (`blockquote`), callout containers, disclosure wells, and explainer caption wells. Inline code chips use the precomputed `--wisp-inline-code-bg` token (`7%` / `10%` sRGB mix of `fg` into `paper`, falling back to `var(--wisp-bg)` when nested inside `details`, `blockquote`, or `.wisp-callout`) so chips stay scannable without looking like buttons.
 - **Code background** (`code-bg` `#f6f6f4`): fenced code listing blocks.
 
 ### Categorical inks (8 hues for diagrams & explainers)
