@@ -34,6 +34,11 @@
     width: max-content;
     min-width: 100%;
   }
+  .katex-display > .katex > .katex-html > .tag {
+    color: var(--wisp-muted);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
 
   /* KaTeX 中的分数线、根号线等均使用 currentColor；错误提示使用语义错误色 */
   .katex-error {

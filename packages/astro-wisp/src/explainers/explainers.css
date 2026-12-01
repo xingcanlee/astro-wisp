@@ -194,7 +194,7 @@
   }
   .wisp-explainer__tab-num {
     flex: none;
-    color: var(--wisp-subtle);
+    color: var(--wisp-muted);
     font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
   }

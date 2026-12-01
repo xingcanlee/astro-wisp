@@ -1,12 +1,12 @@
 <mxlibrary>[
  {
-  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"标签\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f4f4f2;strokeColor=#5c6067;strokeWidth=1;fontFamily=Inter;fontSize=14;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"144\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"标签\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f1f1ed;strokeColor=#5c6067;strokeWidth=1;fontFamily=Inter;fontSize=14;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"144\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
   "w": 144,
   "h": 48,
   "title": "节点 · 中性（默认）"
  },
  {
-  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"标签\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f4f4f2;strokeColor=#1d1d1f;strokeWidth=1.25;fontFamily=Inter;fontSize=14;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"144\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"标签\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f1f1ed;strokeColor=#1d1d1f;strokeWidth=1.25;fontFamily=Inter;fontSize=14;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"144\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
   "w": 144,
   "h": 48,
   "title": "强调节点 · 中性"
@@ -192,7 +192,7 @@
   "title": "ML · Add 残差"
  },
  {
-  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"分组名称\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f4f4f2;strokeColor=#e2e2dd;strokeWidth=1.25;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontFamily=Inter;fontSize=12;fontColor=#5c6067;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"320\" height=\"200\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"分组名称\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f1f1ed;strokeColor=#dbdbd3;strokeWidth=1.25;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=4;fontFamily=Inter;fontSize=12;fontColor=#5c6067;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"320\" height=\"200\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
   "w": 320,
   "h": 200,
   "title": "分组容器"
@@ -270,7 +270,7 @@
   "title": "论文 · 门控逐元素乘 ⊗"
  },
  {
-  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"·\" style=\"ellipse;whiteSpace=wrap;html=1;fillColor=#f4f4f2;strokeColor=#5c6067;strokeWidth=1.25;shadow=0;container=0;align=center;verticalAlign=middle;fontFamily=Inter;fontSize=12;fontStyle=1;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"32\" height=\"32\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"·\" style=\"ellipse;whiteSpace=wrap;html=1;fillColor=#f1f1ed;strokeColor=#5c6067;strokeWidth=1.25;shadow=0;container=0;align=center;verticalAlign=middle;fontFamily=Inter;fontSize=12;fontStyle=1;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry width=\"32\" height=\"32\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
   "w": 32,
   "h": 32,
   "title": "论文 · 点积 / 算子圆 ·"
@@ -288,7 +288,7 @@
   "title": "论文 · 路由决策菱形"
  },
  {
-  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=1.25;opacity=50;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"8\" y=\"0\" width=\"144\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"3\" value=\"多头叠卡\" style=\"rounded=1;whiteSpace=wrap;html=1;arcSize=12;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=1.25;opacity=100;shadow=0;container=0;align=center;verticalAlign=middle;fontFamily=Inter;fontSize=12;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"8\" width=\"144\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=1.25;opacity=50;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"8\" y=\"0\" width=\"144\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"3\" value=\"多头叠卡\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=1.25;opacity=100;shadow=0;container=0;align=center;verticalAlign=middle;fontFamily=Inter;fontSize=12;fontColor=#1d1d1f;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"8\" width=\"144\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
   "w": 152,
   "h": 56,
   "title": "论文 · 多头叠卡 (2层)"
@@ -300,7 +300,7 @@
   "title": "论文 · 微缩张量矩阵块 (2×4)"
  },
  {
-  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f4f4f2;strokeColor=#5c6067;strokeWidth=1;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"3\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=2;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"24\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"4\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f4f4f2;strokeColor=#5c6067;strokeWidth=1;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"48\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"5\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=2;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"72\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
+  "xml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/><mxCell id=\"2\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f1f1ed;strokeColor=#5c6067;strokeWidth=1;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"0\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"3\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=2;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"24\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"4\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#f1f1ed;strokeColor=#5c6067;strokeWidth=1;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"48\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell><mxCell id=\"5\" value=\"\" style=\"rounded=1;absoluteArcSize=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#e9f2fb;strokeColor=#2f5783;strokeWidth=2;shadow=0;container=0;\" vertex=\"1\" parent=\"1\"><mxGeometry x=\"72\" y=\"0\" width=\"16\" height=\"48\" as=\"geometry\"/></mxCell></root></mxGraphModel>",
   "w": 88,
   "h": 48,
   "title": "论文 · MoE 专家激活条带 (4槽)"

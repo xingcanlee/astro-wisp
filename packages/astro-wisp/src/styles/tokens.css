@@ -5,9 +5,9 @@
     color-scheme: light dark;
     accent-color: var(--wisp-accent);
     --wisp-bg: light-dark(#fcfcfb, #111214);
-    --wisp-surface: light-dark(#f4f4f2, #18191c);
-    --wisp-surface-2: light-dark(#ebebe7, #202125);
-    --wisp-border: light-dark(#e2e2dd, #2b2d31);
+    --wisp-surface: light-dark(#f1f1ed, #18191c);
+    --wisp-surface-2: light-dark(#e7e7e1, #202125);
+    --wisp-border: light-dark(#dbdbd3, #2b2d31);
     --wisp-fg: light-dark(#1d1d1f, #e6e6e3);
     --wisp-muted: light-dark(#5c6067, #a0a4ab);
     --wisp-subtle: light-dark(#8b9098, #6b7078);
