@@ -355,3 +355,25 @@ test('TOC 链接能跳转到对应标题', async ({ page }) => {
     await expect(target).toBeInViewport();
   }
 });
+
+test('标题锚点点击复制直达链接并切换状态，Callout 与公式编号正常渲染', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const h2 = page.locator('.wisp-post-body > h2[id]').first();
+  const id = (await h2.getAttribute('id'))!;
+  const anchor = h2.locator('a.wisp-heading-anchor');
+  await expect(anchor).toHaveAttribute('href', `#${id}`);
+  await h2.hover();
+  await expect(anchor).toHaveCSS('opacity', '1');
+  await anchor.click();
+  await expect(anchor).toHaveAttribute('data-done', '');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toContain(`#${encodeURIComponent(id)}`);
+
+  await expect(page.locator('.wisp-callout--intuition')).toBeVisible();
+  await expect(page.locator('.wisp-callout--warning')).toBeVisible();
+  await expect(page.locator('.wisp-callout--takeaway')).toBeVisible();
+  await expect(page.locator('.katex-display .tag')).toContainText('(1.1)');
+});

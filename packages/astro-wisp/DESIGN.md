@@ -4,11 +4,11 @@ description: A CJK-first technical blog theme typeset like a bound technical ref
 colors:
   paper: '#fcfcfb'
   paper-dark: '#111214'
-  surface: '#f4f4f2'
+  surface: '#f1f1ed'
   surface-dark: '#18191c'
-  surface-2: '#ebebe7'
+  surface-2: '#e7e7e1'
   surface-2-dark: '#202125'
-  rule: '#e2e2dd'
+  rule: '#dbdbd3'
   rule-dark: '#2b2d31'
   ink: '#1d1d1f'
   ink-dark: '#e6e6e3'
@@ -54,7 +54,7 @@ typography:
     lineHeight: 1.35
   body:
     fontFamily: 'Inter Variable, Noto Sans SC Variable, Wisp CJK Fallback, PingFang SC, HarmonyOS Sans SC, MiSans, Microsoft YaHei, sans-serif'
-    fontSize: '1rem'
+    fontSize: '1rem' # 1rem mobile, 1.0625rem (17px) at >=48rem
     fontWeight: 400
     lineHeight: 1.8
     letterSpacing: '0em'
@@ -100,7 +100,7 @@ typography:
     lineHeight: 1.4
   code:
     fontFamily: 'JetBrains Mono Variable, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-    fontSize: '0.8125rem'
+    fontSize: '0.84375rem'
     fontWeight: 400
     lineHeight: 1.7
 rounded:
@@ -139,7 +139,7 @@ components:
     typography: '{typography.code}'
     rounded: '{rounded.box}'
   inline-code:
-    backgroundColor: '{colors.surface}'
+    backgroundColor: 'light-dark(color-mix(in srgb, fg 7%, paper), color-mix(in srgb, fg 10%, paper))'
     textColor: '{colors.ink}'
     rounded: '{rounded.mark}'
     padding: '0.125em 0.3em'
@@ -200,8 +200,8 @@ The site uses a restrained palette: cool paper white paired with charcoal ink an
 - **Ink** (`ink` `#1d1d1f` / dark `#e6e6e3`): body copy, headings, and framing rules (booktabs top/bottom rules, chapter-end dividers, and `2px` overlines above home section titles).
 - **Muted** (`muted` `#5c6067`): metadata, captions, table headers, and inactive TOC labels; maintains ≥ 4.5:1 contrast against `paper`.
 - **Subtle** (`subtle` `#8b9098`): strictly non-text cues — dot leaders, code line numbers, list markers, and `/` or `·` delimiters in the running head. Number columns in the home index, archive, series rail, and TOC aid navigation and therefore use `muted`. Because `subtle` does not meet AA body-text contrast, **never use it for readable copy**.
-- **Rule** (`rule` `#e2e2dd`): all `1px` dividers and borders.
-- **Surface** (`surface` `#f4f4f2` / `surface-2`): note blocks (`blockquote`), inline code chips, and explainer caption wells.
+- **Rule** (`rule` `#dbdbd3` / dark `#2b2d31`): all `1px` dividers and borders.
+- **Surface** (`surface` `#f1f1ed` / `surface-2` `#e7e7e1`): note blocks (`blockquote`), callout containers, disclosure wells, and explainer caption wells. Inline code chips use `color-mix(in srgb, var(--wisp-fg) 7%/10%, var(--wisp-bg))` on paper (`var(--wisp-bg)` when nested inside `details`, `blockquote`, or `.wisp-callout`) so chips stay scannable without looking like buttons.
 - **Code background** (`code-bg` `#f6f6f4`): fenced code listing blocks.
 
 ### Categorical inks (8 hues for diagrams & explainers)
@@ -260,7 +260,7 @@ All fonts are self-hosted via Astro Fonts API and Fontsource. Inter Latin 400 an
 | ui             | `0.875rem`                                             | Navigation, running head, rail titles, and figure captions.                                                                                                                                                                                                                |
 | ui-small       | `0.8125rem` / 1.5                                      | Rail items, metadata, table headers, and timestamps.                                                                                                                                                                                                                       |
 | label          | `0.75rem`                                              | Number columns and code language tags.                                                                                                                                                                                                                                     |
-| code           | `0.8125rem` / 1.7                                      | Fenced code listings.                                                                                                                                                                                                                                                      |
+| code           | `0.84375rem` / 1.7                                     | Fenced code listings.                                                                                                                                                                                                                                                      |
 
 ### Named Rules
 
@@ -342,7 +342,7 @@ Display chapter number (large light-weight teal) + title + single-line metadata 
 - **Shared grid structure**: uses a two-column grid — fixed tabular number column (`muted`, darkening to `ink` with title on hover) + hanging-indented title column. Unnumbered entries (such as a series overview post) omit the empty number cell and span cleanly from the left axis.
 - **Series rail vs. TOC distinction**: the left **series rail** is a discrete chapter index with no full-height vertical line — items align flush with the rail header and mark only the active chapter with a short `2px teal` outer tick (number turns `accent`, title turns `ink` bold). The right **TOC** is a continuous in-page scroll track keeping a `1px rule` left guide across all items and highlighting active sections with a `2px teal` segment (weight `500`, `h3` scaled down to `0.78125rem` with widened number track). On `<60rem` viewports, collapsible series and TOC `<details>` blocks mirror this distinction while reserving a `6px` left focus-ring buffer and `44px` touch row height. TOC numbering shares the identical CSS counter algorithm as body `h2`/`h3` headings (active only when top-level headings start at `h2`).
 
-**Series rail (`≥80rem`) defaults collapsed.** At rest it renders one sticky `2.5rem` `<button>`: series title (`0.875rem` / `600` `ink`) + `7 / 10` (`0.75rem` `muted` tabular) + a Lucide chevron inside a `1.75rem` box (down = collapsed, up = open), matching the TOC header bar in font size, height, sticky offset, and baseline so the pair balance across the reading column. Opening reveals the item list in place (`150–200ms` opacity + `0.375rem` translate, disabled under reduced motion, avoiding height transitions) and rotates the chevron `180°`. State lives in `html[data-series="open|collapsed"]`, restored before first paint from `localStorage['wisp-series-open']` with `aria-expanded` / `aria-controls` kept in sync (`title` toggles expand/collapse). Without JS (`html:not([data-toc])` parity), buttons hide and full lists render expanded statically. From `60–80rem` down, series navigation renders as `<details>` above the title with the same `<summary>` composition (`Series Name` + `7 / 23` + trailing chevron).
+**Series rail (`≥80rem`) defaults open.** At rest it renders one sticky `2.5rem` `<button>`: series title (`0.875rem` / `600` `ink`) + `7 / 10` (`0.75rem` `muted` tabular) + a Lucide chevron inside a `1.75rem` box (down = collapsed, up = open), matching the TOC header bar in font size, height, sticky offset, and baseline so the pair balance across the reading column. Toggling reveals or collapses the item list in place (`150–200ms` opacity + `0.375rem` translate, disabled under reduced motion, avoiding height transitions) and rotates the chevron `180°`. State lives in `html[data-series="open|collapsed"]`, restored before first paint from `localStorage['wisp-series-open']` (`'0'` = collapsed; default `'open'`) with `aria-expanded` / `aria-controls` kept in sync (`title` toggles expand/collapse). Without JS (`html:not([data-toc])` parity), buttons hide and full lists render expanded statically. From `60–80rem` down, series navigation renders as `<details>` above the title with the same `<summary>` composition (`Series Name` + `7 / 23` + trailing chevron).
 
 **TOC header** mirrors the series header (`<button>` label + trailing chevron, `2.5rem` height, right-aligned to `.wisp-shell`); collapsing leaves the labeled row intact and hides only the outline. Collapsible mobile TOC matches this `<summary>`. Parent `h2` rows with subsections place a `1.5rem` chevron (right/down) pinned at the right edge aligned with the first title line. Clicking a TOC link highlights the item immediately; reaching page bottom highlights the final section.
 
@@ -360,9 +360,13 @@ Display chapter number (large light-weight teal) + title + single-line metadata 
 - **Alignment & token protection**: text left-aligns with zero outer indent on the first column; inline code inside cells breaks only at whitespace rather than splitting tokens (`file.py:234-358` stays intact), and descriptive columns (`data-wisp-prose` tagged by `rehype-a11y`) receive a readable `min-width` floor so short numeric columns cannot crush prose cells into narrow strips.
 - **Overflow & mobile sticky column**: tables sit inside `div.wisp-table` (flush with both edges of the prose measure, breathing gap above the thin horizontal thumb). Overflowing tables stick column 1 to the left (gaining a `1px rule` seam once scrolled) and enable keyboard focus + pointer drag-panning; on narrow viewports (`≤40rem`), inherited `max-width: 100%` relaxes and sticky column + sibling cell max-widths stay capped so every column fits inside the viewport beside sticky column 1 while long code tokens can wrap cleanly.
 
-### Note block / Disclosure
+### Note block / Callout / Disclosure
 
-Markdown blockquotes act as manual "Note" callouts: `surface` fill + `1px rule` border (matching code listings, essential in dark mode where `surface` sits close to `paper`) + `4px` radius + body ink text — upright roman type with **no colored left accent bar**. Inline disclosures (`<details>`) share this exact container language (`surface` + `1px rule` + `4px` radius), with a `≥44px` `<summary>` row and trailing Lucide chevron; inline code inside an expanded disclosure switches to `paper` fill for separation. Below `40rem`, both components tighten horizontal padding to `1rem`.
+Markdown blockquotes act as manual "Note" callouts: `surface` fill + `1px rule` border (matching code listings, essential in dark mode where `surface` sits close to `paper`) + `4px` radius + body ink text — upright roman type with **no colored left accent bar**; optional `footer`/`cite` renders in `muted` `0.875rem`. Semantic callouts (`> [!NOTE]`, `> [!INTUITION]`, `> [!TIP]`, `> [!WARNING]`, `> [!CAUTION]`, `> [!TAKEAWAY]` or `<Callout>`) reuse the same `4px` bordered container grammar with a Lucide icon title row and soft categorical fill (`hue-blue` for intuition/tip, `hue-amber` for warning/caution, `hue-green` for takeaway, `surface` for note) — still with zero thick colored left bars. Inline disclosures (`<details>`) share this exact container language (`surface` + `1px rule` + `4px` radius), with a `≥44px` `<summary>` row and trailing Lucide chevron; inline code inside an expanded disclosure, blockquote, or callout switches to `paper` fill for separation. Below `40rem`, containers tighten horizontal padding to `1rem`.
+
+### Heading anchors & equation numbers
+
+Prose `h2`/`h3` headings expose a trailing Lucide `link` anchor (`a.wisp-heading-anchor`) revealed on hover/focus (or subtle `0.75` opacity on `hover: none`), copying the section permalink with `check` + `aria-live` status feedback while keeping the left numbering gutter untouched. Key display equations may opt into manual KaTeX `\tag{...}` numbering rendered right-aligned in `muted` `0.875rem` `tabular-nums`.
 
 ### Figures
 
@@ -408,13 +412,13 @@ Authors write standard GFM footnotes (`[^key]`), rendered like formal engineerin
 
 ### Prev / Next (chapter end)
 
-A single `1px ink` closing rule caps the article, followed by two side-by-side columns: small `muted` directional label with arrow icon + `ink` chapter title; hover shifts both label and title to `accent` teal and nudges the arrow outward by `3px`. Never boxed as cards.
+A single `1px ink` closing rule caps the article, followed by two side-by-side columns: small `muted` directional label (or `Series Name · n / N` for series chapters, with directional arrow aligned beside the chapter title) + `ink` chapter title; hover shifts both label and title to `accent` teal and nudges the arrow outward by `3px`. Never boxed as cards.
 
 ### Home (title page & master TOC)
 
-- **Title section**: site nameplate (`home-title`), lead description, edition metadata line (`2 series · 33 posts · updated ...`), primary CTA (`Start reading "..."`) + secondary action. Only this title block plays a one-shot entrance (`520ms` rise, `60ms` stagger); nothing else animates on entry.
+- **Title section**: site nameplate (`home-title`), lead description (`home.lead` or `site.description`), edition metadata line (`2 series · 33 posts · updated ...` with `ink` numbers and `muted` labels), primary CTA (`Start reading "..."`) + secondary action. Only this title block plays a one-shot entrance (`520ms` rise, `60ms` stagger); nothing else animates on entry.
 - **Contents & Other essays**: **Contents** renders one block per series — teal part number + series title, subtitle, blurb, entry count & date on the left; full numbered index on the right with `number · title · dot leader · reading time`, fixed `muted` tabular numbers, hanging-indented titles, and dot leaders extending from the final line of each title to baseline-aligned reading times like printed book pages. **Other essays** lists standalone posts outside any series.
-- **Changelog & touch targets**: booktabs log of `date | number | title | series`, preserving fixed number columns for numbered posts and collapsing on `<40rem` to `date · series` above a full-width `number + title` line so series context stays intact. Under `pointer: coarse`, index and changelog rows ensure `≥44px` link hit heights without enlarging type or line-height.
+- **Changelog & touch targets**: full-shell booktabs log of `date | number | title | series`, preserving fixed number columns for numbered posts and collapsing on `<40rem` to `date · series` above a full-width `number + title` line so series context stays intact. Under `pointer: coarse`, index and changelog rows ensure `≥44px` link hit heights without enlarging type or line-height.
 
 ### Archive / Tags
 

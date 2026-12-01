@@ -63,6 +63,15 @@ import MatMul from '../matrix-multiplication/MatMul.tsx';
 >
 > 第二段在同一个浅底要点块里，正文色，不用斜体。
 
+> [!INTUITION]
+> 直觉提示块：用语义淡蓝底色与 `1px` 细边承载直觉拆解，内部行内代码 `q_t` 使用纸白底色。
+
+> [!WARNING] 注意边界
+> 注意提示块：用于标出常见误区或显存上限约束。
+
+> [!TAKEAWAY]
+> 结论提示块：用于归纳章节末尾的关键推导结论。
+
 ## 引用与脚注
 
 引用标记是上标的编号，点击跳到文末「参考与注释」里对应的一条，悬停可以预览。[^a] 也可以在一段话中引用多个脚注。[^b]
@@ -241,6 +250,12 @@ $$
 $$
 A = \begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix}, \quad
 \det A = a_{11} a_{22} - a_{12} a_{21}
+$$
+
+带手动编号的关键公式：
+
+$$
+\text{Attention}(Q, K, V) = \text{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}}\right) V \tag{1.1}
 $$
 
 ## Mermaid 图

@@ -8,7 +8,7 @@ declare global {
   }
 }
 
-test('1440px 系列栏默认收起，打开后刷新保持且首帧不闪烁', async ({ page }) => {
+test('1440px 系列栏默认展开，收起后刷新保持且首帧不闪烁', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(POST);
   await page.evaluate(() => localStorage.removeItem('wisp-series-open'));
@@ -16,13 +16,13 @@ test('1440px 系列栏默认收起，打开后刷新保持且首帧不闪烁', a
 
   const rail = page.locator('.wisp-series-aside .wisp-rail-scroll');
   const toggle = page.locator('.wisp-series-aside [data-series-toggle]');
-  await expect(page.locator('html')).toHaveAttribute('data-series', 'collapsed');
-  await expect(rail).toBeHidden();
-
-  await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-series', 'open');
   await expect(rail).toBeVisible();
   await expect(page.locator('.wisp-series-aside a[aria-current="page"]')).toBeInViewport();
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-series', 'collapsed');
+  await expect(rail).toBeHidden();
 
   await page.addInitScript(() => {
     requestAnimationFrame(() => {
@@ -36,9 +36,13 @@ test('1440px 系列栏默认收起，打开后刷新保持且首帧不闪烁', a
   await page.reload();
   await page.waitForFunction(() => window.__seriesFirst);
   expect(await page.evaluate(() => window.__seriesFirst)).toEqual({
-    attr: 'open',
-    display: 'block',
+    attr: 'collapsed',
+    display: 'none',
   });
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-series', 'open');
+  await expect(rail).toBeVisible();
   await expect(page.locator('.wisp-series-aside a[aria-current="page"]')).toBeInViewport();
 
   const metrics = await page.evaluate(() => {
@@ -72,18 +76,21 @@ test('1440px 系列栏默认收起，打开后刷新保持且首帧不闪烁', a
   expect(metrics.activeLeft + metrics.tickLeftOffset).toBeGreaterThanOrEqual(metrics.scrollBoxLeft);
 });
 
-test('书眉位置按钮切换系列栏', async ({ page }) => {
+test('书眉位置按钮切换系列栏，上下篇显示系列位置元信息', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(POST);
   const headerToggle = page.locator('.wisp-running-toggle');
   await expect(headerToggle).toBeVisible();
-  await expect(headerToggle).toHaveAttribute('aria-expanded', 'false');
-  await headerToggle.click();
   await expect(headerToggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('html')).toHaveAttribute('data-series', 'open');
   await headerToggle.click();
   await expect(headerToggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('html')).toHaveAttribute('data-series', 'collapsed');
+  await headerToggle.click();
+  await expect(headerToggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-series', 'open');
+
+  await expect(page.locator('.wisp-prevnext .is-prev .label')).toContainText('阅读路径 · 2 / 4');
+  await expect(page.locator('.wisp-prevnext .is-next .label')).toContainText('阅读路径 · 4 / 4');
 });
 
 for (const width of [1100, 390]) {
