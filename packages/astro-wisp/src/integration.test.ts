@@ -266,6 +266,9 @@ describe('astro-wisp 集成', () => {
 const PARITY_SOURCE = [
   '段落一，引用文献[^a]。**加粗。**后文，**文字**（括号），文**`code`**字。删除线：~~文字。~~后文，~~内容~~后文。',
   '',
+  '> [!INTUITION] 直觉提示',
+  '> 含行内代码 `x` 的提示块。',
+  '',
   '## 含公式 $H^{res}$ 的标题',
   '',
   '| 列 A | 列 B |',
@@ -327,6 +330,7 @@ describe('Markdown 管线：.md 与 .mdx 一致', () => {
     expect(md).toContain('--pele-w:');
     expect(md).toContain('class="pele-math"');
     expect(md).toContain('wisp-figure');
+    expect(md).toContain('wisp-callout--intuition');
     expect(md).toContain('wisp-notes');
     expect(md).toContain('<span class="wisp-tok">b-c</span>');
     expect(md).toContain('id="含公式-hres-的标题"');

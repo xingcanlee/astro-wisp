@@ -12,7 +12,10 @@ const fold = wisp.features.codeFold.enabled;
 const ic = (n: string) => `<span data-i="${n}">${iconSvg(n)}</span>`;
 const icons = [
   'wrap-text',
-  ...(copy ? ['copy', 'check', 'x'] : []),
+  'link',
+  'check',
+  'x',
+  ...(copy ? ['copy'] : []),
   ...(fold ? ['chevron-down', 'chevron-up'] : []),
 ]
   .map(ic)
@@ -190,6 +193,87 @@ const icons = [
         }
       });
       syncWrap();
+
+      const headings = [
+        ...document.querySelectorAll(
+          '.wisp-post-body > h2[id]:not(#footnote-label), .wisp-post-body > h3[id]',
+        ),
+      ];
+      if (headings.length && I('link')) {
+        const headingLive = document.createElement('span');
+        headingLive.className = 'wisp-sr-only';
+        headingLive.setAttribute('role', 'status');
+        headingLive.setAttribute('aria-live', 'polite');
+        headings[0].parentElement.append(headingLive);
+        headings.forEach((h) => {
+          const id = h.id;
+          if (!id || h.querySelector('.wisp-heading-anchor')) return;
+          const a = document.createElement('a');
+          a.className = 'wisp-heading-anchor';
+          a.href = '#' + id;
+          const rawTitle = (h.textContent ?? '').trim();
+          const label = zh
+            ? rawTitle
+              ? `复制「${rawTitle}」小节链接`
+              : '复制本节链接'
+            : rawTitle
+              ? `Copy link to ${rawTitle}`
+              : 'Copy section link';
+          a.setAttribute('aria-label', label);
+          a.title = label;
+          a.innerHTML = I('link');
+          a.addEventListener('click', async (e) => {
+            if (
+              e.defaultPrevented ||
+              e.button !== 0 ||
+              e.metaKey ||
+              e.ctrlKey ||
+              e.shiftKey ||
+              e.altKey
+            )
+              return;
+            e.preventDefault();
+            const url = location.origin + location.pathname + '#' + encodeURIComponent(id);
+            let ok = false;
+            try {
+              if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(url);
+                ok = true;
+              }
+            } catch {}
+            history.replaceState(null, '', '#' + id);
+            clearTimeout(copyTimers.get(a));
+            if (ok) {
+              delete a.dataset.failed;
+              a.dataset.done = '';
+              a.innerHTML = I('check');
+              announce(headingLive, zh ? '已复制本节链接' : 'Section link copied');
+              copyTimers.set(
+                a,
+                window.setTimeout(() => {
+                  a.innerHTML = I('link');
+                  delete a.dataset.done;
+                  headingLive.textContent = '';
+                }, 2000),
+              );
+            } else {
+              delete a.dataset.done;
+              a.dataset.failed = '';
+              a.innerHTML = I('x');
+              announce(headingLive, zh ? '复制失败' : 'Copy failed');
+              copyTimers.set(
+                a,
+                window.setTimeout(() => {
+                  a.innerHTML = I('link');
+                  delete a.dataset.failed;
+                  headingLive.textContent = '';
+                }, 3000),
+              );
+            }
+          });
+          h.append(a);
+        });
+      }
     })();
   </script>
 </>

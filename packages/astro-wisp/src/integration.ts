@@ -19,6 +19,7 @@ import remarkReadingTime from './plugins/remark-reading-time';
 import remarkHasMath from './plugins/remark-has-math';
 import remarkHeadingText from './plugins/remark-heading-text';
 import rehypeA11y from './plugins/rehype-a11y';
+import rehypeCallout from './plugins/rehype-callout';
 import rehypeCitations from './plugins/rehype-citations';
 import rehypeFigure from './plugins/rehype-figure';
 import { copyDiagramSources, diagramDevMiddleware } from './lib/diagram-assets';
@@ -327,7 +328,11 @@ export default function wisp(input: WispConfigInput = {}): AstroIntegration {
         remarkPlugins.push(remarkReadingTime, remarkHasMath, remarkHeadingText);
         if (config.features.math) rehypePlugins.push(rehypeKatex);
         // 带标题的独立图片 → figure + 题注（Astro 的图片优化在用户 rehype 插件之后运行，不受影响）
-        rehypePlugins.push(rehypeFigure, [rehypeA11y, { lang: config.site.lang }]);
+        rehypePlugins.push(
+          rehypeFigure,
+          [rehypeCallout, { lang: config.site.lang }],
+          [rehypeA11y, { lang: config.site.lang }],
+        );
         // GFM 脚注 → 引用：可见的「参考与注释」标题、Lucide 回链图标、按语言的 aria-label
         rehypePlugins.push([rehypeCitations, { lang: config.site.lang }]);
 

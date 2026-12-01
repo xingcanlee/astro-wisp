@@ -1,0 +1,40 @@
+---
+/**
+ * 提示块（Callout）：克制手册风，淡洗底 + 1px 同色系边 + Lucide 图标标题行。
+ * MDX 中可直接使用，也可由 Markdown `> [!INTUITION]` / `> [!WARNING]` / `> [!TAKEAWAY]` / `> [!NOTE]` 自动转换。
+ */
+import Icon from 'virtual:wisp/components/Icon';
+import config from 'virtual:wisp/config';
+
+export type CalloutType = 'note' | 'intuition' | 'warning' | 'takeaway';
+
+export interface Props {
+  type?: CalloutType;
+  title?: string;
+  lang?: string;
+  class?: string;
+}
+
+const { type = 'note', title, lang = config.site.lang, class: className } = Astro.props;
+const zh = /^zh\b/i.test(lang);
+
+const META: Record<CalloutType, { icon: string; zh: string; en: string }> = {
+  note: { icon: 'info', zh: '注解', en: 'Note' },
+  intuition: { icon: 'lightbulb', zh: '直觉', en: 'Intuition' },
+  warning: { icon: 'triangle-exclamation-point', zh: '注意', en: 'Warning' },
+  takeaway: { icon: 'circle-check', zh: '结论', en: 'Takeaway' },
+};
+
+const meta = META[type] ?? META.note;
+const heading = title || (zh ? meta.zh : meta.en);
+---
+
+<aside class:list={['wisp-callout', `wisp-callout--${type}`, className]}>
+  <p class="wisp-callout__title">
+    <Icon name={meta.icon} />
+    <span>{heading}</span>
+  </p>
+  <div class="wisp-callout__body">
+    <slot />
+  </div>
+</aside>
