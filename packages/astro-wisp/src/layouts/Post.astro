@@ -90,8 +90,8 @@ const running = showSeries
     : undefined;
 // 目录收起状态：首帧前写入 html[data-toc]（同时是“JS 可用”的标记，无 JS 时目录完整展开）
 const tocInit = `try{document.documentElement.dataset.toc=localStorage.getItem('wisp-toc-collapsed')==='1'?'collapsed':'open'}catch(e){document.documentElement.dataset.toc='open'}`;
-// 宽屏系列栏：默认收起，只留一行「系列名 7 / 10」；同样在首帧前写入 html[data-series]，无 JS 时篇目表完整显示
-const seriesInit = `try{document.documentElement.dataset.series=localStorage.getItem('wisp-series-open')==='1'?'open':'collapsed'}catch(e){document.documentElement.dataset.series='collapsed'}`;
+// 宽屏系列栏：默认展开，只读历史记录；同样在首帧前写入 html[data-series]，无 JS 时篇目表完整显示
+const seriesInit = `try{document.documentElement.dataset.series=localStorage.getItem('wisp-series-open')==='0'?'collapsed':'open'}catch(e){document.documentElement.dataset.series='open'}`;
 ---
 
 <Base

@@ -16,6 +16,14 @@ declare module 'virtual:wisp/components/BackToTop' {
   const C: typeof import('astro-wisp/components/BackToTop.astro').default;
   export default C;
 }
+declare module 'virtual:wisp/components/BrandMark' {
+  const C: typeof import('astro-wisp/components/BrandMark.astro').default;
+  export default C;
+}
+declare module 'virtual:wisp/components/Callout' {
+  const C: typeof import('astro-wisp/components/Callout.astro').default;
+  export default C;
+}
 declare module 'virtual:wisp/components/Citations' {
   const C: typeof import('astro-wisp/components/Citations.astro').default;
   export default C;

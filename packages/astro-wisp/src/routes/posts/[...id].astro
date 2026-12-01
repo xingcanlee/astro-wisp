@@ -14,8 +14,24 @@ export const getStaticPaths = (async () => {
   const posts = await getPosts();
   return posts.map((post, i) => {
     const series = post.data.series ? filterAndSortSeries(posts, post.data.series.id) : [];
+    const seriesIndex = series.findIndex((item) => item.id === post.id);
+    const seriesName = series.length > 0 ? series[0]!.title.split(/[：:]/)[0]!.trim() : '';
     const neighbors = post.data.series
-      ? seriesNeighbors(series, post.id)
+      ? (() => {
+          const raw = seriesNeighbors(series, post.id);
+          return {
+            prev: raw.prev && {
+              id: raw.prev.id,
+              title: raw.prev.title,
+              meta: `${seriesName} · ${seriesIndex} / ${series.length}`,
+            },
+            next: raw.next && {
+              id: raw.next.id,
+              title: raw.next.title,
+              meta: `${seriesName} · ${seriesIndex + 2} / ${series.length}`,
+            },
+          };
+        })()
       : {
           // getPosts() 按发布日期降序：更早的一篇在后面
           prev: posts[i + 1] && { id: posts[i + 1].id, title: posts[i + 1].data.title },

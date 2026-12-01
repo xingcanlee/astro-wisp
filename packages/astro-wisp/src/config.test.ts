@@ -16,6 +16,16 @@ describe('defineWispConfig', () => {
     expect(c.site.lang).toBe('zh-CN');
     expect(c.site.authorGithub).toBeUndefined();
   });
+  it('支持 home.lead 与 home.colophonExtra', () => {
+    const c = defineWispConfig({
+      home: {
+        lead: '自定义导语',
+        colophonExtra: [{ value: '105', label: ' 幅图解' }, '双端对照'],
+      },
+    });
+    expect(c.home.lead).toBe('自定义导语');
+    expect(c.home.colophonExtra).toEqual([{ value: '105', label: ' 幅图解' }, '双端对照']);
+  });
   it('accepts an author GitHub URL', () => {
     expect(
       defineWispConfig({ site: { authorGithub: 'https://github.com/xingcanlee' } }).site

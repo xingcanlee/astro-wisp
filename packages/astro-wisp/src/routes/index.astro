@@ -70,25 +70,54 @@ const start = series[0]
   : all[0]
     ? { href: href(all[0].id), label: zh ? '读最新一篇' : 'Read the latest post' }
     : undefined;
-const colophon = zh
-  ? [
-      series.length > 0 ? `${series.length} 个系列` : '',
-      `${all.length} 篇`,
-      lastUpdated ? `更新于 ${formatDate(lastUpdated, config.site.lang)}` : '',
-    ].filter(Boolean)
-  : [
-      series.length > 0 ? `${series.length} series` : '',
-      `${all.length} posts`,
-      lastUpdated ? `Updated ${formatDate(lastUpdated, config.site.lang)}` : '',
-    ].filter(Boolean);
+interface ColophonItem {
+  value?: string;
+  label: string;
+}
+const colophonItems: ColophonItem[] = [
+  ...(series.length > 0
+    ? [{ value: String(series.length), label: zh ? ' 个系列' : ' series' }]
+    : []),
+  {
+    value: String(all.length),
+    label: zh ? ' 篇' : all.length === 1 ? ' post' : ' posts',
+  },
+  ...(config.home.colophonExtra ?? []).map((item) =>
+    typeof item === 'string' ? { label: item } : item,
+  ),
+  ...(lastUpdated
+    ? [
+        {
+          label: zh
+            ? `更新于 ${formatDate(lastUpdated, config.site.lang)}`
+            : `Updated ${formatDate(lastUpdated, config.site.lang)}`,
+        },
+      ]
+    : []),
+];
+const lead = config.home.lead ?? config.site.description;
 ---
 
 <Base>
   <div class="wisp-shell home">
     <header class="home-title">
       <h1>{config.site.title}</h1>
-      <p class="home-lead">{config.site.description}</p>
-      <p class="home-colophon">{colophon.join(' · ')}</p>
+      <p class="home-lead">{lead}</p>
+      <p class="home-colophon">
+        {colophonItems.map((item, idx) => (
+          <>
+            {idx > 0 && (
+              <span class="home-colophon-sep" aria-hidden="true">
+                {' · '}
+              </span>
+            )}
+            <span>
+              {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
+              {item.label}
+            </span>
+          </>
+        ))}
+      </p>
       <div class="home-actions">
         {start && (
           <a class="wisp-btn wisp-btn--primary" href={start.href}>
@@ -215,7 +244,7 @@ const colophon = zh
     }
     @media (min-width: 48rem) {
       .home-title {
-        padding-block: 6.5rem 5rem;
+        padding-block: 4.25rem 3.25rem;
       }
     }
     .home-title h1 {
@@ -235,16 +264,23 @@ const colophon = zh
       text-wrap: pretty;
     }
     .home-colophon {
-      margin: 0.75rem 0 0;
+      margin: 1.25rem 0 0;
       color: var(--wisp-muted);
       font-size: 0.875rem;
       font-variant-numeric: tabular-nums;
+    }
+    .home-stat-num {
+      color: var(--wisp-fg);
+      font-weight: 500;
+    }
+    .home-colophon-sep {
+      color: var(--wisp-subtle);
     }
     .home-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 0.75rem;
-      margin-top: 2rem;
+      margin-top: 1.5rem;
     }
 
     /* ---------- 区块标题：前景色粗线 + 标题，像手册里的分隔页 ---------- */
@@ -264,9 +300,7 @@ const colophon = zh
         margin-top: 5rem;
       }
     }
-    .home-section > .home-list,
-    .home-section > .home-revisions,
-    .home-section > .home-more {
+    .home-section > .home-list {
       max-width: var(--wisp-measure);
     }
 

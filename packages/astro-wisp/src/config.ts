@@ -27,6 +27,18 @@ export const wispConfigSchema = z.object({
     .object({
       featuredCount: z.number().int().min(0).default(3),
       pageSize: z.number().int().min(1).default(10),
+      lead: z.string().optional(),
+      colophonExtra: z
+        .array(
+          z.union([
+            z.string(),
+            z.object({
+              value: z.string(),
+              label: z.string(),
+            }),
+          ]),
+        )
+        .optional(),
     })
     .prefault({}),
   features: z
