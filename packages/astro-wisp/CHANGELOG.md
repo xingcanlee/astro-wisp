@@ -2,6 +2,21 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.7.4 (2026-12-01)
+
+### 新增与变更
+
+- **语义提示块 `<Callout>` 与 Markdown 指令**：新增 `Callout.astro` 与 `rehype-callout` 插件，支持 `> [!NOTE|INTUITION|WARNING|TAKEAWAY]` 语法及 `<Callout>` 组件，复用 Lucide 图标与主题语义色，并保持 `.md` / `.mdx` 管线输出一致。
+- **可覆盖品牌标记 `BrandMark` 槽位**：从 `Header.astro` 抽离可由消费站点覆盖的 `BrandMark.astro`（并在 `virtual.d.ts` 声明类型）；页眉字标移除负字距，书眉系列切换按钮补全 `aria-expanded="true"`。
+- **首页信息密度与版面收紧**：新增 `home.lead` 与 `home.colophonExtra` 配置项；桌面端首屏标题区垂直留白收紧至 `4.25rem / 3.25rem`；「最近更新 / 修订记录」与「关于」区放宽至与目录区对齐的完整 `.wisp-shell` 宽度。
+- **标题直达锚点与分享元信息**：`CopyButton.astro` 为正文 `h2`/`h3` 自动注入复制直达链接的锚点按钮；`Base.astro` 新增 `imageWidth` / `imageHeight` props 以输出 `og:image:width` / `og:image:height`。
+- **系列导览交互优化**：桌面端（`>= 80rem`）系列栏默认展开（并持久化到 `localStorage['wisp-series-open']`），`PrevNext` 补全 `系列名 · n / N` 位置信息。
+
+### 修复与样式调整
+
+- **浅色主题对比度与弱色修复**：抬升浅色默认 `surface`（`#f1f1ed`）、`surface-2`（`#e7e7e1`）与 `border`（`#dbdbd3`），同步更新 `tokens.css` 与 `wisp-diagram` 调色板/素材库资产；将讲解器步骤序号及脚注回跳链接从 `--wisp-subtle` 修正为 `--wisp-muted`。
+- **正文细节打磨**：行内代码背景改为随正文字色混合的 `light-dark()` 高辨识浅底，代码块字号微调至 `0.84375rem`、桌面端工具栏常驻透明度提高至 `0.85`；补充 `blockquote` 署名（`footer`/`cite`）与 KaTeX `\tag` 公式编号样式。
+
 ## 0.7.3 (2026-11-26)
 
 ### 变更与修复
