@@ -2,6 +2,13 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.7.5 (2026-12-01)
+
+### 修复
+
+- **行内代码静态令牌 `--wisp-inline-code-bg`**：由 `genTokens()` 在编译期按 `7%`（浅色）/ `10%`（深色）将前景色混入纸底预算出 `--wisp-inline-code-bg`（默认 `light-dark(#ececec, #262729)`），替代 CSS 运行时 `light-dark(color-mix(...))`，消除 LightningCSS 生成的 `var(--wisp-fg)` 异常降级规则并统一脚注行内代码底色；`pnpm contrast` 新增行内代码对比度校验。
+- **`wisp-diagram` 便携 SVG 导出快照**：将 `portable-excalidraw.svg` 与 `portable-drawio.svg` 快照同步至最新浅色表面/边框调色板。
+
 ## 0.7.4 (2026-12-01)
 
 ### 新增与变更
