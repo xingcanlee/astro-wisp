@@ -2,7 +2,7 @@
 
 @layer utilities {
   .pele {
-    --pele-bg: transparent;
+    --pele-bg: var(--wisp-bg);
     --pele-fg: var(--wisp-fg);
     --pele-muted: var(--wisp-muted);
     --pele-line: var(--wisp-muted);

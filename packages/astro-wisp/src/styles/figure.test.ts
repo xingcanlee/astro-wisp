@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(new URL('./figure.css', import.meta.url), 'utf8');
 const proseCss = readFileSync(new URL('./prose.css', import.meta.url), 'utf8');
+const lightboxCss = readFileSync(new URL('./lightbox.css', import.meta.url), 'utf8');
 
 describe('wide figure layout', () => {
   it('keeps wide content inside prose column when TOC or series rail is present', () => {
@@ -58,5 +59,20 @@ describe('wide figure layout', () => {
   });
   it('keeps wide figures symmetric instead of breaking asymmetrically into the left rail', () => {
     expect(css).not.toMatch(/\.wisp-has-toc:not\(\.wisp-has-series\) \.wisp-wide/);
+  });
+  it('uses translucent color-mix wash for inline code inside surface containers', () => {
+    expect(proseCss).toMatch(
+      /\.prose :is\(details, blockquote, \.wisp-callout\) :not\(pre\) > code\s*\{[\s\S]*?background-color: var\(--wisp-inline-code-surface-bg\);/,
+    );
+    expect(proseCss).toMatch(
+      /\.prose :is\(details, blockquote, \.wisp-callout\) \.pele\s*\{[\s\S]*?--pele-bg: var\(--wisp-surface\);/,
+    );
+  });
+  it('places diagram and Mermaid lightbox triggers in top breathing space to avoid node overlap', () => {
+    expect(lightboxCss).toMatch(/\.wisp-figure,[\s\S]*?position: relative;/);
+    expect(lightboxCss).toMatch(
+      /figure:is\(\.wisp-pele, \.wisp-diagram\) > \.wisp-lightbox-trigger\s*\{[\s\S]*?inset-block-start: -2rem;/,
+    );
+    expect(css).toMatch(/\.wisp-diagram:has\(> \.wisp-lightbox-trigger\) > \.wisp-fig-actions/);
   });
 });

@@ -490,7 +490,10 @@
   margin-bottom: 0;
 }
 .prose :is(details, blockquote, .wisp-callout) :not(pre) > code {
-  background-color: var(--wisp-bg);
+  background-color: var(--wisp-inline-code-surface-bg);
+}
+.prose :is(details, blockquote, .wisp-callout) .pele {
+  --pele-bg: var(--wisp-surface);
 }
 
 /* ---------- 分隔线 ---------- */

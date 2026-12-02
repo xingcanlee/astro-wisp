@@ -117,6 +117,9 @@
     pointer-events: none;
     transition: opacity 150ms var(--wisp-ease, ease-out);
   }
+  .wisp-diagram:has(> .wisp-lightbox-trigger) > .wisp-fig-actions {
+    inset-inline-end: calc(max(0rem, (100% - var(--wd-w, 100%)) / 2) + 2.75rem);
+  }
   .prose .wisp-diagram > .wisp-fig-actions a,
   .wisp-diagram > .wisp-fig-actions a {
     min-height: 1.25rem;

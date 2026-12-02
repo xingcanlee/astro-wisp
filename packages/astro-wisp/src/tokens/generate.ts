@@ -43,7 +43,19 @@ export const PELE_FILL_STROKE_PERCENT = { light: 58, dark: 40 } as const;
 /** 行内代码浅底：按主题将前景色混入纸底，编译期预算出静态十六进制色，避免 CSS color-mix 降级回退成 fg。 */
 export const INLINE_CODE_BG_FG_PERCENT = { light: 7, dark: 10 } as const;
 
+/** 浅底表面容器（Callout / 引用块 / 折叠块）内行内代码底色：使用半透明墨色，避免浅彩底色上产生纯白割裂或 LightningCSS color-mix 降级异常。 */
+export const INLINE_CODE_SURFACE_BG_FG_PERCENT = { light: 6, dark: 10 } as const;
+
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+export const alphaRgb = (color: string, alphaPercent: number): string => {
+  const c = rgb(color);
+  if (!c) throw new Error(`无法解析颜色: ${color}`);
+  const r = Math.round(clamp01(c.r) * 255);
+  const g = Math.round(clamp01(c.g) * 255);
+  const b = Math.round(clamp01(c.b) * 255);
+  return `rgb(${r} ${g} ${b} / ${alphaPercent}%)`;
+};
 
 export const mixSrgb = (a: string, b: string, aPercent: number): string => {
   const ca = rgb(a);
@@ -82,6 +94,11 @@ function lightDarkVars(p: Palette): string {
     INLINE_CODE_BG_FG_PERCENT.dark,
   );
   lines.push(`  --wisp-inline-code-bg: light-dark(${inlineCodeLight}, ${inlineCodeDark});`);
+  const surfaceCodeLight = alphaRgb(p.color.base.fg.light, INLINE_CODE_SURFACE_BG_FG_PERCENT.light);
+  const surfaceCodeDark = alphaRgb(p.color.base.fg.dark, INLINE_CODE_SURFACE_BG_FG_PERCENT.dark);
+  lines.push(
+    `  --wisp-inline-code-surface-bg: light-dark(${surfaceCodeLight}, ${surfaceCodeDark});`,
+  );
   for (const [k, v] of Object.entries(p.color.hue)) {
     lines.push(`  --wisp-hue-${k}: light-dark(${v.stroke.light}, ${v.stroke.dark});`);
     lines.push(`  --wisp-hue-${k}-fill: light-dark(${v.fill.light}, ${v.fill.dark});`);
@@ -157,7 +174,7 @@ export function genPele(p: Palette = defaultPalette): string {
     )
     .join('\n');
   const body = `.pele {
-  --pele-bg: transparent;
+  --pele-bg: var(--wisp-bg);
   --pele-fg: var(--wisp-fg);
   --pele-muted: var(--wisp-muted);
   --pele-line: var(--wisp-muted);

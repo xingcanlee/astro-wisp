@@ -277,6 +277,7 @@
   }
 }
 
+.wisp-figure,
 .wisp-diagram-body,
 .wisp-pele-body,
 .wisp-image {
@@ -306,6 +307,22 @@
 .wisp-image > .wisp-lightbox-trigger {
   inset-block-end: auto;
   inset-block-start: 0.25rem;
+}
+
+figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger {
+  inset-block-end: auto;
+  inset-block-start: -2rem;
+  inset-inline-end: 0;
+}
+
+.prose > :is(.wisp-pele, .wisp-diagram):first-child > .wisp-lightbox-trigger {
+  inset-block-start: 0.25rem;
+}
+
+@media (min-width: 40rem) and (hover: hover) and (pointer: fine) {
+  figure.wisp-diagram > .wisp-lightbox-trigger {
+    inset-inline-end: max(0rem, calc((100% - var(--wd-w, 100%)) / 2));
+  }
 }
 
 .wisp-lightbox-trigger::before {

@@ -16,6 +16,7 @@
     --wisp-code-bg: light-dark(#f6f6f4, #16171a);
     --wisp-selection: light-dark(#ccf0ea, #1d3d39);
     --wisp-inline-code-bg: light-dark(#ececec, #262729);
+    --wisp-inline-code-surface-bg: light-dark(rgb(29 29 31 / 6%), rgb(230 230 227 / 10%));
     --wisp-hue-blue: light-dark(#2f5783, #a9cbef);
     --wisp-hue-blue-fill: light-dark(#e9f2fb, #1a2634);
     --wisp-hue-amber: light-dark(#7b5518, #f2c681);

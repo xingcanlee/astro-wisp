@@ -62,6 +62,9 @@ describe('生成', () => {
     expect(css).toContain('accent-color: var(--wisp-accent);');
     expect(css).toContain('--wisp-bg: light-dark(#fcfcfb, #111214);');
     expect(css).toContain('--wisp-inline-code-bg: light-dark(#ececec, #262729);');
+    expect(css).toContain(
+      '--wisp-inline-code-surface-bg: light-dark(rgb(29 29 31 / 6%), rgb(230 230 227 / 10%));',
+    );
     expect(css).toContain(':root:has(> head > meta[name="color-scheme"][content="dark"])');
     expect(css).toContain(':root:has(> head > meta[name="color-scheme"][content="light"])');
     expect(css).toContain('--wisp-sem-q: var(--wisp-hue-blue);');
@@ -83,6 +86,7 @@ describe('生成', () => {
   it('pele.css', () => {
     const css = genPele();
     expect(css).toContain('@layer utilities {');
+    expect(css).toContain('--pele-bg: var(--wisp-bg);');
     expect(css).toContain('--pele-radius: 4px;');
     expect(css).toContain('--pele-series-1: var(--wisp-hue-blue);');
     expect(css).toContain(
