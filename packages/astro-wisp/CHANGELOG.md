@@ -2,6 +2,14 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.7.6 (2026-12-02)
+
+### 修复
+
+- **Mermaid 边标签背景遮罩**：将 `genPele()` 生成的 `--pele-bg` 由 `transparent` 修正为 `var(--wisp-bg)`（Callout / 引用块内部继承 `--wisp-surface`），消除边标签（`.pele-edge-label rect`）被连线贯穿形成的“删除线”视觉故障。
+- **图表全屏按钮顶部右侧固定**：`Lightbox.astro` 改将图表与 Mermaid 的 `.wisp-lightbox-trigger` 直接挂载到外层不滚动的 `figure.wisp-figure`，并固定于图上方留白带右上角（`inset-block-start: -2rem`）；桌面端存在 `.wisp-fig-actions` 工具条时自动错开 `2.75rem` 并排显示，避免遮挡节点及随横向滚动条漂移。
+- **表面容器内行内代码静默底色令牌 `--wisp-inline-code-surface-bg`**：由 `genTokens()` 预计算浅色 `rgb(... / 6%)` / 深色 `rgb(... / 10%)` 半透明墨色令牌，供 `details` / `blockquote` / `.wisp-callout` 内部行内代码使用，消除淡彩提示块上的纯白切块感与 LightningCSS `light-dark(color-mix(...))` 降级异常。
+
 ## 0.7.5 (2026-12-01)
 
 ### 修复
