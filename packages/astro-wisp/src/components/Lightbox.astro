@@ -556,7 +556,9 @@ import Icon from 'virtual:wisp/components/Icon';
       source.dataset.wispLightboxBound = '1';
       source.style.cursor = 'zoom-in';
 
-      const host = source.closest('figure.wisp-figure, .wisp-diagram-body, .wisp-pele-body');
+      const host =
+        source.closest('figure.wisp-figure') ??
+        source.closest('.wisp-diagram-body, .wisp-pele-body');
       let trigger: HTMLElement | null = null;
       if (host) {
         if (host.getAttribute('role') === 'img') host.setAttribute('role', 'group');

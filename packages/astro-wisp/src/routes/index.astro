@@ -57,15 +57,23 @@ const totalPages = Math.max(
   Math.ceil(homePagedPosts(all, config.home.featuredCount).length / config.home.pageSize),
 );
 
-const recent = all.slice(0, 5);
+const recent = [...all]
+  .sort((a, b) => {
+    const da = (a.data.updatedDate ?? a.data.pubDate).getTime();
+    const db = (b.data.updatedDate ?? b.data.pubDate).getTime();
+    return db - da || a.id.localeCompare(b.id);
+  })
+  .slice(0, 5);
 const revNumbered = recent.some((p) => split(p.data.title).no);
 const lastUpdated = all[0]?.data.pubDate;
 const start = series[0]
   ? {
       href: href(series[0].firstId),
-      label: zh
-        ? `从「${seriesName(series[0].title)}」开始读`
-        : `Start with ${seriesName(series[0].title)}`,
+      label:
+        config.home.startLabel ??
+        (zh
+          ? `从“${seriesName(series[0].title)}”开始读`
+          : `Start with ${seriesName(series[0].title)}`),
     }
   : all[0]
     ? { href: href(all[0].id), label: zh ? '读最新一篇' : 'Read the latest post' }
@@ -100,35 +108,71 @@ const lead = config.home.lead ?? config.site.description;
 
 <Base>
   <div class="wisp-shell home">
-    <header class="home-title">
-      <h1>{config.site.title}</h1>
-      <p class="home-lead">{lead}</p>
-      <p class="home-colophon">
-        {colophonItems.map((item, idx) => (
-          <>
-            {idx > 0 && (
-              <span class="home-colophon-sep" aria-hidden="true">
-                {' · '}
-              </span>
-            )}
-            <span>
-              {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
-              {item.label}
-            </span>
-          </>
-        ))}
-      </p>
-      <div class="home-actions">
-        {start && (
-          <a class="wisp-btn wisp-btn--primary" href={start.href}>
-            {start.label}
-            <Icon name="arrow-right" size={16} />
-          </a>
+    <header class:list={['home-title', { 'home-title--split': series.length > 0 }]}>
+      <div class="home-title-main">
+        <h1>{config.site.title}</h1>
+        <p class="home-lead">{lead}</p>
+        {series.length === 0 && (
+          <p class="home-colophon">
+            {colophonItems.map((item, idx) => (
+              <>
+                {idx > 0 && (
+                  <span class="home-colophon-sep" aria-hidden="true">
+                    {' · '}
+                  </span>
+                )}
+                <span>
+                  {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
+                  {item.label}
+                </span>
+              </>
+            ))}
+          </p>
         )}
-        <a class="wisp-btn" href={sitePath(base, '/archive/')}>
-          {zh ? '全部文章' : 'All posts'}
-        </a>
+        <div class="home-actions">
+          {start && (
+            <a class="wisp-btn wisp-btn--primary" href={start.href}>
+              {start.label}
+              <Icon name="arrow-right" size={16} />
+            </a>
+          )}
+          <a class="wisp-btn" href={sitePath(base, '/archive/')}>
+            {zh ? '全部文章' : 'All posts'}
+          </a>
+        </div>
       </div>
+      {series.length > 0 && (
+        <aside class="home-title-aside" aria-label={zh ? '系列速览' : 'Series overview'}>
+          <p class="home-colophon">
+            {colophonItems.map((item, idx) => (
+              <>
+                {idx > 0 && (
+                  <span class="home-colophon-sep" aria-hidden="true">
+                    {' · '}
+                  </span>
+                )}
+                <span>
+                  {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
+                  {item.label}
+                </span>
+              </>
+            ))}
+          </p>
+          <ol class="home-index-jump">
+            {series.map((s, i) => (
+              <li>
+                <a href={`#part-${i}`}>
+                  <span class="home-jump-no">{i + 1}</span>
+                  <span class="home-jump-name" set:html={formatTitleHtml(seriesName(s.title))} />
+                  <span class="home-jump-count">
+                    {zh ? `${s.items.length} 篇` : `${s.items.length}`}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </aside>
+      )}
     </header>
 
     {series.length > 0 && (
@@ -141,9 +185,11 @@ const lead = config.home.lead ?? config.site.description;
             <div class="part-head">
               <h3 id={`part-${i}`} class="part-title">
                 <span class="part-no">{i + 1}</span>
-                <a href={href(s.firstId)}>{seriesName(s.title)}</a>
+                <a href={href(s.firstId)} set:html={formatTitleHtml(seriesName(s.title))} />
               </h3>
-              {seriesSub(s.title) && <p class="part-sub">{seriesSub(s.title)}</p>}
+              {seriesSub(s.title) && (
+                <p class="part-sub" set:html={formatTitleHtml(seriesSub(s.title))} />
+              )}
               {s.description && <p class="part-desc">{s.description}</p>}
               <p class="part-meta">
                 {zh ? `${s.items.length} 篇` : `${s.items.length} posts`} ·{' '}
@@ -198,15 +244,23 @@ const lead = config.home.lead ?? config.site.description;
           {zh ? '修订记录' : 'Recent changes'}
         </h2>
         <ol class:list={['home-revisions', { numbered: revNumbered }]}>
-          {recent.map((p) => {
+          {recent.map((p, idx) => {
             const d = p.data.updatedDate ?? p.data.pubDate;
+            const iso = toISODate(d);
+            const prevD =
+              idx > 0
+                ? (recent[idx - 1]!.data.updatedDate ?? recent[idx - 1]!.data.pubDate)
+                : undefined;
+            const sameDate = prevD !== undefined && toISODate(prevD) === iso;
             const owner = p.data.series
               ? series.find((s) => s.id === p.data.series!.id)
               : undefined;
             const { no, text } = split(p.data.title);
             return (
-              <li>
-                <time datetime={toISODate(d)}>{toISODate(d)}</time>
+              <li class:list={[{ 'is-same-date': sameDate }]}>
+                <time datetime={iso}>
+                  {sameDate ? <span class="wisp-sr-only">{iso}</span> : iso}
+                </time>
                 <a href={href(p.id)} lang={p.data.lang}>
                   {revNumbered ? (
                     <>
@@ -239,12 +293,78 @@ const lead = config.home.lead ?? config.site.description;
 
     /* ---------- 扉页 ---------- */
     .home-title {
-      max-width: 44rem;
       padding-block: 2.5rem 2.25rem;
+    }
+    .home-title-main {
+      max-width: 44rem;
+    }
+    .home-title--split {
+      display: grid;
+      gap: 2rem 3.5rem;
     }
     @media (min-width: 48rem) {
       .home-title {
-        padding-block: 4.25rem 3.25rem;
+        padding-block: 3.75rem 3rem;
+      }
+    }
+    @media (min-width: 60rem) {
+      .home-title--split {
+        grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 0.9fr);
+        align-items: end;
+      }
+    }
+    .home-title-aside {
+      border-top: 2px solid var(--wisp-fg);
+      border-bottom: 1px solid var(--wisp-border);
+      padding-block: 0.875rem;
+    }
+    .home-title-aside .home-colophon {
+      margin: 0 0 0.75rem;
+      padding-bottom: 0.625rem;
+      border-bottom: 1px solid var(--wisp-border);
+    }
+    .home-index-jump {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .home-index-jump li + li {
+      border-top: 1px solid var(--wisp-border);
+    }
+    .home-index-jump a {
+      display: grid;
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding-block: 0.375rem;
+      color: var(--wisp-fg);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      transition: color 150ms;
+    }
+    .home-jump-no {
+      color: var(--wisp-accent);
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+    .home-jump-name {
+      min-width: 0;
+    }
+    .home-jump-count {
+      color: var(--wisp-muted);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .home-index-jump a:hover,
+    .home-index-jump a:hover .home-jump-count {
+      color: var(--wisp-accent);
+    }
+    @media (pointer: coarse), (max-width: 47.99rem) {
+      .home-index-jump a {
+        min-height: 2.75rem;
+        padding-block: 0.5625rem;
       }
     }
     .home-title h1 {
@@ -536,6 +656,15 @@ const lead = config.home.lead ?? config.site.description;
         content: '· ' / '';
         color: var(--wisp-subtle);
       }
+      .home-revisions li.is-same-date time {
+        display: none;
+      }
+      .home-revisions li.is-same-date .home-rev-part {
+        grid-column: 1 / -1;
+      }
+      .home-revisions li.is-same-date .home-rev-part::before {
+        content: none;
+      }
       .home-revisions a {
         grid-column: 1 / -1;
         grid-row: 2;
@@ -556,7 +685,8 @@ const lead = config.home.lead ?? config.site.description;
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .home-title > * {
+      .home-title-main > *,
+      .home-title-aside {
         animation: home-rise 520ms var(--wisp-ease) both;
         animation-delay: calc((sibling-index() - 1) * 60ms);
       }

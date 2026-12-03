@@ -379,6 +379,9 @@
 }
 
 @keyframes wisp-reveal-fade-start {
+  from {
+    --wisp-fade-start: 0px;
+  }
   to {
     --wisp-fade-start: var(--wisp-fade-size, 1.5rem);
   }
@@ -388,9 +391,15 @@
   from {
     --wisp-fade-end: var(--wisp-fade-size, 1.5rem);
   }
+  to {
+    --wisp-fade-end: 0px;
+  }
 }
 
 @keyframes wisp-reveal-vfade-top {
+  from {
+    --wisp-vfade-top: 0px;
+  }
   to {
     --wisp-vfade-top: var(--wisp-vfade-top-size, 1.5rem);
   }
@@ -399,6 +408,9 @@
 @keyframes wisp-hide-vfade-bottom {
   from {
     --wisp-vfade-bottom: var(--wisp-vfade-bottom-size, 1.75rem);
+  }
+  to {
+    --wisp-vfade-bottom: 0px;
   }
 }
 
@@ -631,12 +643,13 @@
           var(--wisp-fade-start) 100% no-repeat no-clip,
         linear-gradient(to var(--wisp-fade-dir), transparent, black) var(--wisp-fade-end-pos) 0 /
           var(--wisp-fade-end) 100% no-repeat no-clip;
-      animation:
-        wisp-reveal-fade-start linear both,
-        wisp-hide-fade-end linear both;
+      animation-name: wisp-reveal-fade-start, wisp-hide-fade-end;
+      animation-duration: auto, auto;
+      animation-timing-function: linear, linear;
+      animation-fill-mode: both, both;
       animation-timeline: scroll(self inline);
       animation-range:
-        0 var(--wisp-fade-size),
+        0px var(--wisp-fade-size),
         calc(100% - var(--wisp-fade-size)) 100%;
     }
     :where(
@@ -655,14 +668,17 @@
     }
     /* 表格首列吸左：仅右侧渐隐 */
     :where(.wisp-table, .prose > table) {
-      --wisp-fade-size: 1.5rem;
+      --wisp-fade-size: 2.25rem;
       --wisp-fade-dir: right;
       --wisp-fade-end-pos: 100%;
       mask:
         linear-gradient(black, black) no-clip subtract,
         linear-gradient(to var(--wisp-fade-dir), transparent, black) var(--wisp-fade-end-pos) 0 /
           var(--wisp-fade-end) 100% no-repeat no-clip;
-      animation: wisp-hide-fade-end linear both;
+      animation-name: wisp-hide-fade-end;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(self inline);
       animation-range: calc(100% - var(--wisp-fade-size)) 100%;
     }
@@ -690,12 +706,13 @@
           no-clip,
         linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--wisp-vfade-bottom)
           no-repeat no-clip;
-      animation:
-        wisp-reveal-vfade-top linear both,
-        wisp-hide-vfade-bottom linear both;
+      animation-name: wisp-reveal-vfade-top, wisp-hide-vfade-bottom;
+      animation-duration: auto, auto;
+      animation-timing-function: linear, linear;
+      animation-fill-mode: both, both;
       animation-timeline: scroll(self block);
       animation-range:
-        0 var(--wisp-vfade-top-size),
+        0px var(--wisp-vfade-top-size),
         calc(100% - var(--wisp-vfade-bottom-size)) 100%;
     }
   }

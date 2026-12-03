@@ -63,15 +63,6 @@ const { label = /^zh\b/i.test(config.site.lang) ? '返回顶部' : 'Back to top'
         pointer-events: auto;
         translate: 0 0;
       }
-      @media (max-width: 59.99rem) {
-        .wisp-top {
-          opacity: 0.85;
-        }
-        .wisp-top:hover,
-        .wisp-top:focus-visible {
-          opacity: 1;
-        }
-      }
     }
     @supports not (container-type: scroll-state) {
       .wisp-top[data-visible] {
@@ -79,15 +70,6 @@ const { label = /^zh\b/i.test(config.site.lang) ? '返回顶部' : 'Back to top'
         visibility: visible;
         pointer-events: auto;
         translate: 0 0;
-      }
-      @media (max-width: 59.99rem) {
-        .wisp-top[data-visible] {
-          opacity: 0.85;
-        }
-        .wisp-top[data-visible]:hover,
-        .wisp-top[data-visible]:focus-visible {
-          opacity: 1;
-        }
       }
     }
     @media (prefers-reduced-motion: reduce) {

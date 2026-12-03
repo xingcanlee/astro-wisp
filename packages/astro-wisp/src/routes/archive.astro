@@ -1,8 +1,7 @@
 ---
 import Page from 'virtual:wisp/components/Page';
 import { getPosts, groupByYear, summarizeSeries } from '../utils/posts';
-import { formatDate } from '../utils/date';
-import { toISODate } from '../utils/date';
+import { formatDate, toISODate } from '../utils/date';
 import config from 'virtual:wisp/config';
 import { sitePath } from '../utils/paths';
 import { formatTitleHtml } from '../utils/title';
@@ -10,11 +9,11 @@ import { formatTitleHtml } from '../utils/title';
 const posts = await getPosts();
 const zh = /^zh\b/i.test(config.site.lang);
 const groups = groupByYear(posts);
-const seriesName = new Map(
-  summarizeSeries(posts).map((s) => [s.id, s.title.split(/[：:]/)[0]!.trim()]),
-);
-// 系列篇的「05 标题」拆成编号列 + 标题（与首页目录、系列栏同一规则）；
-// 只要有一篇带编号，所有行都留出编号列，标题左缘对齐
+const seriesList = summarizeSeries(posts);
+const byId = new Map(posts.map((p) => [p.id, p]));
+const seriesName = new Map(seriesList.map((s) => [s.id, s.title.split(/[：:]/)[0]!.trim()]));
+const solo = posts.filter((p) => !p.data.series);
+const defaultBySeries = groups.length <= 1 && seriesList.length >= 2;
 const split = (t: string) => {
   const m = /^(\d{1,3})[\s　]+(.+)$/.exec(t);
   return m ? { no: m[1]!, text: m[2]! } : { no: '', text: t };
@@ -31,44 +30,260 @@ const short = (d: Date) =>
   }
   prose={false}
 >
-  {groups.map(({ year, posts }) => (
-    <section class:list={['year', { numbered }]}>
-      <h2>
-        {year} <span class="count">{posts.length}</span>
-      </h2>
-      <ul>
-        {posts.map((p) => {
-          const { no, text } = split(p.data.title);
-          return (
-            <li>
-              <time
-                datetime={toISODate(p.data.pubDate)}
-                title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
-              >
-                {short(p.data.pubDate)}
-              </time>
-              <a href={sitePath(import.meta.env.BASE_URL, `/posts/${p.id}/`)} lang={p.data.lang}>
-                {numbered ? (
-                  <>
-                    <span class="no">{no}</span>{' '}
-                    <span class="title" set:html={formatTitleHtml(text)} />
-                  </>
-                ) : (
-                  <span class="title" set:html={formatTitleHtml(p.data.title)} />
-                )}
-              </a>
-              <span class="part">{p.data.series ? seriesName.get(p.data.series.id) : ''}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  ))}
+  {seriesList.length > 0 && (
+    <div class="arch-controls" data-arch-controls>
+      <div class="arch-modes" role="group" aria-label={zh ? '归档视图' : 'Archive view'}>
+        <button
+          type="button"
+          class="arch-btn"
+          data-arch-mode="series"
+          aria-pressed={defaultBySeries ? 'true' : 'false'}
+        >
+          {zh ? '按系列' : 'By series'}
+        </button>
+        <button
+          type="button"
+          class="arch-btn"
+          data-arch-mode="year"
+          aria-pressed={defaultBySeries ? 'false' : 'true'}
+        >
+          {zh ? '按时间' : 'By year'}
+        </button>
+      </div>
+      <div class="arch-filters" role="group" aria-label={zh ? '按系列筛选' : 'Filter by series'}>
+        <button type="button" class="arch-btn" data-arch-series="all" aria-pressed="true">
+          {zh ? '全部' : 'All'}
+        </button>
+        {seriesList.map((s) => (
+          <button type="button" class="arch-btn" data-arch-series={s.id} aria-pressed="false">
+            {seriesName.get(s.id)} <span class="arch-btn-n">{s.items.length}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  {seriesList.length > 0 && (
+    <div id="arch-by-series" hidden={!defaultBySeries}>
+      {seriesList.map((s) => {
+        const sPosts = s.items.map((item) => byId.get(item.id)!).filter(Boolean);
+        return (
+          <section class:list={['year', { numbered }]} data-series-section={s.id}>
+            <h2>
+              {seriesName.get(s.id)} <span class="count">{sPosts.length}</span>
+            </h2>
+            <ul>
+              {sPosts.map((p) => {
+                const { no, text } = split(p.data.title);
+                return (
+                  <li>
+                    <time
+                      datetime={toISODate(p.data.pubDate)}
+                      title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
+                    >
+                      {short(p.data.pubDate)}
+                    </time>
+                    <a
+                      href={sitePath(import.meta.env.BASE_URL, `/posts/${p.id}/`)}
+                      lang={p.data.lang}
+                    >
+                      {numbered ? (
+                        <>
+                          <span class="no">{no}</span>{' '}
+                          <span class="title" set:html={formatTitleHtml(text)} />
+                        </>
+                      ) : (
+                        <span class="title" set:html={formatTitleHtml(p.data.title)} />
+                      )}
+                    </a>
+                    <span class="part" />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+      {solo.length > 0 && (
+        <section class:list={['year', { numbered }]} data-series-section="solo">
+          <h2>
+            {zh ? '其他文章' : 'Other posts'} <span class="count">{solo.length}</span>
+          </h2>
+          <ul>
+            {solo.map((p) => (
+              <li>
+                <time
+                  datetime={toISODate(p.data.pubDate)}
+                  title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
+                >
+                  {short(p.data.pubDate)}
+                </time>
+                <a href={sitePath(import.meta.env.BASE_URL, `/posts/${p.id}/`)} lang={p.data.lang}>
+                  {numbered ? (
+                    <>
+                      <span class="no" />{' '}
+                      <span class="title" set:html={formatTitleHtml(p.data.title)} />
+                    </>
+                  ) : (
+                    <span class="title" set:html={formatTitleHtml(p.data.title)} />
+                  )}
+                </a>
+                <span class="part" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  )}
+
+  <div id="arch-by-year" hidden={defaultBySeries}>
+    {groups.map(({ year, posts }) => (
+      <section class:list={['year', { numbered }]}>
+        <h2>
+          {year} <span class="count">{posts.length}</span>
+        </h2>
+        <ul>
+          {posts.map((p) => {
+            const { no, text } = split(p.data.title);
+            return (
+              <li data-post-series={p.data.series?.id ?? 'solo'}>
+                <time
+                  datetime={toISODate(p.data.pubDate)}
+                  title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
+                >
+                  {short(p.data.pubDate)}
+                </time>
+                <a href={sitePath(import.meta.env.BASE_URL, `/posts/${p.id}/`)} lang={p.data.lang}>
+                  {numbered ? (
+                    <>
+                      <span class="no">{no}</span>{' '}
+                      <span class="title" set:html={formatTitleHtml(text)} />
+                    </>
+                  ) : (
+                    <span class="title" set:html={formatTitleHtml(p.data.title)} />
+                  )}
+                </a>
+                <span class="part">{p.data.series ? seriesName.get(p.data.series.id) : ''}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
 </Page>
+
+<script>
+  const controls = document.querySelector<HTMLElement>('[data-arch-controls]');
+  if (controls) {
+    const modeBtns = [...controls.querySelectorAll<HTMLButtonElement>('[data-arch-mode]')];
+    const filterBtns = [...controls.querySelectorAll<HTMLButtonElement>('[data-arch-series]')];
+    const bySeries = document.getElementById('arch-by-series');
+    const byYear = document.getElementById('arch-by-year');
+    let mode =
+      modeBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.archMode ?? 'year';
+    let filter = 'all';
+
+    const apply = () => {
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.archMode === mode)));
+      filterBtns.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.archSeries === filter)),
+      );
+      if (bySeries && byYear) {
+        const showSeries = mode === 'series';
+        bySeries.hidden = !showSeries;
+        byYear.hidden = showSeries;
+        bySeries.querySelectorAll<HTMLElement>('[data-series-section]').forEach((sec) => {
+          sec.hidden = filter !== 'all' && sec.dataset.seriesSection !== filter;
+        });
+        byYear.querySelectorAll<HTMLElement>('[data-post-series]').forEach((li) => {
+          li.hidden = filter !== 'all' && li.dataset.postSeries !== filter;
+        });
+        byYear.querySelectorAll<HTMLElement>('section.year').forEach((sec) => {
+          const visible = [...sec.querySelectorAll<HTMLElement>('[data-post-series]')].some(
+            (li) => !li.hidden,
+          );
+          sec.hidden = !visible;
+        });
+      }
+    };
+
+    modeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b.dataset.archMode ?? 'year';
+        apply();
+      }),
+    );
+    filterBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const next = b.dataset.archSeries ?? 'all';
+        filter = filter === next && next !== 'all' ? 'all' : next;
+        apply();
+      }),
+    );
+  }
+</script>
 
 <style>
   /* 主题样式在 components 层：Tailwind 工具类与站点 customCss 总能覆盖 */
   @layer components {
+    [hidden] {
+      display: none !important;
+    }
+    :global(html:not([data-wisp-js])) .arch-controls {
+      display: none;
+    }
+    .arch-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    .arch-modes,
+    .arch-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .arch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3125rem 0.625rem;
+      border: 1px solid var(--wisp-border);
+      border-radius: 4px;
+      background: var(--wisp-bg);
+      color: var(--wisp-muted);
+      font: inherit;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      cursor: pointer;
+      transition:
+        color 150ms,
+        border-color 150ms;
+    }
+    .arch-btn:hover {
+      border-color: var(--wisp-muted);
+      color: var(--wisp-fg);
+    }
+    .arch-btn[aria-pressed='true'] {
+      border-color: var(--wisp-accent);
+      color: var(--wisp-fg);
+      font-weight: 600;
+    }
+    .arch-btn-n {
+      color: var(--wisp-muted);
+      font-size: 0.75rem;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (pointer: coarse), (max-width: 47.99rem) {
+      .arch-btn {
+        min-height: 2.75rem;
+        padding-inline: 0.75rem;
+      }
+    }
     /* 每年一张三线表：日期 | 标题 | 所属系列 */
     .year + .year {
       margin-top: 3rem;

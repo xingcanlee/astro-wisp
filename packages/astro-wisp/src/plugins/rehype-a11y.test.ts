@@ -122,4 +122,22 @@ describe('rehype-a11y', () => {
     expect(html).not.toMatch(/data-footnote-ref[^>]*data-cjk-/);
     expect(html).not.toMatch(/data-footnote-backref[^>]*data-cjk-/);
   });
+
+  it('表格内的短带单位数字标 data-wisp-num，长表头标 data-wisp-wrap，多符号公式在逗号后插 <wbr>', async () => {
+    const html = await render(
+      '| 符号与结构 | 模型规模与注意力（DeepSeek-V2 附录 D 表 9） | 每层字节 |\n| - | - | - |\n| $W^{DQ},\\; W^{DKV},\\; W^{KR}$ | 2.5B / 15.8B | 65,536 B |',
+    );
+    expect(html).toContain('<th data-wisp-wrap="" scope="col">模型规模与注意力');
+    expect(html).toContain('<td data-wisp-num="">2.5B / 15.8B</td>');
+    expect(html).toContain('<td data-wisp-num="">65,536 B</td>');
+    expect(html).toMatch(
+      /<span class="mpunct">,<\/span>(?:<span class="mspace"[^>]*><\/span>)*<wbr>/,
+    );
+  });
+
+  it('正文短关系行内公式标 data-wisp-math-short 防止 B = 断行', async () => {
+    const html = await render('取 $B = 1$ 时，$x$ 保持不变。');
+    expect(html).toMatch(/class="katex" data-wisp-math-short="">/);
+    expect(html).toContain('时，<span class="katex"><span class="katex-mathml">');
+  });
 });

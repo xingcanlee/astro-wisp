@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import { render } from 'astro:content';
 import {
   filterAndSortSeries,
+  formatSeriesPosition,
   getPosts,
   seriesNeighbors,
   type PostEntry,
@@ -14,21 +15,23 @@ export const getStaticPaths = (async () => {
   const posts = await getPosts();
   return posts.map((post, i) => {
     const series = post.data.series ? filterAndSortSeries(posts, post.data.series.id) : [];
-    const seriesIndex = series.findIndex((item) => item.id === post.id);
     const seriesName = series.length > 0 ? series[0]!.title.split(/[：:]/)[0]!.trim() : '';
+    const lang = post.data.lang;
     const neighbors = post.data.series
       ? (() => {
           const raw = seriesNeighbors(series, post.id);
+          const prevPos = raw.prev ? formatSeriesPosition(series, raw.prev.id, lang) : undefined;
+          const nextPos = raw.next ? formatSeriesPosition(series, raw.next.id, lang) : undefined;
           return {
             prev: raw.prev && {
               id: raw.prev.id,
               title: raw.prev.title,
-              meta: `${seriesName} · ${seriesIndex} / ${series.length}`,
+              meta: prevPos ? `${seriesName} · ${prevPos.meta}` : seriesName,
             },
             next: raw.next && {
               id: raw.next.id,
               title: raw.next.title,
-              meta: `${seriesName} · ${seriesIndex + 2} / ${series.length}`,
+              meta: nextPos ? `${seriesName} · ${nextPos.meta}` : seriesName,
             },
           };
         })()

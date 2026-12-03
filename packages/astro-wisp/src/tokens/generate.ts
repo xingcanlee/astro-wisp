@@ -41,10 +41,10 @@ const stack = (fs: string[]) =>
 export const PELE_FILL_STROKE_PERCENT = { light: 58, dark: 40 } as const;
 
 /** 行内代码浅底：按主题将前景色混入纸底，编译期预算出静态十六进制色，避免 CSS color-mix 降级回退成 fg。 */
-export const INLINE_CODE_BG_FG_PERCENT = { light: 7, dark: 10 } as const;
+export const INLINE_CODE_BG_FG_PERCENT = { light: 6, dark: 7 } as const;
 
 /** 浅底表面容器（Callout / 引用块 / 折叠块）内行内代码底色：使用半透明墨色，避免浅彩底色上产生纯白割裂或 LightningCSS color-mix 降级异常。 */
-export const INLINE_CODE_SURFACE_BG_FG_PERCENT = { light: 6, dark: 10 } as const;
+export const INLINE_CODE_SURFACE_BG_FG_PERCENT = { light: 5, dark: 7 } as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 

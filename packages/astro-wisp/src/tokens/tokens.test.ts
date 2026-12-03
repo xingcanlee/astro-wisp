@@ -61,9 +61,9 @@ describe('生成', () => {
     expect(css).toContain('color-scheme: light dark;');
     expect(css).toContain('accent-color: var(--wisp-accent);');
     expect(css).toContain('--wisp-bg: light-dark(#fcfcfb, #111214);');
-    expect(css).toContain('--wisp-inline-code-bg: light-dark(#ececec, #262729);');
+    expect(css).toContain('--wisp-inline-code-bg: light-dark(#efefee, #202122);');
     expect(css).toContain(
-      '--wisp-inline-code-surface-bg: light-dark(rgb(29 29 31 / 6%), rgb(230 230 227 / 10%));',
+      '--wisp-inline-code-surface-bg: light-dark(rgb(29 29 31 / 5%), rgb(230 230 227 / 7%));',
     );
     expect(css).toContain(':root:has(> head > meta[name="color-scheme"][content="dark"])');
     expect(css).toContain(':root:has(> head > meta[name="color-scheme"][content="light"])');
@@ -122,11 +122,11 @@ describe('覆盖调色板', () => {
     expect(Object.keys(p.color.hue)).toEqual(Object.keys(palette.color.hue));
     const tokensCss = genTokens(p);
     expect(tokensCss).toContain('--wisp-accent: light-dark(#0a5c36, #5ad19a);');
-    expect(tokensCss).toContain('--wisp-inline-code-bg: light-dark(#ececec, #262729);');
+    expect(tokensCss).toContain('--wisp-inline-code-bg: light-dark(#efefee, #202122);');
     const customBg = mergePalette({
       color: { base: { bg: { light: '#ffffff', dark: '#000000' } } },
     });
-    expect(genTokens(customBg)).toContain('--wisp-inline-code-bg: light-dark(#efefef, #171717);');
+    expect(genTokens(customBg)).toContain('--wisp-inline-code-bg: light-dark(#f1f1f2, #101010);');
   });
   it('数组整体替换', () => {
     const p = mergePalette({ font: { sans: ['Inter'] } });

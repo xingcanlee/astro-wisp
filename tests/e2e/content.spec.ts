@@ -377,3 +377,41 @@ test('标题锚点点击复制直达链接并切换状态，Callout 与公式编
   await expect(page.locator('.wisp-callout--takeaway')).toBeVisible();
   await expect(page.locator('.katex-display .tag')).toContainText('(1.1)');
 });
+
+test('窄屏溢出的块级公式在 scrollLeft=0 时左边缘不渐隐，右滑后才渐隐左侧', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(URL);
+  await page.evaluate(() => document.fonts.ready);
+  const mathBox = page.locator('.katex-display[data-wisp-overflow="end"]').first();
+  if ((await mathBox.count()) === 0) return;
+  await mathBox.scrollIntoViewIfNeeded();
+  const initialFade = await mathBox.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return {
+      left: el.scrollLeft,
+      fadeStart: cs.getPropertyValue('--wisp-fade-start').trim(),
+      fadeEnd: cs.getPropertyValue('--wisp-fade-end').trim(),
+    };
+  });
+  expect(initialFade.left).toBe(0);
+  expect(initialFade.fadeStart).toBe('0px');
+  expect(initialFade.fadeEnd).not.toBe('0px');
+
+  await mathBox.evaluate((el) => {
+    el.scrollLeft = 40;
+  });
+  await page.waitForTimeout(80);
+  const scrolledFade = await mathBox.evaluate((el) =>
+    getComputedStyle(el).getPropertyValue('--wisp-fade-start').trim(),
+  );
+  expect(scrolledFade).not.toBe('0px');
+});
+
+test('窄屏下图片的放大按钮落在图体下方，不遮挡图或题注', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(URL);
+  const fig = page.locator('figure.wisp-diagram[aria-labelledby]').first();
+  const body = (await fig.locator('.wisp-diagram-body').boundingBox())!;
+  const trigger = (await fig.locator('[data-wisp-lightbox-trigger]').boundingBox())!;
+  expect(trigger.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
+});

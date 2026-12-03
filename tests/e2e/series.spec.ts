@@ -89,8 +89,8 @@ test('书眉位置按钮切换系列栏，上下篇显示系列位置元信息',
   await expect(headerToggle).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('html')).toHaveAttribute('data-series', 'open');
 
-  await expect(page.locator('.wisp-prevnext .is-prev .label')).toContainText('阅读路径 · 2 / 4');
-  await expect(page.locator('.wisp-prevnext .is-next .label')).toContainText('阅读路径 · 4 / 4');
+  await expect(page.locator('.wisp-prevnext .is-prev .label')).toContainText('阅读路径 · 1 / 3');
+  await expect(page.locator('.wisp-prevnext .is-next .label')).toContainText('阅读路径 · 3 / 3');
 });
 
 for (const width of [1100, 390]) {
@@ -99,7 +99,7 @@ for (const width of [1100, 390]) {
     await page.goto(POST);
     const summary = page.locator('.wisp-series-inline summary');
     await expect(summary).toContainText('阅读路径');
-    await expect(summary).toContainText('3 / 4');
+    await expect(summary).toContainText('2 / 3');
     const series = await page.locator('.wisp-post-series-inline').boundingBox();
     const title = await page.locator('h1').boundingBox();
     expect(series && title && series.y + series.height).toBeLessThanOrEqual(title?.y ?? 0);

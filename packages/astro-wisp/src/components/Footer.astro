@@ -6,6 +6,8 @@
 import config from 'virtual:wisp/config';
 import Icon from 'virtual:wisp/components/Icon';
 import { sitePath } from '../utils/paths';
+import { getPosts, summarizeSeries } from '../utils/posts';
+import { formatTitleHtml } from '../utils/title';
 
 export interface Props {
   /** 版权年份，默认当前构建年份 */
@@ -34,10 +36,43 @@ const iconOf: Record<string, string> = {
 };
 const owner = config.site.author || config.site.title;
 const base = import.meta.env.BASE_URL;
+const series = summarizeSeries(await getPosts());
+const seriesLinks = series.map((s) => ({
+  label: s.title.split(/[：:]/)[0]!.trim(),
+  href: sitePath(base, `/posts/${s.firstId}/`),
+}));
 ---
 
 <footer class="wisp-footer">
   <div class="wisp-shell">
+    {(config.nav.length > 0 || seriesLinks.length > 0) && (
+      <nav class="wisp-footer-nav" aria-label={zh ? '页脚导览' : 'Footer navigation'}>
+        {seriesLinks.length > 0 && (
+          <div class="wisp-footer-row">
+            <span class="wisp-footer-label">{zh ? '系列' : 'Series'}</span>
+            <ul>
+              {seriesLinks.map((s) => (
+                <li>
+                  <a href={s.href} set:html={formatTitleHtml(s.label)} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {config.nav.length > 0 && (
+          <div class="wisp-footer-row">
+            <span class="wisp-footer-label">{zh ? '站点' : 'Site'}</span>
+            <ul>
+              {config.nav.map((item) => (
+                <li>
+                  <a href={sitePath(base, item.href)}>{item.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </nav>
+    )}
     <div class="wisp-footer-inner">
       <p class="wisp-footer-copy">
         © {year} {owner}
@@ -100,6 +135,48 @@ const base = import.meta.env.BASE_URL;
     @media (min-width: 48rem) {
       .wisp-footer {
         margin-top: 6rem;
+      }
+    }
+    .wisp-footer-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-block: 1.25rem 1rem;
+      border-bottom: 1px solid var(--wisp-border);
+    }
+    .wisp-footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 1.25rem;
+    }
+    .wisp-footer-label {
+      flex: none;
+      color: var(--wisp-fg);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .wisp-footer-row ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .wisp-footer-row a {
+      color: var(--wisp-muted);
+      font-size: 0.8125rem;
+      transition: color 150ms;
+    }
+    .wisp-footer-row a:hover {
+      color: var(--wisp-accent);
+    }
+    @media (pointer: coarse), (max-width: 47.99rem) {
+      .wisp-footer-row a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
       }
     }
     .wisp-footer-inner {

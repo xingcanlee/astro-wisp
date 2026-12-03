@@ -7,12 +7,16 @@
 
 @layer utilities {
   .katex {
-    font-size: 1.05em;
+    font-size: 0.96em;
+    line-height: 1;
     color: inherit;
     /* 行内公式不参与中文的着重号/字距处理 */
     text-emphasis: none;
     text-indent: 0;
     text-rendering: auto;
+  }
+  .katex[data-wisp-math-short] {
+    white-space: nowrap;
   }
   .katex[data-wisp-kinsoku]::after,
   .wisp-tex[data-wisp-kinsoku]::after {
@@ -28,7 +32,8 @@
     overscroll-behavior-x: contain;
   }
   .katex-display > .katex {
-    font-size: 1.1em;
+    font-size: 1.06em;
+    line-height: 1.2;
     /* 在滚动容器内保持居中，过宽时从左侧开始 */
     display: block;
     width: max-content;

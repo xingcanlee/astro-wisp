@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   filterAndSortPosts,
   filterAndSortSeries,
+  formatSeriesPosition,
   groupByYear,
   homePagedPosts,
   seriesNeighbors,
@@ -72,6 +73,34 @@ describe('filterAndSortSeries', () => {
     expect(seriesNeighbors(series, 'practice')).toEqual({ prev: series[0], next: series[2] });
     expect(seriesNeighbors(series, 'intro')).toEqual({ next: series[1] });
     expect(seriesNeighbors(series, 'graphs')).toEqual({ prev: series[1] });
+  });
+
+  it('formatSeriesPosition 排除无编号总览篇并保持章节编号对齐', () => {
+    const withOverview = [
+      { id: 'ds/index', title: 'DeepSeek 模型架构演进：压缩与稀疏设计', order: 1 },
+      { id: 'ds/01', title: '01 MLA 注意力压缩', order: 2 },
+      { id: 'ds/02', title: '02 SWA 与 NSA', order: 3 },
+    ];
+    expect(formatSeriesPosition(withOverview, 'ds/index', 'zh-CN')).toEqual({
+      short: '总览 · 2 篇',
+      running: '总览 · 共 2 篇',
+      meta: '总览',
+    });
+    expect(formatSeriesPosition(withOverview, 'ds/01', 'zh-CN')).toEqual({
+      short: '1 / 2',
+      running: '1 / 2 篇',
+      meta: '1 / 2',
+    });
+
+    const flat = [
+      { id: 'a/01', title: '01 第一篇', order: 1 },
+      { id: 'a/02', title: '02 第二篇', order: 2 },
+    ];
+    expect(formatSeriesPosition(flat, 'a/01', 'zh-CN')).toEqual({
+      short: '1 / 2',
+      running: '1 / 2 篇',
+      meta: '1 / 2',
+    });
   });
 });
 

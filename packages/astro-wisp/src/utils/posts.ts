@@ -16,10 +16,10 @@ export interface SeriesNeighbors {
 /** 纯逻辑只依赖这几个字段，便于单测。 */
 export interface PostLike {
   id: string;
-  data: { pubDate: Date; draft: boolean };
+  data: { pubDate: Date; draft: boolean; series?: { id: string; order: number } };
 }
 
-/** 过滤草稿（includeDrafts 为 true 时保留），按 pubDate 降序；同时间按 id 升序以保持稳定。 */
+/** 过滤草稿（includeDrafts 为 true 时保留），按 pubDate 降序；同时间优先按 series.order 升序、再按 id 升序。 */
 export function filterAndSortPosts<T extends PostLike>(
   posts: T[],
   opts: { includeDrafts?: boolean } = {},
@@ -27,7 +27,12 @@ export function filterAndSortPosts<T extends PostLike>(
   return posts
     .filter((p) => opts.includeDrafts || !p.data.draft)
     .sort(
-      (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.id.localeCompare(b.id),
+      (a, b) =>
+        b.data.pubDate.getTime() - a.data.pubDate.getTime() ||
+        (a.data.series && b.data.series && a.data.series.id === b.data.series.id
+          ? a.data.series.order - b.data.series.order
+          : 0) ||
+        a.id.localeCompare(b.id),
     );
 }
 
@@ -65,6 +70,55 @@ export function seriesNeighbors(series: SeriesItem[], currentId: string): Series
   return {
     prev: index > 0 ? series[index - 1] : undefined,
     next: index >= 0 && index < series.length - 1 ? series[index + 1] : undefined,
+  };
+}
+
+export interface SeriesPosition {
+  /** 系列栏 / 窄屏折叠标题中的简短位置（如「总览 · 10 篇」「1 / 10」） */
+  short: string;
+  /** 书眉中的阅读位置（如「总览 · 共 10 篇」「1 / 10 篇」） */
+  running: string;
+  /** 上一篇 / 下一篇中的短标签（如「总览」「1 / 10」） */
+  meta: string;
+}
+
+const NUMBERED_PREFIX_RE = /^\d{1,3}[\s　]+/;
+
+/** 计算系列内文章位置：若首篇为无编号总览且后续为编号章节，则篇数计数排除总览，使章节号与进度对齐。 */
+export function formatSeriesPosition(
+  items: readonly SeriesItem[],
+  currentId: string,
+  lang = 'zh-CN',
+): SeriesPosition | undefined {
+  const index = items.findIndex((item) => item.id === currentId);
+  if (index < 0) return undefined;
+  const zh = /^zh\b/i.test(lang);
+  const hasOverview =
+    items.length > 1 &&
+    !NUMBERED_PREFIX_RE.test(items[0]!.title) &&
+    items.slice(1).some((item) => NUMBERED_PREFIX_RE.test(item.title));
+
+  if (hasOverview) {
+    const total = items.length - 1;
+    if (index === 0) {
+      return {
+        short: zh ? `总览 · ${total} 篇` : `Overview · ${total}`,
+        running: zh ? `总览 · 共 ${total} 篇` : `Overview · ${total}`,
+        meta: zh ? '总览' : 'Overview',
+      };
+    }
+    return {
+      short: `${index} / ${total}`,
+      running: zh ? `${index} / ${total} 篇` : `${index} of ${total}`,
+      meta: `${index} / ${total}`,
+    };
+  }
+
+  const total = items.length;
+  return {
+    short: `${index + 1} / ${total}`,
+    running: zh ? `${index + 1} / ${total} 篇` : `${index + 1} of ${total}`,
+    meta: `${index + 1} / ${total}`,
   };
 }
 
@@ -156,6 +210,30 @@ export function summarizeSeries<
   return summaries.sort(
     (a, b) => b.updated.getTime() - a.updated.getTime() || a.id.localeCompare(b.id),
   );
+}
+
+/** 按系列顺序（与首页目录一致）+ 系列内 order 排序；非系列文章按发布日期降序排在后面。 */
+export function sortPostsBySeries<
+  T extends {
+    id: string;
+    data: { pubDate: Date; series?: { id: string; order: number } };
+  },
+>(posts: T[], seriesOrder: readonly { id: string }[]): T[] {
+  const rank = new Map(seriesOrder.map((s, idx) => [s.id, idx]));
+  return [...posts].sort((a, b) => {
+    const sa = a.data.series;
+    const sb = b.data.series;
+    if (sa && sb) {
+      const ra = rank.get(sa.id) ?? Number.MAX_SAFE_INTEGER;
+      const rb = rank.get(sb.id) ?? Number.MAX_SAFE_INTEGER;
+      if (ra !== rb) return ra - rb;
+      if (sa.id !== sb.id) return sa.id.localeCompare(sb.id);
+      return sa.order - sb.order || a.id.localeCompare(b.id);
+    }
+    if (sa) return -1;
+    if (sb) return 1;
+    return b.data.pubDate.getTime() - a.data.pubDate.getTime() || a.id.localeCompare(b.id);
+  });
 }
 
 /**

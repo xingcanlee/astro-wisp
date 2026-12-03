@@ -71,6 +71,10 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
             node.properties.dataWispKinsoku = '';
           }
         }
+        const vis = visibleTextOf(node).trim();
+        if (vis.length > 0 && vis.length <= 16 && /[=+\-<>≤≥≈→×·,∈]/.test(vis)) {
+          node.properties.dataWispMathShort = '';
+        }
         return 'skip';
       }
 
@@ -131,15 +135,60 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
  * 2. 长描述单元格（视觉宽度 ≥ 22 半角单位，约 11 个汉字以上）标上 data-wisp-prose，
  *    避免在多列数据表里被挤成每行仅三四个字的竖条。
  */
+function isCompactNumericCell(vis: string, visWidth: number): boolean {
+  if (!/\d/.test(vis) || visWidth > 20) return false;
+  const hanCount = vis.match(/\p{Script=Han}/gu)?.length ?? 0;
+  if (hanCount > 3) return false;
+  return /[\s/]/.test(vis) || /\d[KMGTP]?\uff08\d+%?\uff09/.test(vis);
+}
+
+function allowCellMathBreaks(cell: Element) {
+  visit(cell, 'element', (el: Element) => {
+    const cls = getClassList(el);
+    if (!cls.includes('base') && !cls.includes('katex-base')) return;
+    const next: ElementContent[] = [];
+    let changed = false;
+    for (let i = 0; i < el.children.length; i += 1) {
+      const child = el.children[i]!;
+      next.push(child);
+      if (child.type === 'element' && getClassList(child).includes('mpunct')) {
+        while (
+          i + 1 < el.children.length &&
+          el.children[i + 1]?.type === 'element' &&
+          getClassList(el.children[i + 1] as Element).includes('mspace')
+        ) {
+          i += 1;
+          next.push(el.children[i]!);
+        }
+        if (i + 1 < el.children.length) {
+          next.push({ type: 'element', tagName: 'wbr', properties: {}, children: [] });
+          changed = true;
+        }
+      }
+    }
+    if (changed) el.children = next;
+    return 'skip';
+  });
+}
+
 function splitCellCode(table: Element) {
   visit(table, 'element', (cell: Element) => {
-    if (cell.tagName !== 'td') return;
-    if (
-      cell.properties?.colSpan === undefined &&
-      cellVisualWidth(visibleTextOf(cell).trim()) >= 22
-    ) {
-      cell.properties.dataWispProse = '';
+    if (cell.tagName !== 'td' && cell.tagName !== 'th') return;
+    const vis = visibleTextOf(cell).trim();
+    const visWidth = cellVisualWidth(vis);
+    if (cell.tagName === 'th') {
+      if (cell.properties?.colSpan === undefined && visWidth >= 14) {
+        cell.properties.dataWispWrap = '';
+      }
+      allowCellMathBreaks(cell);
+      return 'skip';
     }
+    if (cell.properties?.colSpan === undefined && visWidth >= 22) {
+      cell.properties.dataWispProse = '';
+    } else if (cell.properties?.colSpan === undefined && isCompactNumericCell(vis, visWidth)) {
+      cell.properties.dataWispNum = '';
+    }
+    allowCellMathBreaks(cell);
     visit(cell, 'element', (code: Element) => {
       if (code.tagName !== 'code') return;
       if (!code.children.every((c) => c.type === 'text')) return 'skip';

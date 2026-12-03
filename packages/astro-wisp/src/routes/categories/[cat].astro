@@ -21,7 +21,7 @@ const zh = /^zh\b/i.test(config.site.lang);
   title={`${term.name}`}
   description={
     zh
-      ? `分类「${term.name}」下的 ${term.count} 篇文章`
+      ? `分类“${term.name}”下的 ${term.count} 篇文章`
       : `${term.count} ${term.count === 1 ? 'post' : 'posts'} in ${term.name}`
   }
 >

@@ -28,6 +28,7 @@ export const wispConfigSchema = z.object({
       featuredCount: z.number().int().min(0).default(3),
       pageSize: z.number().int().min(1).default(10),
       lead: z.string().optional(),
+      startLabel: z.string().optional(),
       colophonExtra: z
         .array(
           z.union([
@@ -70,7 +71,19 @@ export const wispConfigSchema = z.object({
       cjkDisplay: z.enum(['swap', 'fallback', 'optional']).default('swap'),
     })
     .prefault({}),
-  taxonomy: z.object({ slugMap: z.record(z.string(), z.string()).default({}) }).prefault({}),
+  taxonomy: z
+    .object({
+      slugMap: z.record(z.string(), z.string()).default({}),
+      tagGroups: z
+        .array(
+          z.object({
+            name: z.string(),
+            tags: z.array(z.string()),
+          }),
+        )
+        .default([]),
+    })
+    .prefault({}),
   /**
    * 主题注入的路由。设为 false 后可以在 src/pages/ 中自己实现同一路径（Astro 不允许路由冲突）。
    */

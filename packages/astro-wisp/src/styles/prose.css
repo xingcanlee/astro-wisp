@@ -171,6 +171,9 @@
   font-size: 0.875em;
 }
 /* 标题锚点：悬停、聚焦或复制状态显现，点击复制直达本节链接（CopyButton 注入） */
+.prose :is(h2, h3) .wisp-heading-tail {
+  white-space: nowrap;
+}
 .prose :is(h2, h3) a.wisp-heading-anchor {
   display: inline-flex;
   align-items: center;
@@ -509,7 +512,7 @@
   font-family: var(--wisp-font-mono);
   font-size: 0.875em;
   font-weight: 400;
-  padding: 0.125em 0.3em;
+  padding: 0.08em 0.28em;
   border-radius: 3px;
   background-color: var(--wisp-inline-code-bg);
   color: var(--wisp-fg);
@@ -616,6 +619,19 @@
   text-wrap: balance;
   white-space: nowrap;
 }
+.prose th[data-wisp-wrap] {
+  white-space: normal;
+}
+.prose td[data-wisp-num] {
+  white-space: nowrap;
+}
+.prose :is(th, td) .katex :is(.base, .katex-base) {
+  white-space: normal;
+  width: auto;
+}
+.prose :is(th, td) .katex :is(.base, .katex-base) > span {
+  white-space: nowrap;
+}
 .prose :is(th, td) {
   padding: 0.6em 1.25em 0.6em 0;
   /* 不在单词中间断开（继承的 overflow-wrap:anywhere 会把 TypeScript 拆开）；放不下时整表横向滚动 */
@@ -625,7 +641,7 @@
 }
 /* 多列数据表（≥6 列）收紧列间右内边距，避免大量短数字列撑出不必要的滚动 */
 .prose tr:has(> :nth-child(6)) > :is(th, td):not(:last-child) {
-  padding-inline-end: 0.875em;
+  padding-inline-end: 0.625em;
 }
 /* 长描述列（rehype-a11y 标记）：保底阅读宽度，不再被短数字列挤压成三四字宽的细条 */
 .prose td[data-wisp-prose] {
@@ -671,18 +687,18 @@
     max-width: none;
   }
   .prose .wisp-table :is(th, td):first-child:not([colspan]) {
-    min-width: min(5.5rem, 28cqi);
-    max-width: min(7rem, 30cqi);
+    min-width: min(6rem, 30cqi);
+    max-width: min(8.5rem, 36cqi);
     white-space: normal;
     overflow-wrap: break-word;
   }
   .prose .wisp-table :is(th, td):not(:first-child):not([colspan]) {
-    max-width: min(14rem, calc(100cqi - 3.25rem - min(7rem, 30cqi)));
+    max-width: min(14rem, calc(100cqi - 3.25rem - min(8.5rem, 36cqi)));
     white-space: normal;
     overflow-wrap: break-word;
   }
   .prose .wisp-table td[data-wisp-prose]:not(:first-child) {
-    min-width: min(12rem, calc(100cqi - 3.25rem - min(7rem, 30cqi)));
+    min-width: min(12rem, calc(100cqi - 3.25rem - min(8.5rem, 36cqi)));
   }
   .prose .wisp-table td code {
     word-break: normal;

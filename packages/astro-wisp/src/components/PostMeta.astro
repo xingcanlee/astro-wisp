@@ -50,7 +50,7 @@ const slugMap = config.taxonomy.slugMap;
   {readingTime != null && (
     <span class="wisp-meta-item">{zh ? `${readingTime} 分钟` : `${readingTime} min read`}</span>
   )}
-  {category && (
+  {category && config.routes.categories && (
     <span class="wisp-meta-item">
       <a href={sitePath(import.meta.env.BASE_URL, `/categories/${slugify(category, slugMap)}/`)}>
         {category}

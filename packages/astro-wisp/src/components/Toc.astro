@@ -87,7 +87,7 @@ function renderHeadingText(text: string): string {
 }
 const subToggleLabel = (text: string) => {
   const clean = plainInlineMath(text);
-  return zh ? `展开/收起「${clean}」小节` : `Toggle ${clean} subsections`;
+  return zh ? `展开/收起“${clean}”小节` : `Toggle ${clean} subsections`;
 };
 ---
 
@@ -218,10 +218,10 @@ const subToggleLabel = (text: string) => {
     .wisp-toc a:hover .wisp-toc-no {
       color: var(--wisp-fg);
     }
-    .wisp-toc a[aria-current='true'] {
+    .wisp-toc a:is([aria-current='true'], [aria-current='location']) {
       color: var(--wisp-fg);
     }
-    .wisp-toc a[aria-current='true'] .wisp-toc-no {
+    .wisp-toc a:is([aria-current='true'], [aria-current='location']) .wisp-toc-no {
       color: var(--wisp-accent);
     }
     .wisp-toc :global(.wisp-toc-chev) {
@@ -318,9 +318,6 @@ const subToggleLabel = (text: string) => {
     .wisp-toc-aside ol {
       border-inline-start: 1px solid var(--wisp-border);
     }
-    .wisp-toc-aside :global(#wisp-toc-list) {
-      scroll-target-group: auto;
-    }
     .wisp-toc-aside a {
       margin-inline-start: -1px;
       padding: 0.3rem 0.25rem 0.3rem calc(0.875rem - 1px);
@@ -335,13 +332,6 @@ const subToggleLabel = (text: string) => {
       border-inline-start-color: var(--wisp-accent);
       color: var(--wisp-fg);
       font-weight: 500;
-    }
-    @supports selector(:target-current) {
-      .wisp-toc-aside a:target-current {
-        border-inline-start-color: var(--wisp-accent);
-        color: var(--wisp-fg);
-        font-weight: 500;
-      }
     }
     /*
      * 有小节的 h2：标题列 + 固定在栏右端的 1.5rem chevron 列。chevron 对齐标题第一行的中线
@@ -454,7 +444,7 @@ const subToggleLabel = (text: string) => {
         color 150ms,
         border-color 150ms;
     }
-    .wisp-toc-inline a[aria-current='true'] {
+    .wisp-toc-inline a:is([aria-current='true'], [aria-current='location']) {
       border-inline-start-color: var(--wisp-accent);
       font-weight: 500;
     }
@@ -555,16 +545,6 @@ const subToggleLabel = (text: string) => {
       if (atBottom()) return heads[heads.length - 1]!.id;
       const limit = threshold();
       if (heads[0]!.getBoundingClientRect().top > limit) return '';
-      let nativeMatch: HTMLAnchorElement | null = null;
-      try {
-        nativeMatch = box?.querySelector<HTMLAnchorElement>('a:target-current') ?? null;
-      } catch {}
-      if (nativeMatch?.dataset.tocLink) {
-        const targetEl = document.getElementById(nativeMatch.dataset.tocLink);
-        if (targetEl && targetEl.getBoundingClientRect().top <= limit) {
-          return nativeMatch.dataset.tocLink;
-        }
-      }
       const inBand = heads.find((h) => {
         const top = h.getBoundingClientRect().top;
         return top >= 0 && top <= limit;
@@ -576,7 +556,18 @@ const subToggleLabel = (text: string) => {
       if (locked) return;
       set(activeHeadingId());
     };
+    let scrollQueued = false;
+    const scheduleSync = () => {
+      if (locked || scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        sync();
+      });
+    };
     requestAnimationFrame(sync);
+    addEventListener('scroll', scheduleSync, { passive: true });
+    addEventListener('resize', scheduleSync, { passive: true });
     addEventListener('scrollend', () => {
       if (locked) {
         requestAnimationFrame(() => {

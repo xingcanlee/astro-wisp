@@ -214,7 +214,7 @@ const icons = [
           const rawTitle = (h.textContent ?? '').trim();
           const label = zh
             ? rawTitle
-              ? `复制「${rawTitle}」小节链接`
+              ? `复制“${rawTitle}”小节链接`
               : '复制本节链接'
             : rawTitle
               ? `Copy link to ${rawTitle}`
@@ -271,7 +271,28 @@ const icons = [
               );
             }
           });
-          h.append(a);
+          const last = [...h.childNodes]
+            .reverse()
+            .find((n) => n.nodeType !== 3 || (n.textContent ?? '').trim().length > 0);
+          if (last && last.nodeType === 3) {
+            const raw = (last.textContent ?? '').replace(/\s+$/, '');
+            const chars = [...raw];
+            const take = /[A-Za-z0-9]$/.test(raw) ? Math.min(2, chars.length) : 1;
+            const head = chars.slice(0, chars.length - take).join('');
+            const tail = chars.slice(chars.length - take).join('');
+            last.textContent = head;
+            const span = document.createElement('span');
+            span.className = 'wisp-heading-tail';
+            span.append(document.createTextNode(tail), a);
+            h.append(span);
+          } else if (last instanceof Element && !last.querySelector('wbr')) {
+            const span = document.createElement('span');
+            span.className = 'wisp-heading-tail';
+            last.replaceWith(span);
+            span.append(last, a);
+          } else {
+            h.append(a);
+          }
         });
       }
     })();

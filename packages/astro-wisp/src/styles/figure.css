@@ -109,8 +109,7 @@
     position: absolute;
     /* 落在 figure 上方的 block-gap 留白带内（底边与画布顶缘交叠 2px 保住连续 hover），不遮挡图顶文字 */
     top: -1.375rem;
-    /* 图比正文栏窄时（--wd-w < 100%），贴齐居中 SVG 本体的右缘 */
-    inset-inline-end: max(0rem, calc((100% - var(--wd-w, 100%)) / 2));
+    inset-inline-end: 0;
     z-index: 2;
     margin-top: 0;
     opacity: 0;
@@ -118,7 +117,7 @@
     transition: opacity 150ms var(--wisp-ease, ease-out);
   }
   .wisp-diagram:has(> .wisp-lightbox-trigger) > .wisp-fig-actions {
-    inset-inline-end: calc(max(0rem, (100% - var(--wd-w, 100%)) / 2) + 2.75rem);
+    inset-inline-end: 2.75rem;
   }
   .prose .wisp-diagram > .wisp-fig-actions a,
   .wisp-diagram > .wisp-fig-actions a {
@@ -138,19 +137,37 @@
   }
 }
 
-/* 配图（含位图与独立 SVG 论文图）：1px 发丝线定出图片边缘（白底配图在深浅背景上都有边界）；不加滤镜、不反色 */
+/* 配图（含位图与独立 SVG 论文图）：1px 发丝线定出图片边缘（白底配图在深浅背景上都有边界）；暗色仅柔和降亮不反色 */
 .wisp-figure > img {
   border: 1px solid var(--wisp-border);
 }
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name='color-scheme'][content='light']))
+    :is(.wisp-figure, .prose > p)
+    > img {
+    filter: brightness(0.88) contrast(1.02);
+  }
+}
+:root:has(> head > meta[name='color-scheme'][content='dark']) :is(.wisp-figure, .prose > p) > img {
+  filter: brightness(0.88) contrast(1.02);
+}
 
-/* Mermaid 渲染体：图表始终在容器内缩小，不创建横向滚动区 */
+/* Mermaid 渲染体：与 draw.io / 位图统一细线画框与内边距 */
 .wisp-pele-body {
   max-width: 100%;
   max-inline-size: 100%;
   min-width: 0;
   overflow-x: clip;
   overflow-y: clip;
-  padding-block: 0.125em;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--wisp-border);
+  border-radius: 4px;
+  background-color: var(--wisp-bg);
+}
+@media (max-width: 40rem) {
+  .wisp-pele-body {
+    padding: 0.5rem 0.625rem;
+  }
 }
 .wisp-pele-body > svg {
   display: block;
@@ -208,7 +225,7 @@
 .wisp-pele-body[style*='--pele-w'] {
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  padding-bottom: 0.5rem;
+  padding-bottom: 0.75rem;
 }
 .wisp-pele-body[style*='--pele-w'] > svg {
   /* 上限写在 width 里：Pele 在 SVG 的内联 style 里写了 max-width:100%，样式表的 max-width 盖不过它，

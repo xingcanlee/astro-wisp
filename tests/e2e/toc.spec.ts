@@ -135,6 +135,38 @@ test.describe('desktop toc', () => {
     await btn.click();
     await expect(group.locator('> ol')).toBeHidden();
   });
+
+  test('顺序滚过多个一级/二级章节时目录高亮与展开分组持续推进（不卡死）', async ({ page }) => {
+    await page.goto(POST);
+    const headingIds = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '.wisp-post-body > h2[id]:not(#footnote-label), .wisp-post-body > h3[id]',
+        ),
+      ].map((h) => h.id),
+    );
+    expect(headingIds.length).toBeGreaterThanOrEqual(4);
+    const seen = new Set<string>();
+    for (const id of headingIds) {
+      await page.evaluate((targetId) => {
+        const el = document.getElementById(targetId)!;
+        const y = el.getBoundingClientRect().top + window.scrollY - 96;
+        window.scrollTo(0, Math.max(0, y));
+      }, id);
+      await page.waitForTimeout(80);
+      const active = await page
+        .locator('.wisp-toc-aside a[aria-current="location"]')
+        .getAttribute('data-toc-link');
+      if (active) seen.add(active);
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(Math.min(4, headingIds.length));
+    const lastId = headingIds[headingIds.length - 1]!;
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page.locator(`.wisp-toc-aside a[data-toc-link="${lastId}"]`)).toHaveAttribute(
+      'aria-current',
+      'location',
+    );
+  });
 });
 
 for (const [name, width, height] of [
