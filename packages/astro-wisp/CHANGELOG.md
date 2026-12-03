@@ -2,6 +2,20 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.7.7 (2026-12-03)
+
+### 新增与变更
+
+- **首页扉页双栏导航与修订记录日期去重**：新增 `home.startLabel` 配置项；扉页支持右侧系列快速跳转栏与修订记录同日合并显示。
+- **归档页与标签页组织升级**：新增 `taxonomy.tagGroups` 配置项，标签页支持显式分组或自动拆分为「核心主题 / 细分专题」；标签文章列表按系列顺序 + `series.order` 排序（新增 `sortPostsBySeries()`）；归档页支持按系列视图与按年份视图切换。
+- **系列进度与总览篇对齐**：新增 `formatSeriesPosition()`，当首篇为无编号总览且后续为编号章节时，书眉、系列栏与上一篇/下一篇计数排除总览篇，使章节号与进度对齐；同时间文章排序新增按 `series.order` 升序。
+- **页脚站内导览与分类路由联动**：`Footer.astro` 新增系列与站点导航栏；`Post.astro` 与 `PostMeta.astro` 仅在 `routes.categories` 启用时渲染分类链接。
+
+### 修复与样式调整
+
+- **正文表格与公式排版**：`rehype-a11y` 为短关系行内公式标 `data-wisp-math-short` 防断行，为长表头标 `data-wisp-wrap`、紧凑数值单元格标 `data-wisp-num`，并在表格多符号公式逗号后插 `<wbr>`；KaTeX 行内/块级字号微调至 `0.96em / 1.06em`；行内代码静态浅底令牌微调至 `6%/7%`（容器内 `5%/7%`）并收紧内边距。
+- **标题锚点防孤立与组件交互细节**：`CopyButton.astro` 将标题末尾字符与锚点包裹在 `.wisp-heading-tail` 防锚点单独折行；`Toc.astro` 改用被动 `rAF` 滚动监听并兼容 `aria-current="location"`；`Lightbox.astro` 优化宽屏/触屏放大按钮定位与最小触控尺寸；`BackToTop.astro` 移除窄屏半透明降级；同步更新 `DESIGN.md`、`wisp-diagram/SKILL.md` 及 E2E 测试与视觉快照。
+
 ## 0.7.6 (2026-12-02)
 
 ### 修复
