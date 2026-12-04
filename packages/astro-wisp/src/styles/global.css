@@ -29,9 +29,49 @@
   }
 }
 
+@keyframes wisp-vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes wisp-vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes wisp-vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+@keyframes wisp-vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
+  }
+  :root:active-view-transition-type(next)::view-transition-old(root) {
+    animation: wisp-vt-out-left 220ms var(--wisp-ease) both;
+  }
+  :root:active-view-transition-type(next)::view-transition-new(root) {
+    animation: wisp-vt-in-right 220ms var(--wisp-ease) both;
+  }
+  :root:active-view-transition-type(prev)::view-transition-old(root) {
+    animation: wisp-vt-out-right 220ms var(--wisp-ease) both;
+  }
+  :root:active-view-transition-type(prev)::view-transition-new(root) {
+    animation: wisp-vt-in-left 220ms var(--wisp-ease) both;
   }
 }
 

@@ -20,6 +20,7 @@ import Footer from 'virtual:wisp/components/Footer';
 import CopyButton from 'virtual:wisp/components/CopyButton';
 import Lightbox from 'virtual:wisp/components/Lightbox';
 import Citations from 'virtual:wisp/components/Citations';
+import Search from 'virtual:wisp/components/Search';
 import { sitePath } from '../utils/paths';
 
 export interface Props {
@@ -80,7 +81,7 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="text-scale" content="scale" />
     <script is:inline>
@@ -103,14 +104,71 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
             where: {
               and: [
                 { href_matches: '/*' },
-                { not: { selector_matches: '[download], [target="_blank"], [rel~="external"]' } },
+                {
+                  not: {
+                    selector_matches:
+                      '[download], [target="_blank"], [rel~="external"], [href$=".xml"], [href$=".json"]',
+                  },
+                },
               ],
             },
-            eagerness: 'conservative',
+            eagerness: 'moderate',
+          },
+        ],
+        prerender: [
+          {
+            where: {
+              selector_matches: 'a[rel="next"], a[rel="prev"], .part-list a, .wisp-series a',
+            },
+            eagerness: 'moderate',
           },
         ],
       })}
     />
+    <script is:inline>
+      (() => {
+        const KEY = 'wisp-nav-dir';
+        const readDir = () => {
+          try {
+            const v = sessionStorage.getItem(KEY);
+            return v === 'next' || v === 'prev' ? v : null;
+          } catch {
+            return null;
+          }
+        };
+        const writeDir = (dir) => {
+          try {
+            if (dir) sessionStorage.setItem(KEY, dir);
+            else sessionStorage.removeItem(KEY);
+          } catch {}
+        };
+        document.addEventListener('click', (e) => {
+          if (
+            e.defaultPrevented ||
+            e.button !== 0 ||
+            e.metaKey ||
+            e.ctrlKey ||
+            e.shiftKey ||
+            e.altKey
+          )
+            return;
+          const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+          if (!a) return;
+          if (a.matches('a[rel="next"], a[rel~="next"]')) writeDir('next');
+          else if (a.matches('a[rel="prev"], a[rel~="prev"]')) writeDir('prev');
+          else writeDir(null);
+        });
+        addEventListener('pageswap', (e) => {
+          const dir = readDir();
+          if (dir && e.viewTransition?.types) e.viewTransition.types.add(dir);
+        });
+        addEventListener('pagereveal', (e) => {
+          const dir = readDir();
+          writeDir(null);
+          if (dir && e.viewTransition?.types) e.viewTransition.types.add(dir);
+        });
+      })();
+    </script>
     <script is:inline>
       // 代码块自动换行的读者偏好（CopyButton 写入）：首帧前生效，避免先滚动后换行的跳动
       try {
@@ -172,6 +230,7 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
     <Lightbox />
     <CopyButton />
     <Citations />
+    {config.features.search && config.routes.search && <Search />}
     <script is:inline>
       /*
        * 横向滚动容器的溢出标记：data-wisp-overflow="start|end|both" 用于拖拽平移与可访问性焦点管理（tabindex / role="region"）；

@@ -220,7 +220,7 @@ export function sortPostsBySeries<
   },
 >(posts: T[], seriesOrder: readonly { id: string }[]): T[] {
   const rank = new Map(seriesOrder.map((s, idx) => [s.id, idx]));
-  return [...posts].sort((a, b) => {
+  return posts.toSorted((a, b) => {
     const sa = a.data.series;
     const sb = b.data.series;
     if (sa && sb) {

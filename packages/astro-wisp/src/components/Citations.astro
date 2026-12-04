@@ -202,10 +202,10 @@
       overflow-wrap: anywhere;
       text-align: start;
       opacity: 0;
-      transition:
-        opacity 140ms var(--wisp-ease),
-        display 140ms allow-discrete,
-        overlay 140ms allow-discrete;
+      transition-property: opacity, display, overlay;
+      transition-duration: 140ms;
+      transition-timing-function: var(--wisp-ease);
+      transition-behavior: allow-discrete;
     }
     .wisp-cite-pop[popover]:popover-open,
     .wisp-cite-pop[data-wisp-open] {

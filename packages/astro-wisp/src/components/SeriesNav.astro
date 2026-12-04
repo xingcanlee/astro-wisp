@@ -218,6 +218,7 @@ const split = (t: string) => {
       min-width: 0;
       white-space: normal;
       overflow-wrap: anywhere;
+      text-wrap: balance;
     }
     .wisp-series-sr {
       position: absolute;
@@ -308,9 +309,10 @@ const split = (t: string) => {
     }
     @media (prefers-reduced-motion: no-preference) {
       .wisp-series-inline::details-content {
-        transition:
-          block-size 200ms var(--wisp-ease),
-          content-visibility 200ms allow-discrete;
+        transition-property: block-size, content-visibility;
+        transition-duration: 200ms;
+        transition-timing-function: var(--wisp-ease);
+        transition-behavior: allow-discrete;
       }
       .wisp-series-inline[open]::details-content {
         @starting-style {

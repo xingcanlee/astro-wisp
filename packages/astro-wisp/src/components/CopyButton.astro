@@ -32,6 +32,7 @@ const icons = [
       const zh = root.lang.startsWith('zh');
       const copyTimers = new WeakMap();
       const repeatState = new WeakMap();
+      const copyRunners = new WeakMap();
       // 当前是否换行：读者选择优先，否则看站点默认（.wisp-code--wrap）
       const wrapped = (box) =>
         root.dataset.wispCodeWrap
@@ -142,8 +143,9 @@ const icons = [
           pill.setAttribute('aria-hidden', 'true');
           s.setAttribute('role', 'status');
           s.setAttribute('aria-live', 'polite');
+          copyRunners.set(box, () => runCopy(b, pre, s, pill));
           box.addEventListener('command', (e) => {
-            if (e.command === '--copy') runCopy(b, pre, s, pill);
+            if (e.command === '--copy') copyRunners.get(box)?.();
           });
           box.append(b, pill, s);
         }
@@ -193,6 +195,18 @@ const icons = [
         }
       });
       syncWrap();
+      if (!('CommandEvent' in window)) {
+        document.addEventListener('click', (e) => {
+          if (e.defaultPrevented) return;
+          const btn =
+            e.target instanceof Element
+              ? e.target.closest('button[command="--copy"][commandfor]')
+              : null;
+          if (!btn) return;
+          const target = document.getElementById(btn.getAttribute('commandfor') || '');
+          if (target) copyRunners.get(target)?.();
+        });
+      }
 
       const headings = [
         ...document.querySelectorAll(

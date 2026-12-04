@@ -142,6 +142,7 @@ const ROUTES: Record<keyof WispConfig['routes'], Array<[string, string]>> = {
   ],
   about: [['/about', './routes/about.astro']],
   rss: [['/rss.xml', './routes/rss.xml.ts']],
+  search: [['/search.json', './routes/search.json.ts']],
   notFound: [['/404', './routes/404.astro']],
 };
 

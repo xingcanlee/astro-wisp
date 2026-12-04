@@ -54,6 +54,7 @@ export const wispConfigSchema = z.object({
       math: z.boolean().default(true),
       mermaid: z.boolean().default(true),
       toc: z.boolean().default(true),
+      search: z.boolean().default(true),
       diagramDownload: z.boolean().default(true),
       codeFold: z
         .object({
@@ -96,6 +97,7 @@ export const wispConfigSchema = z.object({
       categories: z.boolean().default(true),
       about: z.boolean().default(true),
       rss: z.boolean().default(true),
+      search: z.boolean().default(true),
       notFound: z.boolean().default(true),
     })
     .prefault({}),

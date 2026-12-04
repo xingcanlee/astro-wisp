@@ -7,6 +7,7 @@
  */
 import config from 'virtual:wisp/config';
 import BrandMark from 'virtual:wisp/components/BrandMark';
+import Icon from 'virtual:wisp/components/Icon';
 import ThemeToggle from 'virtual:wisp/components/ThemeToggle';
 import { sitePath } from '../utils/paths';
 
@@ -26,6 +27,7 @@ const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
 const isCurrent = (href: string) =>
   href !== '/' && norm(decodeURI(routePath)).startsWith(norm(href));
 const zh = /^zh\b/i.test(config.site.lang);
+const showSearch = config.features.search && config.routes.search;
 // 有链接（系列总览篇）又有位置时是系列文章：位置可以切换左侧系列栏
 const seriesToggle = Boolean(running?.href && running.position);
 // 可访问名称以可见文字开头（label-in-name），展开状态由 aria-expanded 表达
@@ -100,6 +102,18 @@ const posLabel = zh ? `${running?.position}（系列篇目）` : `${running?.pos
           </li>
         ))}
       </ul>
+      {showSearch && (
+        <button
+          type="button"
+          class="wisp-search-trigger"
+          command="show-modal"
+          commandfor="wisp-search-dialog"
+          aria-label={zh ? '搜索' : 'Search'}
+          title={zh ? '搜索（/ 或 Ctrl+K）' : 'Search (/ or Ctrl+K)'}
+        >
+          <Icon name="search" size={18} />
+        </button>
+      )}
       <ThemeToggle />
     </nav>
   </div>
@@ -123,7 +137,6 @@ const posLabel = zh ? `${running?.position}（系列篇目）` : `${running?.pos
 <style>
   /* 主题样式在 components 层：Tailwind 工具类与站点 customCss 总能覆盖 */
   @layer components {
-    /* 吸顶顶栏：半透明底 + 背景模糊，滚动时正文从下方淡淡透出；不支持时回落为实色 */
     /* 实色底 + 一条发丝线：手册的书眉，不做毛玻璃 */
     .wisp-header {
       position: sticky;
@@ -314,6 +327,45 @@ const posLabel = zh ? `${running?.position}（系列篇目）` : `${running?.pos
     .wisp-nav a[aria-current='page'] .wisp-draw::after {
       background: var(--wisp-accent);
       transform: scaleX(1);
+    }
+    .wisp-search-trigger {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0.25rem;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--wisp-muted);
+      cursor: pointer;
+      transition: color 150ms;
+    }
+    .wisp-search-trigger:hover {
+      color: var(--wisp-fg);
+    }
+    .wisp-search-trigger:focus-visible {
+      border-radius: 2px;
+    }
+    .wisp-search-trigger :global(svg) {
+      transition: transform 160ms var(--wisp-ease);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .wisp-search-trigger:active :global(svg) {
+        transform: scale(0.9);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wisp-search-trigger :global(svg) {
+        transition: none;
+      }
+    }
+    @media (forced-colors: active) {
+      .wisp-search-trigger {
+        color: ButtonText;
+        forced-color-adjust: auto;
+      }
     }
     @media (prefers-reduced-motion: reduce) {
       .wisp-nav a:hover .wisp-draw::after,

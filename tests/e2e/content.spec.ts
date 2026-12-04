@@ -415,3 +415,34 @@ test('窄屏下图片的放大按钮落在图体下方，不遮挡图或题注',
   const trigger = (await fig.locator('[data-wisp-lightbox-trigger]').boundingBox())!;
   expect(trigger.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
 });
+
+test('表格支持全屏弹窗查看（保留文本可读、隐藏图片缩放条、Esc 关闭并恢复焦点）', async ({
+  page,
+}) => {
+  const frame = page.locator('.wisp-table-frame').first();
+  const expand = frame.locator('[data-wisp-table-expand]');
+  await expect(expand).toBeAttached();
+
+  await frame.scrollIntoViewIfNeeded();
+  await expand.focus();
+  await page.keyboard.press('Enter');
+
+  const dialog = page.locator('dialog.wisp-lightbox');
+  await expect(dialog).toHaveAttribute('open', '');
+  await expect(dialog).toHaveAttribute('data-mode', 'table');
+  await expect(dialog.locator('[data-lightbox-media] .wisp-lightbox-table table')).toBeVisible();
+  await expect(dialog.locator('[data-lightbox-chrome]')).toBeHidden();
+  await expect(dialog.locator('[data-lightbox-close]')).toBeFocused();
+
+  const dupIds = await page.evaluate(() => {
+    const seen = new Map<string, number>();
+    document.querySelectorAll('[id]').forEach((e) => seen.set(e.id, (seen.get(e.id) ?? 0) + 1));
+    return [...seen].filter(([, c]) => c > 1);
+  });
+  expect(dupIds).toEqual([]);
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toHaveAttribute('open', '');
+  await expect(dialog).not.toHaveAttribute('data-mode', 'table');
+  await expect(expand).toBeFocused();
+});

@@ -103,6 +103,7 @@ const seriesInit = `try{document.documentElement.dataset.series=localStorage.get
   running={running}
 >
   <Fragment slot="head">
+    <link rel="expect" href="#wisp-post-header" blocking="render" />
     {showToc && <script is:inline set:html={tocInit} />}
     {showSeries && <script is:inline set:html={seriesInit} />}
     {hasMath && config.features.math && <link rel="stylesheet" href={katexCssUrl} />}
@@ -159,7 +160,7 @@ const seriesInit = `try{document.documentElement.dataset.series=localStorage.get
     )}
 
     <article class="wisp-post-article">
-      <header class="wisp-post-header">
+      <header id="wisp-post-header" class="wisp-post-header">
         <h1>
           {chapterNo && <span class="wisp-chapter-no">{chapterNo}</span>}
           <span

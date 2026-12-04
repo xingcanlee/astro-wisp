@@ -6,6 +6,8 @@ describe('defineWispConfig', () => {
     const c = defineWispConfig();
     expect(c.home.pageSize).toBe(10);
     expect(c.features.math).toBe(true);
+    expect(c.features.search).toBe(true);
+    expect(c.routes.search).toBe(true);
     expect(c.taxonomy.slugMap).toEqual({});
   });
   it('深度合并：只覆盖给出的字段', () => {
@@ -71,5 +73,16 @@ describe('defineWispConfig', () => {
     expect(() => defineWispConfig({ fonts: { cjkDisplay: 'block' as never } })).toThrow(
       /fonts\.cjkDisplay/,
     );
+  });
+  it('search 功能与路由开关默认开启，支持关闭与类型校验', () => {
+    expect(defineWispConfig().features.search).toBe(true);
+    expect(defineWispConfig().routes.search).toBe(true);
+    const off = defineWispConfig({ features: { search: false }, routes: { search: false } });
+    expect(off.features.search).toBe(false);
+    expect(off.routes.search).toBe(false);
+    expect(() => defineWispConfig({ features: { search: 'yes' as never } })).toThrow(
+      /features\.search/,
+    );
+    expect(() => defineWispConfig({ routes: { search: 'no' as never } })).toThrow(/routes\.search/);
   });
 });

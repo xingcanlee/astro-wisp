@@ -55,12 +55,14 @@ describe('rehype-a11y', () => {
     expect(html).toContain('<em lang="de">Eigenwert</em>');
   });
 
-  it('长描述单元格自动标记 data-wisp-prose，短数字与短词单元格不标记', async () => {
+  it('长描述单元格自动标记 data-wisp-prose，中等/公式列标 data-wisp-mid，短数字与短词单元格不标记', async () => {
     const html = await render(
-      '| 模型 | MMLU | 稀疏配置 |\n| - | - | - |\n| MoE-27B | 57.4 | 55 路由 + 2 共享 + 5.7B Engram（第 2, 15 层） |',
+      '| 模型 | MMLU | 符号 | 稀疏配置 |\n| - | - | - | - |\n| MoE-27B | 57.4 | $c_j^{KV} \\in \\mathbb{R}^{d_c},\\; k_j^R$ | 55 路由 + 2 共享 + 5.7B Engram（第 2, 15 层） |\n| 投机 Draft 与全局 KV | 12.3 | $\\mathbf{X}_l$ | 短说明 |',
     );
     expect(html).toContain('<td>MoE-27B</td>');
     expect(html).toContain('<td>57.4</td>');
+    expect(html).toContain('<td data-wisp-mid=""><span class="katex"');
+    expect(html).toContain('<td data-wisp-mid="">投机 Draft 与全局 KV</td>');
     expect(html).toContain('<td data-wisp-prose="">55 路由');
   });
 
@@ -123,7 +125,7 @@ describe('rehype-a11y', () => {
     expect(html).not.toMatch(/data-footnote-backref[^>]*data-cjk-/);
   });
 
-  it('表格内的短带单位数字标 data-wisp-num，长表头标 data-wisp-wrap，多符号公式在逗号后插 <wbr>', async () => {
+  it('表格内的短带单位数字标 data-wisp-num，长表头标 data-wisp-wrap，多符号公式仅在逗号处按段折行', async () => {
     const html = await render(
       '| 符号与结构 | 模型规模与注意力（DeepSeek-V2 附录 D 表 9） | 每层字节 |\n| - | - | - |\n| $W^{DQ},\\; W^{DKV},\\; W^{KR}$ | 2.5B / 15.8B | 65,536 B |',
     );
@@ -131,8 +133,18 @@ describe('rehype-a11y', () => {
     expect(html).toContain('<td data-wisp-num="">2.5B / 15.8B</td>');
     expect(html).toContain('<td data-wisp-num="">65,536 B</td>');
     expect(html).toMatch(
-      /<span class="mpunct">,<\/span>(?:<span class="mspace"[^>]*><\/span>)*<wbr>/,
+      /<span class="wisp-math-seg">[\s\S]*?<span class="mpunct">,<\/span>[\s\S]*?<\/span><wbr><span class="wisp-math-seg">/,
     );
+  });
+
+  it('表格单元格保留 KaTeX kinsoku/math-short、单式不拆段且纯西文 em 标 lang="en"', async () => {
+    const html = await render(
+      '| 符号 | 取值与说明 |\n| - | - |\n| $\\mathbf{X}_l \\in \\mathbb{R}^{4 \\times d}$ | 3 层 SWA DSpark（$r=256$）；全局 890 B，见 _FlashMLA_ |',
+    );
+    expect(html).not.toContain('wisp-math-seg');
+    expect(html).toContain('data-wisp-kinsoku=""');
+    expect(html).toContain('data-wisp-math-short=""');
+    expect(html).toContain('<em lang="en">FlashMLA</em>');
   });
 
   it('正文短关系行内公式标 data-wisp-math-short 防止 B = 断行', async () => {

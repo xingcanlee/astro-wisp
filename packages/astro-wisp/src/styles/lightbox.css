@@ -16,10 +16,10 @@
   background: var(--wisp-bg);
   color: var(--wisp-fg);
   opacity: 0;
-  transition:
-    opacity 160ms var(--wisp-ease),
-    display 160ms allow-discrete,
-    overlay 160ms allow-discrete;
+  transition-property: opacity, display, overlay;
+  transition-duration: 160ms;
+  transition-timing-function: var(--wisp-ease);
+  transition-behavior: allow-discrete;
 }
 
 .wisp-lightbox[open] {
@@ -32,10 +32,10 @@
   overflow: hidden;
   overscroll-behavior: contain;
   opacity: 0;
-  transition:
-    opacity 160ms var(--wisp-ease),
-    display 160ms allow-discrete,
-    overlay 160ms allow-discrete;
+  transition-property: opacity, display, overlay;
+  transition-duration: 160ms;
+  transition-timing-function: var(--wisp-ease);
+  transition-behavior: allow-discrete;
 }
 
 .wisp-lightbox[open]::backdrop {
@@ -242,6 +242,10 @@
     background-color 150ms;
 }
 
+.wisp-lightbox-btn[hidden] {
+  display: none;
+}
+
 .wisp-lightbox-btn:not([aria-disabled='true']):hover {
   color: var(--wisp-fg);
   background: var(--wisp-surface);
@@ -280,7 +284,8 @@
 .wisp-figure,
 .wisp-diagram-body,
 .wisp-pele-body,
-.wisp-image {
+.wisp-image,
+.wisp-table-frame {
   position: relative;
 }
 
@@ -310,13 +315,20 @@
   inset-inline-end: 0;
 }
 
-figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger {
+figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger,
+.wisp-table-frame > .wisp-lightbox-trigger {
   inset-block-end: auto;
   inset-block-start: -2rem;
   inset-inline-end: 0;
 }
 
-.prose > :is(.wisp-pele, .wisp-diagram, .wisp-image):first-child > .wisp-lightbox-trigger {
+.wisp-table-frame > .wisp-lightbox-trigger {
+  cursor: pointer;
+}
+
+.prose
+  > :is(.wisp-pele, .wisp-diagram, .wisp-image, .wisp-table-frame):first-child
+  > .wisp-lightbox-trigger {
   inset-block-start: 0.25rem;
 }
 
@@ -363,7 +375,10 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger {
     opacity: 0;
   }
 
-  :is(.wisp-diagram, .wisp-pele, .wisp-image, .wisp-figure):is(:hover, :focus-within)
+  :is(.wisp-diagram, .wisp-pele, .wisp-image, .wisp-figure, .wisp-table-frame):is(
+      :hover,
+      :focus-within
+    )
     .wisp-lightbox-trigger,
   .wisp-lightbox-trigger:hover,
   .wisp-lightbox-trigger:focus-visible {
@@ -375,7 +390,8 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger {
   .wisp-lightbox-trigger {
     opacity: 1;
   }
-  figure.wisp-figure > .wisp-lightbox-trigger {
+  figure.wisp-figure > .wisp-lightbox-trigger,
+  .wisp-table-frame > .wisp-lightbox-trigger {
     position: static;
     display: inline-flex;
     align-items: center;
@@ -384,6 +400,53 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger {
     min-height: 2.75rem;
     margin-top: 0.25rem;
     margin-inline-start: -0.5rem;
+  }
+}
+
+.wisp-lightbox[data-mode='table'] .wisp-lightbox-chrome {
+  display: none;
+}
+
+.wisp-lightbox[data-mode='table'] .wisp-lightbox-stage {
+  overflow: auto;
+  touch-action: auto;
+  box-sizing: border-box;
+  padding: clamp(3rem, 6vh, 4.25rem) clamp(1rem, 4vw, 3.5rem) 2.5rem;
+}
+
+.wisp-lightbox[data-mode='table'] .wisp-lightbox-media {
+  position: static;
+  left: auto;
+  top: auto;
+  transform: none;
+  line-height: inherit;
+  width: fit-content;
+  min-width: min(100%, 52rem);
+  max-width: none;
+  margin-inline: auto;
+}
+
+.wisp-lightbox[data-mode='table'] .wisp-lightbox-table {
+  width: min(calc(100vw - 2 * clamp(1rem, 4vw, 3.5rem)), 84rem);
+  max-width: none;
+}
+
+.wisp-lightbox[data-mode='table'] .wisp-lightbox-table > table {
+  display: table;
+  width: 100%;
+  max-width: none;
+  margin-block: 0;
+  padding-bottom: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 48rem) {
+  .wisp-lightbox[data-mode='table'] .wisp-lightbox-table thead :is(th, td) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: var(--wisp-bg);
   }
 }
 

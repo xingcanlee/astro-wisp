@@ -79,6 +79,7 @@ describe('astro-wisp 集成', () => {
         '/categories/[cat]',
         '/about',
         '/rss.xml',
+        '/search.json',
         '/404',
       ]),
     );
@@ -94,9 +95,10 @@ describe('astro-wisp 集成', () => {
   });
 
   it('routes 开关可以关闭单个路由，便于站点自行实现', () => {
-    const { routes } = setup({ routes: { about: false, rss: false } });
+    const { routes } = setup({ routes: { about: false, rss: false, search: false } });
     expect(routes).not.toContain('/about');
     expect(routes).not.toContain('/rss.xml');
+    expect(routes).not.toContain('/search.json');
     expect(routes).toContain('/archive');
   });
 
@@ -107,6 +109,9 @@ describe('astro-wisp 集成', () => {
     );
     expect(load('virtual:wisp/components/Header').replaceAll('\\\\', '/')).toMatch(
       /components\/Header\.astro"/,
+    );
+    expect(load('virtual:wisp/components/Search').replaceAll('\\\\', '/')).toMatch(
+      /components\/Search\.astro"/,
     );
     expect(load('virtual:wisp/components/Post').replaceAll('\\\\', '/')).toMatch(
       /layouts\/Post\.astro"/,
@@ -250,8 +255,10 @@ describe('astro-wisp 集成', () => {
       categories: true,
       about: true,
       rss: true,
+      search: true,
       notFound: true,
     });
+    expect(c.features.search).toBe(true);
     expect(c.components).toEqual({});
     expect(c.customCss).toEqual([]);
     expect(c.palette).toBeUndefined();

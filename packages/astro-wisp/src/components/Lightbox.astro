@@ -62,6 +62,16 @@ import Icon from 'virtual:wisp/components/Icon';
       >
         <Icon name="rotate-ccw" size={15} />
       </button>
+      <button
+        class="wisp-lightbox-btn"
+        type="button"
+        data-lightbox-download
+        aria-label="下载 SVG"
+        title="下载 SVG"
+        hidden
+      >
+        <Icon name="download" size={15} />
+      </button>
     </div>
   </div>
   <h2 class="wisp-sr-only" id="wisp-lightbox-title" data-lightbox-title></h2>
@@ -108,6 +118,7 @@ import Icon from 'virtual:wisp/components/Icon';
     const zoomOutBtn = dialogEl.querySelector('[data-lightbox-zoom-out]');
     const zoomInBtn = dialogEl.querySelector('[data-lightbox-zoom-in]');
     const resetBtn = dialogEl.querySelector('[data-lightbox-reset]');
+    const downloadBtn = dialogEl.querySelector('[data-lightbox-download]');
     const pctEl = dialogEl.querySelector('[data-lightbox-pct]');
     const statusEl = dialogEl.querySelector('[data-lightbox-status]');
     const expandTpl = document.getElementById('wisp-lightbox-expand-ic');
@@ -123,6 +134,7 @@ import Icon from 'virtual:wisp/components/Icon';
       !(zoomOutBtn instanceof HTMLButtonElement) ||
       !(zoomInBtn instanceof HTMLButtonElement) ||
       !(resetBtn instanceof HTMLButtonElement) ||
+      !(downloadBtn instanceof HTMLButtonElement) ||
       !(pctEl instanceof HTMLElement) ||
       !(statusEl instanceof HTMLElement)
     )
@@ -138,6 +150,7 @@ import Icon from 'virtual:wisp/components/Icon';
     const zoomOut = zoomOutBtn;
     const zoomIn = zoomInBtn;
     const reset = resetBtn;
+    const download = downloadBtn;
     const pct = pctEl;
     const status = statusEl;
 
@@ -145,7 +158,10 @@ import Icon from 'virtual:wisp/components/Icon';
     const labels = {
       image: isChinese ? '图片' : 'Image',
       chart: isChinese ? '图表' : 'Chart',
+      table: isChinese ? '表格' : 'Table',
       open: isChinese ? '放大查看：' : 'Open image: ',
+      openTable: isChinese ? '全屏查看表格' : 'View table fullscreen',
+      openTableNamed: isChinese ? '全屏查看表格：' : 'View table fullscreen: ',
       close: isChinese ? '关闭' : 'Close',
       toolbar: isChinese ? '缩放控制' : 'Zoom controls',
       zoomOut: isChinese ? '缩小' : 'Zoom out',
@@ -154,6 +170,7 @@ import Icon from 'virtual:wisp/components/Icon';
       zoomInTitle: isChinese ? '放大 (+)' : 'Zoom in (+)',
       reset: isChinese ? '重置视图' : 'Reset view',
       resetTitle: isChinese ? '重置视图 (0)' : 'Reset view (0)',
+      downloadSvg: isChinese ? '下载 SVG' : 'Download SVG',
       zoomPrefix: isChinese ? '缩放比例 ' : 'Zoom ',
     };
 
@@ -165,11 +182,14 @@ import Icon from 'virtual:wisp/components/Icon';
     zoomIn.setAttribute('title', labels.zoomInTitle);
     reset.setAttribute('aria-label', labels.reset);
     reset.setAttribute('title', labels.resetTitle);
+    download.setAttribute('aria-label', labels.downloadSvg);
+    download.setAttribute('title', labels.downloadSvg);
 
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const coarsePointer = matchMedia('(hover: none), (pointer: coarse)');
 
+    let activeMode: 'media' | 'table' = 'media';
     let activeTrigger: HTMLElement | null = null;
+    let activeSource: HTMLElement | SVGElement | null = null;
     let activeMedia: HTMLElement | SVGElement | null = null;
     let metrics: LightboxMetrics | null = null;
     let state: ViewState = { scale: 1, tx: 0, ty: 0 };
@@ -476,9 +496,7 @@ import Icon from 'virtual:wisp/components/Icon';
       applyTransform(false);
     }
 
-    function open(source: HTMLElement | SVGElement, trigger: HTMLElement | null = null) {
-      if (dialog.open) dialog.close();
-      activeTrigger = trigger;
+    function resetTransientState() {
       clearTimeout(chromeTimer);
       clearTimeout(commitTimer);
       clearTimeout(animTimer);
@@ -498,6 +516,16 @@ import Icon from 'virtual:wisp/components/Icon';
       delete stage.dataset.dragging;
       delete stage.dataset.pannable;
       delete mediaSlot.dataset.animating;
+      mediaSlot.style.transform = '';
+    }
+
+    function open(source: HTMLElement | SVGElement, trigger: HTMLElement | null = null) {
+      if (dialog.open) dialog.close();
+      activeMode = 'media';
+      delete dialog.dataset.mode;
+      activeTrigger = trigger;
+      activeSource = source;
+      resetTransientState();
 
       const label = readableLabel(source);
       title.textContent = label;
@@ -506,6 +534,7 @@ import Icon from 'virtual:wisp/components/Icon';
       const { nw, nh, kind } = measureNaturalSize(source);
       const clone = cloneForDialog(source, nw, nh);
       activeMedia = clone;
+      download.hidden = !(clone instanceof SVGElement);
       extractCaption(source);
 
       mediaSlot.replaceChildren(clone);
@@ -547,8 +576,89 @@ import Icon from 'virtual:wisp/components/Icon';
       }
 
       applyTransform(false);
-      if (coarsePointer.matches) pokeChrome(2500);
+      pokeChrome(3200);
       close.focus({ preventScroll: true });
+    }
+
+    function openTable(table: HTMLTableElement, trigger: HTMLElement | null = null) {
+      if (dialog.open) dialog.close();
+      activeMode = 'table';
+      activeTrigger = trigger;
+      activeSource = null;
+      activeMedia = null;
+      download.hidden = true;
+      metrics = null;
+      dialog.dataset.mode = 'table';
+      resetTransientState();
+
+      const tableCaption = table.querySelector(':scope > caption')?.textContent?.trim() || '';
+      title.textContent = tableCaption || labels.table;
+      status.textContent = '';
+
+      const clone = table.cloneNode(true) as HTMLTableElement;
+      clone.removeAttribute('id');
+      for (const el of clone.querySelectorAll('[id]')) el.removeAttribute('id');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'prose wisp-lightbox-table';
+      wrap.append(clone);
+      wrap.addEventListener('click', (event) => {
+        const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+        if (link) dialog.close();
+      });
+
+      caption.replaceChildren();
+      caption.hidden = true;
+      mediaSlot.replaceChildren(wrap);
+
+      dialog.showModal();
+      stage.scrollTop = 0;
+      stage.scrollLeft = 0;
+      close.focus({ preventScroll: true });
+    }
+
+    function createExpandIcon(): Node | null {
+      return expandTpl instanceof HTMLTemplateElement
+        ? (expandTpl.content.firstElementChild?.cloneNode(true) ?? null)
+        : null;
+    }
+
+    function enhanceTable(tableWrap: HTMLElement) {
+      if (tableWrap.dataset.wispLightboxBound) return;
+      if (tableWrap.closest('.wisp-explainer, .wisp-explainer__scroll, dialog')) return;
+      const table = tableWrap.querySelector(':scope > table');
+      if (!(table instanceof HTMLTableElement)) return;
+      tableWrap.dataset.wispLightboxBound = '1';
+
+      let frame = tableWrap.parentElement;
+      if (!frame || !frame.classList.contains('wisp-table-frame')) {
+        frame = document.createElement('div');
+        frame.className = 'wisp-table-frame';
+        tableWrap.parentNode?.insertBefore(frame, tableWrap);
+        frame.append(tableWrap);
+      }
+
+      const existing = frame.querySelector(':scope > [data-wisp-table-expand]');
+      if (existing instanceof HTMLElement) return;
+
+      const tableCaption = table.querySelector(':scope > caption')?.textContent?.trim() || '';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wisp-lightbox-trigger';
+      btn.setAttribute('data-wisp-table-expand', '');
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute(
+        'aria-label',
+        tableCaption ? `${labels.openTableNamed}${tableCaption}` : labels.openTable,
+      );
+      btn.setAttribute('title', labels.openTable);
+      const expandIcon = createExpandIcon();
+      if (expandIcon) btn.append(expandIcon);
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        openTable(table, btn);
+      });
+      frame.append(btn);
     }
 
     function enhance(source: HTMLElement | SVGElement) {
@@ -605,6 +715,10 @@ import Icon from 'virtual:wisp/components/Icon';
       enhance(source);
     }
 
+    for (const wrap of document.querySelectorAll('.prose .wisp-table')) {
+      if (wrap instanceof HTMLElement) enhanceTable(wrap);
+    }
+
     mediaSlot.addEventListener('transitionend', (e) => {
       if (e.target !== mediaSlot || e.propertyName !== 'transform') return;
       if (!mediaSlot.hasAttribute('data-animating')) return;
@@ -641,6 +755,52 @@ import Icon from 'virtual:wisp/components/Icon';
       if (reset.getAttribute('aria-disabled') === 'true') return;
       resetView(true);
     });
+    download.addEventListener('click', () => {
+      if (!(activeMedia instanceof SVGElement)) return;
+      const sourceLink = activeSource
+        ?.closest('figure, .wisp-diagram, .wisp-pele')
+        ?.querySelector<HTMLAnchorElement>('.wisp-fig-actions a[download]');
+      if (sourceLink?.href) {
+        const a = document.createElement('a');
+        a.href = sourceLink.href;
+        a.download = sourceLink.getAttribute('download') || '';
+        dialog.append(a);
+        a.click();
+        a.remove();
+        return;
+      }
+      const svgClone = activeMedia.cloneNode(true) as SVGElement;
+      svgClone.style.removeProperty('width');
+      svgClone.style.removeProperty('height');
+      svgClone.style.removeProperty('max-width');
+      svgClone.style.removeProperty('max-height');
+      svgClone.style.removeProperty('min-width');
+      svgClone.style.removeProperty('min-height');
+      if (!svgClone.getAttribute('style')) svgClone.removeAttribute('style');
+      if (svgClone.getAttribute('xmlns') !== 'http://www.w3.org/2000/svg') {
+        svgClone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      }
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(svgClone)}`;
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const rawName = (title.textContent || '')
+        .trim()
+        .replace(/[^\p{L}\p{N}._-]+/gu, '-')
+        .replace(/^-+|-+$/g, '');
+      const base = rawName || 'diagram';
+      const filename = base.toLowerCase().endsWith('.svg') ? base : `${base}.svg`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      dialog.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      close.addEventListener('click', () => dialog.close());
+    }
 
     dialog.addEventListener(
       'wheel',
@@ -833,13 +993,30 @@ import Icon from 'virtual:wisp/components/Icon';
         suppressNextClick = false;
         return;
       }
+      if (activeMode === 'table' && (getSelection()?.toString().length ?? 0) > 0) return;
       if (e.target instanceof Node && mediaSlot.contains(e.target)) return;
       dialog.close();
     });
 
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      let backdropDown = false;
+      const isOutsideDialog = (e: PointerEvent) => {
+        const rect = dialog.getBoundingClientRect();
+        return (
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom
+        );
+      };
+      dialog.addEventListener('pointerdown', (e) => {
+        backdropDown = e.target === dialog && isOutsideDialog(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (backdropDown && e.target === dialog && isOutsideDialog(e)) dialog.close();
+        backdropDown = false;
+      });
+    }
 
     stage.addEventListener('dblclick', (e) => {
       if (!dialog.open || !metrics) return;
@@ -919,23 +1096,9 @@ import Icon from 'virtual:wisp/components/Icon';
     });
 
     dialog.addEventListener('close', async () => {
-      clearTimeout(chromeTimer);
-      clearTimeout(commitTimer);
-      clearTimeout(animTimer);
-      clearTimeout(announceTimer);
-      clearTimeout(suppressTimer);
-      pointers.clear();
-      panOrigin = null;
-      pinchOrigin = null;
-      lastTap = null;
-      suppressNextClick = false;
-      pointerActive = false;
-      hoveringChrome = false;
-      delete dialog.dataset.chrome;
-      delete dialog.dataset.zoomed;
-      delete stage.dataset.dragging;
-      delete stage.dataset.pannable;
-      delete mediaSlot.dataset.animating;
+      activeMode = 'media';
+      delete dialog.dataset.mode;
+      resetTransientState();
 
       const trigger = activeTrigger;
       activeTrigger = null;
@@ -944,10 +1107,13 @@ import Icon from 'virtual:wisp/components/Icon';
       await Promise.allSettled(dialog.getAnimations().map((a) => a.finished));
       if (!dialog.open) {
         mediaSlot.replaceChildren();
+        mediaSlot.style.transform = '';
         caption.replaceChildren();
         caption.hidden = true;
         status.textContent = '';
+        activeSource = null;
         activeMedia = null;
+        download.hidden = true;
         metrics = null;
       }
     });

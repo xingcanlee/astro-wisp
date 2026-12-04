@@ -57,8 +57,8 @@ const totalPages = Math.max(
   Math.ceil(homePagedPosts(all, config.home.featuredCount).length / config.home.pageSize),
 );
 
-const recent = [...all]
-  .sort((a, b) => {
+const recent = all
+  .toSorted((a, b) => {
     const da = (a.data.updatedDate ?? a.data.pubDate).getTime();
     const db = (b.data.updatedDate ?? b.data.pubDate).getTime();
     return db - da || a.id.localeCompare(b.id);
@@ -107,8 +107,14 @@ const lead = config.home.lead ?? config.site.description;
 ---
 
 <Base>
+  <Fragment slot="head">
+    <link rel="expect" href="#wisp-home-header" blocking="render" />
+  </Fragment>
   <div class="wisp-shell home">
-    <header class:list={['home-title', { 'home-title--split': series.length > 0 }]}>
+    <header
+      id="wisp-home-header"
+      class:list={['home-title', { 'home-title--split': series.length > 0 }]}
+    >
       <div class="home-title-main">
         <h1>{config.site.title}</h1>
         <p class="home-lead">{lead}</p>

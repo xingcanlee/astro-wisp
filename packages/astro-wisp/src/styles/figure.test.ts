@@ -71,8 +71,14 @@ describe('wide figure layout', () => {
   it('places diagram and Mermaid lightbox triggers in top breathing space to avoid node overlap', () => {
     expect(lightboxCss).toMatch(/\.wisp-figure,[\s\S]*?position: relative;/);
     expect(lightboxCss).toMatch(
-      /figure:is\(\.wisp-pele, \.wisp-diagram\) > \.wisp-lightbox-trigger\s*\{[\s\S]*?inset-block-start: -2rem;/,
+      /figure:is\(\.wisp-pele, \.wisp-diagram\) > \.wisp-lightbox-trigger,[\s\S]*?inset-block-start: -2rem;/,
     );
     expect(css).toMatch(/\.wisp-diagram:has\(> \.wisp-lightbox-trigger\) > \.wisp-fig-actions/);
+  });
+  it('protects medium table columns with data-wisp-mid and styles fullscreen table lightbox mode', () => {
+    expect(proseCss).toMatch(/\.prose td\[data-wisp-mid\]\s*\{[\s\S]*?min-width: 8\.5rem;/);
+    expect(proseCss).toMatch(/\.prose \.wisp-table > table\s*\{[\s\S]*?max-width: none;/);
+    expect(lightboxCss).toContain('.wisp-table-frame > .wisp-lightbox-trigger');
+    expect(lightboxCss).toContain(".wisp-lightbox[data-mode='table'] .wisp-lightbox-table");
   });
 });

@@ -1,0 +1,583 @@
+---
+/**
+ * 站内全站静态搜索弹窗：基于原生 `<dialog closedby="any">` 与 Invoker Commands，
+ * 首次打开时懒加载 `/search.json`，支持多词不区分大小写匹配与键盘导航。
+ */
+import config from 'virtual:wisp/config';
+import Icon from 'virtual:wisp/components/Icon';
+import { sitePath } from '../utils/paths';
+
+export type Props = Record<string, never>;
+
+const zh = /^zh\b/i.test(config.site.lang);
+const base = import.meta.env.BASE_URL;
+const searchUrl = sitePath(base, '/search.json');
+---
+
+<dialog
+  id="wisp-search-dialog"
+  class="wisp-search-dialog"
+  closedby="any"
+  aria-labelledby="wisp-search-title"
+  data-search-url={searchUrl}
+  data-base={base}
+>
+  <h2 id="wisp-search-title" class="wisp-sr-only">
+    {zh ? '站内搜索' : 'Site search'}
+  </h2>
+  <div class="wisp-search-head">
+    <span class="wisp-search-icon" aria-hidden="true">
+      <Icon name="search" size={18} />
+    </span>
+    <label for="wisp-search-input" class="wisp-sr-only">
+      {zh ? '搜索文章' : 'Search posts'}
+    </label>
+    <input
+      id="wisp-search-input"
+      class="wisp-search-input"
+      type="search"
+      autofocus
+      autocomplete="off"
+      spellcheck="false"
+      placeholder={zh ? '搜索标题、系列、标签或正文…' : 'Search title, series, tags, or content…'}
+      aria-controls="wisp-search-results"
+      data-search-input
+    />
+    <button
+      type="button"
+      class="wisp-search-close"
+      command="close"
+      commandfor="wisp-search-dialog"
+      aria-label={zh ? '关闭搜索' : 'Close search'}
+    >
+      <Icon name="x" size={18} />
+    </button>
+  </div>
+  <p
+    class="wisp-search-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    data-search-status
+  ></p>
+  <div
+    id="wisp-search-results"
+    class="wisp-search-results"
+    data-wisp-vscroll
+    data-search-results
+  ></div>
+</dialog>
+
+<style>
+  /* 主题样式在 components 层：Tailwind 工具类与站点 customCss 总能覆盖 */
+  @layer components {
+    .wisp-search-dialog {
+      box-sizing: border-box;
+      width: min(38rem, calc(100vw - 2rem));
+      max-width: calc(100vw - 2rem);
+      max-height: min(36rem, calc(100dvh - 4rem));
+      margin: min(10vh, 5rem) auto auto;
+      padding: 0;
+      border: 1px solid var(--wisp-border);
+      border-radius: 4px;
+      background: var(--wisp-bg);
+      color: var(--wisp-fg);
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 160ms;
+      transition-timing-function: var(--wisp-ease);
+      transition-behavior: allow-discrete;
+    }
+    .wisp-search-dialog[open] {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+    }
+    .wisp-search-dialog:modal {
+      overscroll-behavior: contain;
+    }
+    .wisp-search-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background: color-mix(in srgb, var(--wisp-fg) 42%, transparent);
+      opacity: 0;
+      transition-property: opacity, display, overlay;
+      transition-duration: 160ms;
+      transition-timing-function: var(--wisp-ease);
+      transition-behavior: allow-discrete;
+    }
+    .wisp-search-dialog[open]::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      .wisp-search-dialog[open] {
+        opacity: 0;
+      }
+      .wisp-search-dialog[open]::backdrop {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .wisp-search-dialog {
+        transform: translateY(-0.375rem) scale(0.985);
+      }
+      .wisp-search-dialog[open] {
+        transform: translateY(0) scale(1);
+      }
+      @starting-style {
+        .wisp-search-dialog[open] {
+          transform: translateY(-0.375rem) scale(0.985);
+        }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wisp-search-dialog,
+      .wisp-search-dialog::backdrop {
+        transition-duration: 80ms;
+      }
+    }
+
+    .wisp-search-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+      border-bottom: 1px solid var(--wisp-border);
+      flex-shrink: 0;
+    }
+    .wisp-search-icon {
+      display: inline-flex;
+      color: var(--wisp-muted);
+      pointer-events: none;
+    }
+    .wisp-search-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 2.75rem;
+      padding: 0.375rem 0.25rem;
+      border: 0;
+      background: transparent;
+      color: var(--wisp-fg);
+      font: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    .wisp-search-input::placeholder {
+      color: var(--wisp-muted);
+    }
+    .wisp-search-input::-webkit-search-cancel-button {
+      display: none;
+    }
+    .wisp-search-input:focus-visible {
+      outline: 2px solid var(--wisp-accent);
+      outline-offset: -2px;
+      border-radius: 2px;
+    }
+    .wisp-search-close {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+      padding: 0.25rem;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--wisp-muted);
+      cursor: pointer;
+      transition: color 150ms;
+    }
+    .wisp-search-close:hover {
+      color: var(--wisp-fg);
+    }
+    .wisp-search-close:focus-visible {
+      border-radius: 2px;
+    }
+
+    .wisp-search-status {
+      margin: 0;
+      padding: 0.5rem 1rem;
+      border-bottom: 1px solid var(--wisp-border);
+      color: var(--wisp-muted);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .wisp-search-status:empty {
+      display: none;
+    }
+
+    .wisp-search-results {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .wisp-search-results :global(ul) {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .wisp-search-results :global(li + li) {
+      border-top: 1px solid var(--wisp-border);
+    }
+    .wisp-search-results :global(.wisp-search-item) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.75rem 1rem;
+      color: var(--wisp-fg);
+      transition: background-color 120ms;
+    }
+    .wisp-search-results :global(.wisp-search-item:hover),
+    .wisp-search-results :global(.wisp-search-item[data-active='true']) {
+      background: var(--wisp-surface);
+    }
+    .wisp-search-results :global(.wisp-search-item:focus-visible) {
+      outline: 2px solid var(--wisp-accent);
+      outline-offset: -2px;
+      border-radius: 2px;
+    }
+    .wisp-search-results :global(.wisp-search-item-meta) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      color: var(--wisp-muted);
+      font-size: 0.75rem;
+      line-height: 1.4;
+    }
+    .wisp-search-results :global(.wisp-search-item-series) {
+      color: var(--wisp-accent);
+      font-weight: 500;
+    }
+    .wisp-search-results :global(.wisp-search-item-title) {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+    .wisp-search-results :global(.wisp-search-item[data-active='true'] .wisp-search-item-title) {
+      color: var(--wisp-accent);
+    }
+    .wisp-search-results :global(.wisp-search-item-desc) {
+      color: var(--wisp-muted);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    @media (pointer: coarse), (max-width: 47.99rem) {
+      .wisp-search-results :global(.wisp-search-item) {
+        min-height: 2.75rem;
+        padding-block: 0.8125rem;
+      }
+    }
+    @media (forced-colors: active) {
+      .wisp-search-dialog {
+        border: 1px solid CanvasText;
+      }
+      .wisp-search-close {
+        color: ButtonText;
+        forced-color-adjust: auto;
+      }
+      .wisp-search-results :global(.wisp-search-item[data-active='true']) {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { lang } from 'virtual:wisp/locale';
+
+  interface SearchItem {
+    id: string;
+    title: string;
+    description: string;
+    tags: string[];
+    series: string;
+    excerpt: string;
+  }
+
+  (() => {
+    const dialogEl = document.getElementById('wisp-search-dialog');
+    if (!(dialogEl instanceof HTMLDialogElement) || typeof dialogEl.showModal !== 'function')
+      return;
+
+    const inputEl = dialogEl.querySelector<HTMLInputElement>('[data-search-input]');
+    const statusEl = dialogEl.querySelector<HTMLElement>('[data-search-status]');
+    const resultsEl = dialogEl.querySelector<HTMLElement>('[data-search-results]');
+    if (!inputEl || !statusEl || !resultsEl) return;
+
+    const dialog = dialogEl;
+    const input = inputEl;
+    const status = statusEl;
+    const results = resultsEl;
+    const zh = /^zh\b/i.test(lang);
+    const searchUrl = dialog.dataset.searchUrl || '/search.json';
+    const base = dialog.dataset.base || '/';
+    const prefix = base === '/' ? '' : `/${base.replace(/^\/+|\/+$/g, '')}`;
+    const postHref = (id: string) => `${prefix}/posts/${id}/`;
+
+    let indexData: SearchItem[] | null = null;
+    let indexPromise: Promise<SearchItem[]> | null = null;
+    let loadError = false;
+    let activeIndex = -1;
+    let renderedLinks: HTMLAnchorElement[] = [];
+
+    const setActive = (next: number) => {
+      if (renderedLinks.length === 0) {
+        activeIndex = -1;
+        return;
+      }
+      activeIndex = ((next % renderedLinks.length) + renderedLinks.length) % renderedLinks.length;
+      renderedLinks.forEach((link, i) => {
+        if (i === activeIndex) {
+          link.setAttribute('data-active', 'true');
+          link.scrollIntoView({ block: 'nearest' });
+        } else {
+          link.removeAttribute('data-active');
+        }
+      });
+    };
+
+    const pickSnippet = (item: SearchItem, terms: string[]): string => {
+      if (terms.length > 0 && item.excerpt) {
+        const lower = item.excerpt.toLowerCase();
+        const descLower = `${item.title} ${item.description}`.toLowerCase();
+        const missingFromDesc = terms.find((t) => !descLower.includes(t) && lower.includes(t));
+        if (missingFromDesc) {
+          const idx = lower.indexOf(missingFromDesc);
+          const start = Math.max(0, idx - 32);
+          const slice = item.excerpt.slice(start, start + 140).trim();
+          return start > 0 ? `…${slice}` : slice;
+        }
+      }
+      return item.description || item.excerpt;
+    };
+
+    const render = () => {
+      if (loadError) {
+        status.textContent = zh ? '搜索索引加载失败' : 'Failed to load search index';
+        results.replaceChildren();
+        renderedLinks = [];
+        activeIndex = -1;
+        return;
+      }
+      if (!indexData) {
+        status.textContent = zh ? '正在加载索引…' : 'Loading search index…';
+        results.replaceChildren();
+        renderedLinks = [];
+        activeIndex = -1;
+        return;
+      }
+
+      const raw = input.value.trim();
+      const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+      const matches =
+        terms.length === 0
+          ? indexData.slice(0, 30)
+          : indexData.filter((item) => {
+              const haystack = [
+                item.title,
+                item.series,
+                item.tags.join(' '),
+                item.description,
+                item.excerpt,
+              ]
+                .filter(Boolean)
+                .join('\n')
+                .toLowerCase();
+              return terms.every((t) => haystack.includes(t));
+            });
+
+      if (terms.length === 0) {
+        status.textContent = zh
+          ? `共 ${indexData.length} 篇文章`
+          : `${indexData.length} ${indexData.length === 1 ? 'post' : 'posts'}`;
+      } else if (matches.length === 0) {
+        status.textContent = zh ? '未找到匹配文章' : 'No matching posts';
+      } else {
+        status.textContent = zh
+          ? `找到 ${matches.length} 篇匹配文章`
+          : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+      }
+
+      const list = document.createElement('ul');
+      renderedLinks = [];
+      for (const item of matches) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'wisp-search-item';
+        link.href = postHref(item.id);
+
+        if (item.series || item.tags.length > 0) {
+          const meta = document.createElement('span');
+          meta.className = 'wisp-search-item-meta';
+          if (item.series) {
+            const s = document.createElement('span');
+            s.className = 'wisp-search-item-series';
+            s.textContent = item.series;
+            meta.append(s);
+          }
+          if (item.tags.length > 0) {
+            const t = document.createElement('span');
+            t.textContent = item.tags
+              .slice(0, 3)
+              .map((tag) => `#${tag}`)
+              .join(' ');
+            meta.append(t);
+          }
+          link.append(meta);
+        }
+
+        const title = document.createElement('span');
+        title.className = 'wisp-search-item-title';
+        title.textContent = item.title;
+        link.append(title);
+
+        const snippet = pickSnippet(item, terms);
+        if (snippet) {
+          const desc = document.createElement('span');
+          desc.className = 'wisp-search-item-desc';
+          desc.textContent = snippet;
+          link.append(desc);
+        }
+
+        li.append(link);
+        list.append(li);
+        renderedLinks.push(link);
+      }
+
+      results.replaceChildren(list);
+      results.scrollTop = 0;
+      if (renderedLinks.length > 0) setActive(0);
+      else activeIndex = -1;
+    };
+
+    const ensureIndex = async () => {
+      if (indexData) return;
+      loadError = false;
+      render();
+      if (!indexPromise) {
+        indexPromise = fetch(searchUrl)
+          .then((res) => {
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return res.json() as Promise<SearchItem[]>;
+          })
+          .then((data) => {
+            indexData = Array.isArray(data) ? data : [];
+            return indexData;
+          })
+          .catch((err) => {
+            indexPromise = null;
+            loadError = true;
+            throw err;
+          });
+      }
+      try {
+        await indexPromise;
+      } catch {}
+      render();
+    };
+
+    const openSearch = () => {
+      if (!dialog.open) dialog.showModal();
+      void ensureIndex();
+      input.focus();
+      input.select();
+    };
+
+    input.addEventListener('input', () => {
+      if (indexData) render();
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      if (!dialog.open || e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'ArrowDown') {
+        if (renderedLinks.length === 0) return;
+        e.preventDefault();
+        setActive(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        if (renderedLinks.length === 0) return;
+        e.preventDefault();
+        setActive(activeIndex - 1);
+      } else if (e.key === 'Enter' && document.activeElement === input) {
+        if (activeIndex >= 0 && renderedLinks[activeIndex]) {
+          e.preventDefault();
+          renderedLinks[activeIndex].click();
+        }
+      }
+    });
+
+    dialog.addEventListener('command', (e) => {
+      if ((e as Event & { command?: string }).command === 'show-modal') {
+        void ensureIndex();
+        queueMicrotask(() => {
+          input.focus();
+          input.select();
+        });
+      }
+    });
+
+    dialog.addEventListener('toggle', () => {
+      if (dialog.open) {
+        void ensureIndex();
+        if (indexData) render();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      const k = e.key.toLowerCase();
+      const isModK = (e.ctrlKey || e.metaKey) && !e.altKey && k === 'k';
+      const isSlash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (!isModK && !isSlash) return;
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        (active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      openSearch();
+    });
+
+    if (!('commandForElement' in HTMLButtonElement.prototype)) {
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as Element | null)?.closest?.(
+          '[command][commandfor="wisp-search-dialog"]',
+        );
+        if (!btn) return;
+        const cmd = btn.getAttribute('command');
+        if (cmd === 'show-modal') openSearch();
+        else if (cmd === 'close' && dialog.open) dialog.close();
+      });
+    }
+
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e: PointerEvent) => {
+        const r = dialog.getBoundingClientRect();
+        return (
+          e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+        );
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = outside(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && outside(e) && dialog.open) dialog.close();
+        pressedOutside = false;
+      });
+    }
+  })();
+</script>

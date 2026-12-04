@@ -358,8 +358,11 @@ const subToggleLabel = (text: string) => {
     :global(html:not([data-toc])) .wisp-toc-sub-toggle {
       display: none;
     }
-    :global(html[data-toc]) li[data-group]:not([data-open]) > ol {
+    :global(html[data-toc]) li[data-group]:not([data-open]) > ol:not([hidden='until-found']) {
       display: none;
+    }
+    :global(html[data-toc]) li[data-group]:not([data-open]) > ol[hidden='until-found'] {
+      content-visibility: hidden;
     }
     :global(html:not([data-toc])) .wisp-toc-toggle,
     :global(html[data-toc]) .wisp-toc-aside > p.wisp-toc-title,
@@ -387,9 +390,10 @@ const subToggleLabel = (text: string) => {
     }
     @media (prefers-reduced-motion: no-preference) {
       .wisp-toc-inline::details-content {
-        transition:
-          block-size 200ms var(--wisp-ease),
-          content-visibility 200ms allow-discrete;
+        transition-property: block-size, content-visibility;
+        transition-duration: 200ms;
+        transition-timing-function: var(--wisp-ease);
+        transition-behavior: allow-discrete;
       }
       .wisp-toc-inline[open]::details-content {
         @starting-style {
@@ -467,7 +471,11 @@ const subToggleLabel = (text: string) => {
 
 <script>
   const root = document.documentElement;
+  const aside = document.querySelector<HTMLElement>('.wisp-toc-aside');
   const btn = document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+  // 侧栏目录独立滚动的那一层（标题行在它外面，不随篇目滚动）
+  const box = document.querySelector<HTMLElement>('.wisp-toc-aside [data-rail-scroll]');
+  const canUntilFound = 'onbeforematch' in HTMLElement.prototype;
   const sync = () => {
     if (!btn) return;
     const expanded = root.dataset.toc !== 'collapsed';
@@ -489,21 +497,41 @@ const subToggleLabel = (text: string) => {
   const open = (li: HTMLElement, v: boolean) => {
     li.toggleAttribute('data-open', v);
     li.querySelector('button')!.setAttribute('aria-expanded', String(v));
+    const sub = li.querySelector<HTMLElement>(':scope > ol');
+    if (sub) {
+      if (v || !canUntilFound) sub.removeAttribute('hidden');
+      else sub.setAttribute('hidden', 'until-found');
+    }
   };
-  groups.forEach((li) =>
+  groups.forEach((li) => {
+    open(li, li.hasAttribute('data-open'));
     li.querySelector('button')!.addEventListener('click', () => {
       const v = !li.hasAttribute('data-open');
       open(li, v);
       li.toggleAttribute('data-manual', v);
-    }),
-  );
+    });
+  });
+
+  aside?.addEventListener('beforematch', (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    if (root.dataset.toc === 'collapsed') {
+      root.dataset.toc = 'open';
+      try {
+        localStorage.setItem('wisp-toc-collapsed', '0');
+      } catch {}
+      sync();
+    }
+    const group = target?.closest<HTMLElement>('li[data-group]');
+    if (group) {
+      open(group, true);
+      group.setAttribute('data-manual', '');
+    }
+  });
 
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
   const heads = [...new Set(links.map((a) => a.dataset.tocLink!))]
     .map((id) => document.getElementById(id))
     .filter(Boolean) as HTMLElement[];
-  // 侧栏目录独立滚动的那一层（标题行在它外面，不随篇目滚动）
-  const box = document.querySelector<HTMLElement>('.wisp-toc-aside [data-rail-scroll]');
   let current = '';
   const revealActive = (a: HTMLElement) => {
     if (!box || !box.clientHeight) return;
@@ -552,7 +580,7 @@ const subToggleLabel = (text: string) => {
       if (inBand) return inBand.id;
       return heads.filter((h) => h.getBoundingClientRect().top < limit).pop()?.id ?? '';
     };
-    const sync = () => {
+    const syncScroll = () => {
       if (locked) return;
       set(activeHeadingId());
     };
@@ -562,10 +590,10 @@ const subToggleLabel = (text: string) => {
       scrollQueued = true;
       requestAnimationFrame(() => {
         scrollQueued = false;
-        sync();
+        syncScroll();
       });
     };
-    requestAnimationFrame(sync);
+    requestAnimationFrame(syncScroll);
     addEventListener('scroll', scheduleSync, { passive: true });
     addEventListener('resize', scheduleSync, { passive: true });
     addEventListener('scrollend', () => {
@@ -576,7 +604,7 @@ const subToggleLabel = (text: string) => {
         clearTimeout(unlock);
         return;
       }
-      sync();
+      syncScroll();
     });
     addEventListener('hashchange', () => {
       if (locked) return;
@@ -585,7 +613,7 @@ const subToggleLabel = (text: string) => {
         set(id);
         return;
       }
-      sync();
+      syncScroll();
     });
     for (const a of links) {
       a.addEventListener('click', () => {

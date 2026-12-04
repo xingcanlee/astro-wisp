@@ -80,6 +80,10 @@ declare module 'virtual:wisp/components/ReadingProgress' {
   const C: typeof import('astro-wisp/components/ReadingProgress.astro').default;
   export default C;
 }
+declare module 'virtual:wisp/components/Search' {
+  const C: typeof import('astro-wisp/components/Search.astro').default;
+  export default C;
+}
 declare module 'virtual:wisp/components/SkipLink' {
   const C: typeof import('astro-wisp/components/SkipLink.astro').default;
   export default C;

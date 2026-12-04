@@ -1,5 +1,6 @@
 ---
 import Page from 'virtual:wisp/components/Page';
+import Icon from 'virtual:wisp/components/Icon';
 import { getPosts, groupByYear, summarizeSeries } from '../utils/posts';
 import { formatDate, toISODate } from '../utils/date';
 import config from 'virtual:wisp/config';
@@ -21,6 +22,17 @@ const split = (t: string) => {
 const numbered = posts.some((p) => split(p.data.title).no);
 const short = (d: Date) =>
   `${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+const searchMeta = (p: (typeof posts)[number]) =>
+  [
+    p.data.title,
+    p.data.description,
+    ...p.data.tags,
+    p.data.series ? seriesName.get(p.data.series.id) : '',
+    toISODate(p.data.pubDate),
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
 ---
 
 <Page
@@ -30,36 +42,72 @@ const short = (d: Date) =>
   }
   prose={false}
 >
-  {seriesList.length > 0 && (
+  {posts.length > 0 && (
     <div class="arch-controls" data-arch-controls>
-      <div class="arch-modes" role="group" aria-label={zh ? '归档视图' : 'Archive view'}>
-        <button
-          type="button"
-          class="arch-btn"
-          data-arch-mode="series"
-          aria-pressed={defaultBySeries ? 'true' : 'false'}
-        >
-          {zh ? '按系列' : 'By series'}
-        </button>
-        <button
-          type="button"
-          class="arch-btn"
-          data-arch-mode="year"
-          aria-pressed={defaultBySeries ? 'false' : 'true'}
-        >
-          {zh ? '按时间' : 'By year'}
-        </button>
+      <div class="arch-search-row">
+        <div class="arch-search">
+          <span class="arch-search-icon" aria-hidden="true">
+            <Icon name="search" size={16} />
+          </span>
+          <label for="arch-search-input" class="wisp-sr-only">
+            {zh ? '筛选归档文章' : 'Filter archive posts'}
+          </label>
+          <input
+            id="arch-search-input"
+            class="arch-search-input"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={
+              zh ? '筛选标题、系列、标签或日期…' : 'Filter by title, series, tag, or date…'
+            }
+            data-arch-search
+          />
+        </div>
+        <p
+          class="arch-status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-arch-status
+        ></p>
       </div>
-      <div class="arch-filters" role="group" aria-label={zh ? '按系列筛选' : 'Filter by series'}>
-        <button type="button" class="arch-btn" data-arch-series="all" aria-pressed="true">
-          {zh ? '全部' : 'All'}
-        </button>
-        {seriesList.map((s) => (
-          <button type="button" class="arch-btn" data-arch-series={s.id} aria-pressed="false">
-            {seriesName.get(s.id)} <span class="arch-btn-n">{s.items.length}</span>
-          </button>
-        ))}
-      </div>
+      {seriesList.length > 0 && (
+        <>
+          <div class="arch-modes" role="group" aria-label={zh ? '归档视图' : 'Archive view'}>
+            <button
+              type="button"
+              class="arch-btn"
+              data-arch-mode="series"
+              aria-pressed={defaultBySeries ? 'true' : 'false'}
+            >
+              {zh ? '按系列' : 'By series'}
+            </button>
+            <button
+              type="button"
+              class="arch-btn"
+              data-arch-mode="year"
+              aria-pressed={defaultBySeries ? 'false' : 'true'}
+            >
+              {zh ? '按时间' : 'By year'}
+            </button>
+          </div>
+          <div
+            class="arch-filters"
+            role="group"
+            aria-label={zh ? '按系列筛选' : 'Filter by series'}
+          >
+            <button type="button" class="arch-btn" data-arch-series="all" aria-pressed="true">
+              {zh ? '全部' : 'All'}
+            </button>
+            {seriesList.map((s) => (
+              <button type="button" class="arch-btn" data-arch-series={s.id} aria-pressed="false">
+                {seriesName.get(s.id)} <span class="arch-btn-n">{s.items.length}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )}
 
@@ -76,7 +124,7 @@ const short = (d: Date) =>
               {sPosts.map((p) => {
                 const { no, text } = split(p.data.title);
                 return (
-                  <li>
+                  <li data-search={searchMeta(p)}>
                     <time
                       datetime={toISODate(p.data.pubDate)}
                       title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
@@ -111,7 +159,7 @@ const short = (d: Date) =>
           </h2>
           <ul>
             {solo.map((p) => (
-              <li>
+              <li data-search={searchMeta(p)}>
                 <time
                   datetime={toISODate(p.data.pubDate)}
                   title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
@@ -147,7 +195,7 @@ const short = (d: Date) =>
           {posts.map((p) => {
             const { no, text } = split(p.data.title);
             return (
-              <li data-post-series={p.data.series?.id ?? 'solo'}>
+              <li data-post-series={p.data.series?.id ?? 'solo'} data-search={searchMeta(p)}>
                 <time
                   datetime={toISODate(p.data.pubDate)}
                   title={formatDate(p.data.pubDate, p.data.lang ?? config.site.lang)}
@@ -177,6 +225,9 @@ const short = (d: Date) =>
 <script>
   const controls = document.querySelector<HTMLElement>('[data-arch-controls]');
   if (controls) {
+    const zh = /^zh\b/i.test(document.documentElement.lang);
+    const searchInput = controls.querySelector<HTMLInputElement>('[data-arch-search]');
+    const statusEl = controls.querySelector<HTMLElement>('[data-arch-status]');
     const modeBtns = [...controls.querySelectorAll<HTMLButtonElement>('[data-arch-mode]')];
     const filterBtns = [...controls.querySelectorAll<HTMLButtonElement>('[data-arch-series]')];
     const bySeries = document.getElementById('arch-by-series');
@@ -185,7 +236,23 @@ const short = (d: Date) =>
       modeBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.archMode ?? 'year';
     let filter = 'all';
 
-    const apply = () => {
+    const syncCount = (sec: HTMLElement, visible: number, filtered: boolean) => {
+      const countEl = sec.querySelector<HTMLElement>('.count');
+      if (!countEl) return;
+      countEl.dataset.total ??= countEl.textContent ?? '';
+      countEl.textContent = filtered ? String(visible) : countEl.dataset.total;
+    };
+
+    const apply = (announce = true) => {
+      const query = (searchInput?.value ?? '').trim().toLowerCase();
+      const terms = query.split(/\s+/).filter(Boolean);
+      const filtered = terms.length > 0 || filter !== 'all';
+      const matchesText = (li: HTMLElement) => {
+        if (terms.length === 0) return true;
+        const haystack = (li.dataset.search ?? li.textContent ?? '').toLowerCase();
+        return terms.every((t) => haystack.includes(t));
+      };
+
       modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.archMode === mode)));
       filterBtns.forEach((b) =>
         b.setAttribute('aria-pressed', String(b.dataset.archSeries === filter)),
@@ -195,31 +262,75 @@ const short = (d: Date) =>
         bySeries.hidden = !showSeries;
         byYear.hidden = showSeries;
         bySeries.querySelectorAll<HTMLElement>('[data-series-section]').forEach((sec) => {
-          sec.hidden = filter !== 'all' && sec.dataset.seriesSection !== filter;
+          const seriesMatch = filter === 'all' || sec.dataset.seriesSection === filter;
+          const items = [...sec.querySelectorAll<HTMLElement>('li')];
+          let visible = 0;
+          items.forEach((li) => {
+            const show = seriesMatch && matchesText(li);
+            li.hidden = !show;
+            if (show) visible += 1;
+          });
+          sec.hidden = visible === 0;
+          syncCount(sec, visible, filtered);
         });
+      }
+      if (byYear) {
         byYear.querySelectorAll<HTMLElement>('[data-post-series]').forEach((li) => {
-          li.hidden = filter !== 'all' && li.dataset.postSeries !== filter;
+          const seriesMatch = filter === 'all' || li.dataset.postSeries === filter;
+          li.hidden = !(seriesMatch && matchesText(li));
         });
         byYear.querySelectorAll<HTMLElement>('section.year').forEach((sec) => {
-          const visible = [...sec.querySelectorAll<HTMLElement>('[data-post-series]')].some(
+          const visible = [...sec.querySelectorAll<HTMLElement>('[data-post-series]')].filter(
             (li) => !li.hidden,
-          );
-          sec.hidden = !visible;
+          ).length;
+          sec.hidden = visible === 0;
+          syncCount(sec, visible, filtered);
         });
+      }
+
+      if (statusEl && announce) {
+        const matched = byYear
+          ? [...byYear.querySelectorAll<HTMLElement>('[data-post-series]')].filter(
+              (li) => !li.hidden,
+            ).length
+          : 0;
+        if (filtered) {
+          statusEl.dataset.interacted = '1';
+          statusEl.textContent =
+            matched === 0
+              ? zh
+                ? '未找到匹配文章'
+                : 'No matching posts'
+              : zh
+                ? `匹配 ${matched} 篇文章`
+                : `${matched} ${matched === 1 ? 'post' : 'posts'} matched`;
+        } else if (statusEl.dataset.interacted === '1') {
+          statusEl.textContent = zh
+            ? `共 ${matched} 篇文章`
+            : `${matched} ${matched === 1 ? 'post' : 'posts'}`;
+        }
       }
     };
 
+    searchInput?.addEventListener('input', () => apply(true));
+    searchInput?.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        apply(true);
+      }
+    });
     modeBtns.forEach((b) =>
       b.addEventListener('click', () => {
         mode = b.dataset.archMode ?? 'year';
-        apply();
+        apply(false);
       }),
     );
     filterBtns.forEach((b) =>
       b.addEventListener('click', () => {
         const next = b.dataset.archSeries ?? 'all';
         filter = filter === next && next !== 'all' ? 'all' : next;
-        apply();
+        apply(true);
       }),
     );
   }
@@ -239,6 +350,64 @@ const short = (d: Date) =>
       flex-direction: column;
       gap: 0.75rem;
       margin-bottom: 2rem;
+    }
+    .arch-search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .arch-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 16rem;
+      max-width: 24rem;
+    }
+    .arch-search-icon {
+      position: absolute;
+      inset-inline-start: 0.75rem;
+      display: inline-flex;
+      color: var(--wisp-muted);
+      pointer-events: none;
+    }
+    .arch-search-input {
+      width: 100%;
+      min-height: 2.25rem;
+      padding: 0.375rem 0.75rem 0.375rem 2.25rem;
+      border: 1px solid var(--wisp-border);
+      border-radius: 4px;
+      background: var(--wisp-bg);
+      color: var(--wisp-fg);
+      font: inherit;
+      font-size: 0.875rem;
+      line-height: 1.4;
+      transition: border-color 150ms;
+    }
+    .arch-search-input::placeholder {
+      color: var(--wisp-muted);
+    }
+    .arch-search-input:hover {
+      border-color: var(--wisp-muted);
+    }
+    .arch-search-input:focus-visible {
+      outline: 2px solid var(--wisp-accent);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+    .arch-status {
+      margin: 0;
+      color: var(--wisp-muted);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .arch-status:empty {
+      display: none;
+    }
+    @media (pointer: coarse), (max-width: 47.99rem) {
+      .arch-search-input {
+        min-height: 2.75rem;
+      }
     }
     .arch-modes,
     .arch-filters {

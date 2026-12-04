@@ -50,7 +50,46 @@ describe('Explainer 服务端渲染', () => {
     expect(html).toContain('aria-label="重播"');
     expect(html).toContain('aria-label="自动演示"');
     expect(html).toContain('aria-label="全屏查看"');
+    expect(html).toContain('aria-keyshortcuts="ArrowLeft"');
+    expect(html).toContain('aria-keyshortcuts="ArrowRight"');
+    expect(html).toContain('aria-keyshortcuts="r"');
+    expect(html).toContain('aria-keyshortcuts="Space"');
+    expect(html).toContain('aria-keyshortcuts="f"');
+    expect(html).toContain('class="wisp-explainer__tab-css-bar"');
     expect(html).not.toContain('rx="2"');
+  });
+
+  it('全屏态输出 closedby="any" 原生 dialog 与 Escape 快捷键提示', () => {
+    const expandedCtrl: ExplainerApi = {
+      index: 0,
+      demoPlaying: false,
+      replayKey: 0,
+      expanded: true,
+      reducedMotion: false,
+      goTo: () => {},
+      next: () => {},
+      prev: () => {},
+      first: () => {},
+      last: () => {},
+      replay: () => {},
+      toggleDemo: () => {},
+      stopDemo: () => {},
+      setExpanded: () => {},
+    };
+    const expandedHtml = renderToString(
+      createElement(Explainer<number>, {
+        steps,
+        title: '图 05-2b：全屏测试',
+        lang: 'zh-CN',
+        controller: expandedCtrl,
+        children: (s: Step<number>) => createElement('svg', { 'data-state': s.state }),
+      }),
+    );
+    expect(expandedHtml).toMatch(/<dialog[^>]*class="wisp-explainer__dialog"[^>]*closedby="any"/);
+    expect(expandedHtml).toMatch(/aria-label="关闭全屏"[^>]*aria-keyshortcuts="Escape"/);
+    expect(expandedHtml).toMatch(
+      /aria-selected="true"[^>]*style="anchor-name:(--wisp-tab-[^"]+)"[\s\S]*class="wisp-explainer__tab-css-bar"[^>]*style="position-anchor:\1"/,
+    );
   });
 
   it('≤ 8 步渲染顶部语义标签栏，含编号与 label；第一步时上一步 aria-disabled', () => {

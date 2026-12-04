@@ -202,7 +202,7 @@
   color: var(--wisp-accent);
   opacity: 1;
 }
-@media (max-width: 64rem), (pointer: coarse) {
+@media (max-width: 47.99rem), (pointer: coarse) {
   /* 触屏：标题栏加高到 44px，复制按钮满足最小点击尺寸（展开 / 收起按钮同理，见下方 .wisp-fold） */
   .wisp-code {
     --wisp-code-bar: 2.75rem;
@@ -301,7 +301,7 @@
 .wisp-fold:focus-visible {
   outline-offset: -2px;
 }
-@media (max-width: 64rem), (pointer: coarse) {
+@media (max-width: 47.99rem), (pointer: coarse) {
   .wisp-fold {
     min-height: 2.75rem;
   }

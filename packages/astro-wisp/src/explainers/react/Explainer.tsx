@@ -8,7 +8,7 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent,
-  type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 import { plainInlineMath, splitFigureLabel } from '../core/math';
@@ -195,6 +195,7 @@ function ExplainerInner<S>({
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const panelId = `${uid}-stage`;
   const activeTabId = hasTabs ? `${uid}-tab-${index}` : undefined;
+  const tabAnchor = `--wisp-tab-${uid.replace(/[^a-zA-Z0-9_-]/g, '')}-${expanded ? 'dlg' : 'inline'}`;
   const stageStyle =
     !expanded && stageMinHeight !== undefined
       ? ({
@@ -247,6 +248,7 @@ function ExplainerInner<S>({
             type="button"
             className="wisp-explainer__btn"
             aria-label={t.prev}
+            aria-keyshortcuts="ArrowLeft"
             title={`${t.prev} (${t.keys.prev})`}
             aria-disabled={atFirst || undefined}
             onClick={() => !atFirst && api.prev()}
@@ -257,6 +259,7 @@ function ExplainerInner<S>({
             type="button"
             className="wisp-explainer__btn"
             aria-label={t.next}
+            aria-keyshortcuts="ArrowRight"
             title={`${t.next} (${t.keys.next})`}
             aria-disabled={atLast || undefined}
             onClick={() => !atLast && api.next()}
@@ -267,6 +270,7 @@ function ExplainerInner<S>({
             type="button"
             className="wisp-explainer__btn"
             aria-label={t.replay}
+            aria-keyshortcuts="r"
             title={`${t.replay} (${t.keys.replay})`}
             onClick={api.replay}
           >
@@ -276,6 +280,7 @@ function ExplainerInner<S>({
             type="button"
             className="wisp-explainer__btn wisp-explainer__demo"
             aria-label={demoLabel}
+            aria-keyshortcuts="Space"
             aria-pressed={api.demoPlaying}
             aria-disabled={n <= 1 || undefined}
             aria-description={api.reducedMotion ? t.reducedMotion : undefined}
@@ -291,6 +296,7 @@ function ExplainerInner<S>({
               type="button"
               className="wisp-explainer__btn"
               aria-label={t.close}
+              aria-keyshortcuts="Escape"
               title={`${t.close} (Esc)`}
               onClick={onCloseExpand}
             >
@@ -302,6 +308,7 @@ function ExplainerInner<S>({
               type="button"
               className="wisp-explainer__btn"
               aria-label={t.expand}
+              aria-keyshortcuts="f"
               title={`${t.expand} (${t.keys.expand})`}
               onClick={onOpenExpand}
             >
@@ -337,6 +344,7 @@ function ExplainerInner<S>({
                     aria-controls={panelId}
                     aria-label={s.label ? undefined : `${num} · ${t.stepOf(i + 1, n)}`}
                     tabIndex={active ? 0 : -1}
+                    style={active ? ({ anchorName: tabAnchor } as CSSProperties) : undefined}
                     onClick={() => api.goTo(i)}
                     onKeyDown={(e) => onTabKeyDown(e, i)}
                   >
@@ -353,6 +361,11 @@ function ExplainerInner<S>({
                   </button>
                 );
               })}
+              <span
+                className="wisp-explainer__tab-css-bar"
+                aria-hidden="true"
+                style={{ positionAnchor: tabAnchor } as CSSProperties}
+              />
             </div>
           )}
 
@@ -448,6 +461,7 @@ export default function Explainer<S>({
   const expandBtnRef = useRef<HTMLButtonElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const wasExpandedRef = useRef(false);
+  const pressedOutsideRef = useRef(false);
   const [placeholderHeight, setPlaceholderHeight] = useState(0);
 
   const { demoPlaying, stopDemo, expanded, setExpanded } = api;
@@ -512,12 +526,35 @@ export default function Explainer<S>({
   }, [setExpanded]);
 
   const handleDialogClose = useCallback(() => {
+    pressedOutsideRef.current = false;
     setExpanded(false);
   }, [setExpanded]);
 
-  const handleDialogClick = useCallback(
-    (e: MouseEvent<HTMLDialogElement>) => {
-      if (e.target === dialogRef.current) closeExpand();
+  const handleDialogPointerDown = useCallback((e: PointerEvent<HTMLDialogElement>) => {
+    if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
+      return;
+    }
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    const r = dlg.getBoundingClientRect();
+    pressedOutsideRef.current =
+      e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  }, []);
+
+  const handleDialogPointerUp = useCallback(
+    (e: PointerEvent<HTMLDialogElement>) => {
+      if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
+        return;
+      }
+      const wasOutside = pressedOutsideRef.current;
+      pressedOutsideRef.current = false;
+      if (!wasOutside) return;
+      const dlg = dialogRef.current;
+      if (!dlg) return;
+      const r = dlg.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        closeExpand();
+      }
     },
     [closeExpand],
   );
@@ -601,9 +638,14 @@ export default function Explainer<S>({
           <dialog
             ref={dialogRef}
             className="wisp-explainer__dialog"
+            {...({ closedby: 'any' } as Record<string, string>)}
             aria-label={accessibleLabel}
             onClose={handleDialogClose}
-            onClick={handleDialogClick}
+            onPointerDown={handleDialogPointerDown}
+            onPointerUp={handleDialogPointerUp}
+            onPointerCancel={() => {
+              pressedOutsideRef.current = false;
+            }}
             onKeyDown={onKeyDown}
           >
             {inner}

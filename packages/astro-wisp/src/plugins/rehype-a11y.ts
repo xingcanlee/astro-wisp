@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Root } from 'hast';
 import type { VFile } from 'vfile';
-import { visit } from 'unist-util-visit';
+import { EXIT, visit } from 'unist-util-visit';
 import { splitSubwordTokens } from '../utils/title';
 
 export interface RehypeA11yOptions {
@@ -35,6 +35,8 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
     const lang = typeof fm?.lang === 'string' && fm.lang ? fm.lang : (options.lang ?? 'zh-CN');
     const zh = /^zh\b/i.test(lang);
 
+    const processedTables = new WeakSet<Element>();
+
     visit(tree, 'element', (node: Element, index, parent) => {
       if (/^h[1-6]$/.test(node.tagName)) {
         splitHeadingSubwords(node);
@@ -43,17 +45,20 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
         }
       }
       if (node.tagName === 'table') {
-        splitCellCode(node);
-        addTableScopes(node);
-      }
-      if (node.tagName === 'table' && parent && index !== undefined && !isTableWrap(parent)) {
-        parent.children[index] = {
-          type: 'element',
-          tagName: 'div',
-          properties: { className: ['wisp-table'], tabIndex: 0, dataWispTab: '' },
-          children: [node],
-        };
-        return 'skip';
+        if (!processedTables.has(node)) {
+          processedTables.add(node);
+          splitCellCode(node);
+          addTableScopes(node);
+        }
+        if (parent && index !== undefined && !isTableWrap(parent)) {
+          parent.children[index] = {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['wisp-table'], tabIndex: 0, dataWispTab: '' },
+            children: [node],
+          };
+          return index;
+        }
       }
       const classes = getClassList(node);
 
@@ -135,6 +140,17 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
  * 2. 长描述单元格（视觉宽度 ≥ 22 半角单位，约 11 个汉字以上）标上 data-wisp-prose，
  *    避免在多列数据表里被挤成每行仅三四个字的竖条。
  */
+function hasKatex(node: Element): boolean {
+  let found = false;
+  visit(node, 'element', (el: Element) => {
+    if (getClassList(el).includes('katex')) {
+      found = true;
+      return EXIT;
+    }
+  });
+  return found;
+}
+
 function isCompactNumericCell(vis: string, visWidth: number): boolean {
   if (!/\d/.test(vis) || visWidth > 20) return false;
   const hanCount = vis.match(/\p{Script=Han}/gu)?.length ?? 0;
@@ -146,11 +162,12 @@ function allowCellMathBreaks(cell: Element) {
   visit(cell, 'element', (el: Element) => {
     const cls = getClassList(el);
     if (!cls.includes('base') && !cls.includes('katex-base')) return;
-    const next: ElementContent[] = [];
-    let changed = false;
+    const segments: ElementContent[][] = [];
+    let current: ElementContent[] = [];
+
     for (let i = 0; i < el.children.length; i += 1) {
       const child = el.children[i]!;
-      next.push(child);
+      current.push(child);
       if (child.type === 'element' && getClassList(child).includes('mpunct')) {
         while (
           i + 1 < el.children.length &&
@@ -158,15 +175,31 @@ function allowCellMathBreaks(cell: Element) {
           getClassList(el.children[i + 1] as Element).includes('mspace')
         ) {
           i += 1;
-          next.push(el.children[i]!);
+          current.push(el.children[i]!);
         }
         if (i + 1 < el.children.length) {
-          next.push({ type: 'element', tagName: 'wbr', properties: {}, children: [] });
-          changed = true;
+          segments.push(current);
+          current = [];
         }
       }
     }
-    if (changed) el.children = next;
+    if (current.length > 0) segments.push(current);
+
+    if (segments.length >= 2) {
+      const next: ElementContent[] = [];
+      for (let i = 0; i < segments.length; i += 1) {
+        if (i > 0) {
+          next.push({ type: 'element', tagName: 'wbr', properties: {}, children: [] });
+        }
+        next.push({
+          type: 'element',
+          tagName: 'span',
+          properties: { className: ['wisp-math-seg'] },
+          children: segments[i]!,
+        });
+      }
+      el.children = next;
+    }
     return 'skip';
   });
 }
@@ -187,6 +220,11 @@ function splitCellCode(table: Element) {
       cell.properties.dataWispProse = '';
     } else if (cell.properties?.colSpan === undefined && isCompactNumericCell(vis, visWidth)) {
       cell.properties.dataWispNum = '';
+    } else if (
+      cell.properties?.colSpan === undefined &&
+      (visWidth >= 12 || (visWidth >= 8 && hasKatex(cell)))
+    ) {
+      cell.properties.dataWispMid = '';
     }
     allowCellMathBreaks(cell);
     visit(cell, 'element', (code: Element) => {
