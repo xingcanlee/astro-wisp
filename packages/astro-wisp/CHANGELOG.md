@@ -2,6 +2,20 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.7.9 (2026-12-04)
+
+### 新增与变更
+
+- **全站静态检索与归档即时过滤**：新增 `search.json` 静态索引与原生 `<dialog closedby="any">` 检索面板 `<Search />`（支持 `/` 与 `Ctrl/Cmd+K` 快捷键、键盘方向键选择、IME 安全 `Enter` 及 `CommandEvent` / `closedBy` 渐进降级），新增 `features.search` 与 `routes.search` 配置开关（默认开启）及 `virtual:wisp/components/Search`；`Header.astro` 新增 44×44 检索入口；归档页（`archive.astro`）新增即时关键词过滤输入框。
+- **现代 Web 平台特性与交互升级**：
+  - `CopyButton.astro` 为 `command="--copy"` / `commandfor` 补充 `!('CommandEvent' in window)` 点击降级，保障 Safari 与旧版 Firefox 正常复制代码。
+  - `lightbox.css`、`Citations.astro`、`prose.css`、`Toc.astro`、`SeriesNav.astro` 将 `transition-behavior: allow-discrete` 从 `transition` 简写拆出独立声明，防止旧浏览器整条丢弃过渡动画。
+  - `Lightbox.astro` 支持表格全屏弹窗查看（配合 `rehype-a11y` `data-wisp-mid` 中等列宽保护）、打开时短暂显示底部缩放控制条提升可发现性、为矢量图新增 SVG 下载按钮，并将遮罩点击关闭改为 `!('closedBy' in HTMLDialogElement.prototype)` 边界检测。
+  - `Explainer.tsx` 与 `explainers.css` 迁移至 `@container wisp-explainer` 容器查询、`@supports (anchor-name: --a)` CSS Anchor Positioning 阶段标签底线、`<dialog closedby="any">` + `@starting-style` 顶层出入场动画，并补充 `aria-keyshortcuts`。
+  - `Toc.astro` 为折叠 `h3` 分组接入 `hidden="until-found"` + `beforematch` 支持页内查找自动展开；`SeriesNav.astro` 为系列标题增加 `text-wrap: balance`。
+  - `Base.astro`、`Post.astro`、`routes/index.astro`、`global.css` 新增 `viewport-fit=cover`、`<link rel="expect" blocking="render">`、方向性跨文档过渡（`next` / `prev`）及 `speculationrules` 升级（`prefetch: moderate` + 章节/目录 `prerender: moderate`）；`code.css` 将触控加高断点收紧至 `<48rem`；`prose.css` 为文末 `.wisp-notes` 启用 `content-visibility: auto`；`routes/index.astro` 与 `utils/posts.ts` 升级为 ES2023 `toSorted()`。
+- **文档同步**：同步更新 `packages/astro-wisp/DESIGN.md`。
+
 ## 0.7.8 (2026-12-03)
 
 ### 修复与调整
