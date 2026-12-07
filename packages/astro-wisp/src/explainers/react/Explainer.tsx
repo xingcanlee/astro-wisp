@@ -105,6 +105,10 @@ function useStageRatchet(stepCount: number, expanded: boolean) {
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    if (expanded) {
+      el.style.minHeight = '';
+      return;
+    }
     let width = -1;
     let max = 0;
     const ro = new ResizeObserver((entries) => {
@@ -408,6 +412,7 @@ function ExplainerInner<S>({
             id={panelId}
             className="wisp-explainer__stage"
             style={stageStyle}
+            data-wisp-vscroll={expanded ? '' : undefined}
             role={hasTabs ? 'tabpanel' : undefined}
             aria-labelledby={activeTabId}
           >

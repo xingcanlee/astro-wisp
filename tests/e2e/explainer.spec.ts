@@ -51,6 +51,25 @@ test('全屏 dialog 保持步骤状态，Esc 关闭后焦点返回触发按钮',
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('.wisp-explainer__count')).toHaveText('2 / 14');
 
+  const dialogBox = await dialog.boundingBox();
+  const innerBox = await dialog.locator('.wisp-explainer__inner').boundingBox();
+  const captionsBox = await dialog.locator('.wisp-explainer__captions').boundingBox();
+  expect(dialogBox).not.toBeNull();
+  expect(innerBox).not.toBeNull();
+  expect(captionsBox).not.toBeNull();
+  expect(Math.abs((dialogBox?.height ?? 0) - (innerBox?.height ?? 0))).toBeLessThanOrEqual(4);
+  expect(
+    Math.abs(
+      (captionsBox?.y ?? 0) +
+        (captionsBox?.height ?? 0) -
+        ((dialogBox?.y ?? 0) + (dialogBox?.height ?? 0)),
+    ),
+  ).toBeLessThanOrEqual(4);
+  const stageOverflow = await dialog
+    .locator('.wisp-explainer__stage')
+    .evaluate((el) => el.scrollHeight - el.clientHeight);
+  expect(stageOverflow).toBeLessThanOrEqual(2);
+
   await dialog.getByRole('button', { name: '下一步' }).click();
   await expect(dialog.locator('.wisp-explainer__count')).toHaveText('3 / 14');
 

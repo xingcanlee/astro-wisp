@@ -56,6 +56,7 @@ describe('Explainer 服务端渲染', () => {
     expect(html).toContain('aria-keyshortcuts="Space"');
     expect(html).toContain('aria-keyshortcuts="f"');
     expect(html).toContain('class="wisp-explainer__tab-css-bar"');
+    expect(html).not.toContain('data-wisp-vscroll');
     expect(html).not.toContain('rx="2"');
   });
 
@@ -86,6 +87,7 @@ describe('Explainer 服务端渲染', () => {
       }),
     );
     expect(expandedHtml).toMatch(/<dialog[^>]*class="wisp-explainer__dialog"[^>]*closedby="any"/);
+    expect(expandedHtml).toMatch(/class="wisp-explainer__stage"[^>]*data-wisp-vscroll=""/);
     expect(expandedHtml).toMatch(/aria-label="关闭全屏"[^>]*aria-keyshortcuts="Escape"/);
     expect(expandedHtml).toMatch(
       /aria-selected="true"[^>]*style="anchor-name:(--wisp-tab-[^"]+)"[\s\S]*class="wisp-explainer__tab-css-bar"[^>]*style="position-anchor:\1"/,
