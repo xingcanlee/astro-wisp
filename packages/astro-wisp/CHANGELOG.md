@@ -2,6 +2,12 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.7.10 (2026-12-07)
+
+### 修复
+
+- **讲解组件全屏弹窗高度与舞台裁切修复**：将 `.wisp-explainer__dialog` 高度从 `height: auto` 改为 `height: fit-content`、打开态设为纵向 flex 容器（`.wisp-explainer__inner` 上限 `calc(92dvh - 2px)`），消除 `dialog:modal` 垂直拉伸造成的底部大块空白；移除宽屏下写死的 `.wisp-explainer__stage` 高度 `min(62dvh, 520px)`，让舞台随内容自然撑开并仅在超屏时滚动；全屏态禁用内联舞台高度棘轮 `useStageRatchet`，并为全屏舞台挂载 `data-wisp-vscroll` 细滚动条。
+
 ## 0.7.9 (2026-12-04)
 
 ### 新增与变更
