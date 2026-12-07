@@ -137,19 +137,24 @@
   }
 }
 
-/* 配图（含位图与独立 SVG 论文图）：1px 发丝线定出图片边缘（白底配图在深浅背景上都有边界）；暗色仅柔和降亮不反色 */
+/* 配图（含位图与独立 SVG 论文图）：1px 发丝线定出图片边缘；暗色模式下为浅底论文图提供柔和纸背衬底，消除白块刺眼与黑墨不可见问题 */
 .wisp-figure > img {
   border: 1px solid var(--wisp-border);
+  border-radius: 4px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(:has(> head > meta[name='color-scheme'][content='light']))
     :is(.wisp-figure, .prose > p)
     > img {
-    filter: brightness(0.88) contrast(1.02);
+    background-color: color-mix(in srgb, var(--wisp-fg) 88%, var(--wisp-bg));
+    padding: 0.25rem;
+    filter: brightness(0.92) contrast(1.02);
   }
 }
 :root:has(> head > meta[name='color-scheme'][content='dark']) :is(.wisp-figure, .prose > p) > img {
-  filter: brightness(0.88) contrast(1.02);
+  background-color: color-mix(in srgb, var(--wisp-fg) 88%, var(--wisp-bg));
+  padding: 0.25rem;
+  filter: brightness(0.92) contrast(1.02);
 }
 
 /* Mermaid 渲染体：与 draw.io / 位图统一细线画框与内边距 */
@@ -159,7 +164,7 @@
   min-width: 0;
   overflow-x: clip;
   overflow-y: clip;
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
   border: 1px solid var(--wisp-border);
   border-radius: 4px;
   background-color: var(--wisp-bg);

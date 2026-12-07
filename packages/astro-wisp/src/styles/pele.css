@@ -88,4 +88,136 @@
   .pele-pie .pele-slice-labels {
     fill: var(--wisp-fg);
   }
+
+  /* ---------- Flowchart 语义层级着色（告别整片灰底） ---------- */
+  .pele-flowchart .pele-clusters > .pele-cluster > rect {
+    fill: var(--wisp-surface);
+    fill-opacity: 0.7;
+    stroke: var(--wisp-border);
+    stroke-width: 1px;
+  }
+  .pele-flowchart .pele-clusters > .pele-cluster:nth-child(4n + 1) > rect {
+    fill: var(--wisp-hue-blue-fill);
+    stroke: var(--wisp-hue-blue);
+    stroke-opacity: 0.45;
+  }
+  .pele-flowchart .pele-clusters > .pele-cluster:nth-child(4n + 2) > rect {
+    fill: var(--wisp-hue-teal-fill);
+    stroke: var(--wisp-hue-teal);
+    stroke-opacity: 0.45;
+  }
+  .pele-flowchart .pele-clusters > .pele-cluster:nth-child(4n + 3) > rect {
+    fill: var(--wisp-hue-amber-fill);
+    stroke: var(--wisp-hue-amber);
+    stroke-opacity: 0.45;
+  }
+  .pele-flowchart .pele-clusters > .pele-cluster:nth-child(4n + 4) > rect {
+    fill: var(--wisp-hue-violet-fill);
+    stroke: var(--wisp-hue-violet);
+    stroke-opacity: 0.45;
+  }
+  .pele-flowchart .pele-cluster-label {
+    fill: var(--wisp-fg);
+    font-weight: 600;
+  }
+  .pele-flowchart .pele-nodes > .pele-node > :is(rect, polygon, path, circle, ellipse) {
+    fill: var(--wisp-bg);
+    stroke: var(--wisp-hue-slate);
+    stroke-width: 1.25px;
+  }
+  .pele-flowchart .pele-nodes > .pele-node.pele-shape-diam > polygon {
+    fill: var(--wisp-hue-amber-fill);
+    stroke: var(--wisp-hue-amber);
+    stroke-width: 1.5px;
+  }
+  .pele-flowchart .pele-nodes > .pele-node:is(.pele-shape-stadium, .pele-shape-cyl, .pele-shape-subroutine) > :is(rect, path) {
+    fill: var(--wisp-hue-blue-fill);
+    stroke: var(--wisp-hue-blue);
+    stroke-width: 1.35px;
+  }
+  .pele-flowchart .pele-nodes > .pele-node.pele-shape-circle > circle {
+    fill: var(--wisp-hue-teal-fill);
+    stroke: var(--wisp-hue-teal);
+    stroke-width: 1.35px;
+  }
+  .pele-edge-label > rect {
+    fill: var(--pele-bg);
+    opacity: 0.96;
+  }
+  .pele-edge-label text {
+    fill: var(--wisp-muted);
+    font-weight: 500;
+  }
+
+  /* ---------- Sequence 时序图参与者与控制帧 ---------- */
+  .pele-sequence .pele-node.pele-actor:not(.pele-actor-footer) > rect {
+    fill: var(--wisp-hue-blue-fill);
+    stroke: var(--wisp-hue-blue);
+    stroke-width: 1.25px;
+  }
+  .pele-sequence .pele-node.pele-actor:not(.pele-actor-footer) > .pele-label {
+    fill: var(--wisp-fg);
+    font-weight: 600;
+  }
+  .pele-sequence .pele-node.pele-actor-footer > rect {
+    fill: var(--wisp-surface);
+    stroke: var(--wisp-border);
+    stroke-width: 1px;
+  }
+  .pele-sequence .pele-lifeline {
+    stroke: var(--wisp-border);
+    stroke-dasharray: 4 3;
+  }
+  .pele-sequence .pele-frame > rect:first-of-type {
+    stroke: var(--wisp-hue-teal);
+    stroke-opacity: 0.6;
+    stroke-dasharray: 4 3;
+  }
+  .pele-sequence .pele-frame-kind {
+    fill: var(--wisp-hue-teal);
+    font-weight: 600;
+  }
+  .pele-sequence .pele-note > :is(path, rect) {
+    fill: var(--wisp-hue-amber-fill);
+    stroke: var(--wisp-hue-amber);
+    stroke-width: 1px;
+  }
+  .pele-sequence .pele-edge.pele-message path {
+    stroke-width: 1.35px;
+  }
+
+  /* ---------- Class 类图边界、分割线与等宽成员 ---------- */
+  .pele-class .pele-node.pele-class > rect {
+    fill: var(--wisp-bg);
+    stroke: var(--wisp-hue-blue);
+    stroke-width: 1.25px;
+  }
+  .pele-class .pele-node.pele-class .pele-divider {
+    stroke: var(--wisp-border);
+  }
+  .pele-class .pele-node.pele-class > .pele-label {
+    fill: var(--wisp-hue-blue);
+    font-weight: 600;
+  }
+  .pele-class .pele-node.pele-class .pele-member {
+    font-family: var(--wisp-font-mono);
+  }
+  .pele-class .pele-node.pele-class .pele-attribute {
+    fill: var(--wisp-muted);
+  }
+
+  /* ---------- State 状态图 ---------- */
+  .pele-state .pele-node.pele-state-start :is(circle, path) {
+    fill: var(--wisp-accent);
+    stroke: none;
+  }
+  .pele-state .pele-node.pele-state > rect {
+    fill: var(--wisp-hue-blue-fill);
+    stroke: var(--wisp-hue-blue);
+    stroke-width: 1.25px;
+  }
+  .pele-state .pele-node.pele-state > .pele-label {
+    fill: var(--wisp-fg);
+    font-weight: 600;
+  }
 }

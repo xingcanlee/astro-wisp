@@ -233,6 +233,23 @@
       --wisp-pad: 32px;
     }
   }
+  /* 宽屏桌面端适度放宽正文与图表栏宽，同步重算 --wisp-shell 以保持三栏轨道对称 */
+  @media (min-width: 80rem) {
+    :root {
+      --wisp-measure: 45rem;
+      --wisp-side: 12.5rem;
+      --wisp-gutter: 2.5rem;
+      --wisp-shell: calc(var(--wisp-measure) + 2 * var(--wisp-side) + 2 * var(--wisp-gutter));
+    }
+  }
+  @media (min-width: 90rem) {
+    :root {
+      --wisp-measure: 48rem;
+      --wisp-side: 14rem;
+      --wisp-gutter: 3.5rem;
+      --wisp-shell: calc(var(--wisp-measure) + 2 * var(--wisp-side) + 2 * var(--wisp-gutter));
+    }
+  }
 }
 
 @layer components {

@@ -13,10 +13,10 @@ from .jsjson import js_number, js_string, stringify
 from .xmlfmt import Node, parse as parse_xml
 
 MAX_SOURCE_BYTES = 2 * 1024 * 1024
-#: 正文栏约 710px：图比这宽就会被等比缩小。超过 WIDE 提醒，超过 TOO_WIDE 时 14px 的字已不到 9px
-COLUMN_PX = 710
-WIDE_PX = 720
-TOO_WIDE_PX = 1000
+#: 正文栏在宽屏可达 720–768px：图比这宽就会被等比缩小。超过 WIDE 提醒，超过 TOO_WIDE 时 14px 的字已不到 9px
+COLUMN_PX = 740
+WIDE_PX = 760
+TOO_WIDE_PX = 1040
 FONT_TOLERANCE = 1
 #: 一张图里最多几种 hue（slate 是中性灰，不计）。颜色只给语义角色，超过就是在用颜色区分兄弟节点
 MAX_HUES = 3

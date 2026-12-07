@@ -42,7 +42,7 @@
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
-    padding: 0.75rem 1rem;
+    padding: 0.875rem 1rem;
     border: 1px solid var(--wisp-border);
     border-radius: 4px;
     background-color: var(--wisp-bg);
@@ -50,7 +50,7 @@
   .wisp-diagram-body > svg {
     display: block;
     width: 100%;
-    max-width: var(--wd-w, 100%);
+    max-width: min(100%, calc(var(--wd-w, 720px) * 1.15));
     max-inline-size: 100%;
     min-width: 0;
     height: auto;
@@ -58,8 +58,9 @@
     overflow: visible;
   }
   .wisp-diagram[style*='--wd-w'] > .wisp-diagram-body > svg {
-    width: min(100%, var(--wd-w));
-    max-width: var(--wd-w);
+    /* 宽屏正文放宽后，允许 640px 矢量图按容器宽度适度舒展至约 1.15 倍，避免外框左右出现过多空边 */
+    width: min(100%, calc(var(--wd-w) * 1.15));
+    max-width: calc(var(--wd-w) * 1.15);
     max-inline-size: 100%;
     min-width: 0;
   }

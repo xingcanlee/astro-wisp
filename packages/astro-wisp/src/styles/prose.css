@@ -413,9 +413,14 @@
   border-radius: 4px;
   background-color: var(--wisp-surface);
   color: var(--wisp-fg);
+  transition: border-color 150ms;
+}
+.prose details:hover:has(> summary:hover),
+.prose details[open] {
+  border-color: color-mix(in srgb, var(--wisp-accent) 45%, var(--wisp-border));
 }
 .prose details[open] {
-  padding-bottom: 0.875rem;
+  padding-bottom: 1rem;
 }
 .prose details > summary {
   display: flex;
