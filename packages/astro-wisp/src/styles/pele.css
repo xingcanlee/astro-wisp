@@ -186,21 +186,40 @@
     stroke-width: 1.35px;
   }
 
-  /* ---------- Class 类图边界、分割线与等宽成员 ---------- */
-  .pele-class .pele-node.pele-class > rect {
+  /* ---------- Class 类图边界、分割线与语义配色 ---------- */
+  .pele-class .pele-nodes > .pele-node.pele-class > rect {
     fill: var(--wisp-bg);
     stroke: var(--wisp-hue-blue);
     stroke-width: 1.25px;
   }
+  .pele-class .pele-nodes > .pele-node.pele-class:nth-child(4n + 2) > rect {
+    stroke: var(--wisp-hue-teal);
+  }
+  .pele-class .pele-nodes > .pele-node.pele-class:nth-child(4n + 3) > rect {
+    stroke: var(--wisp-hue-violet);
+  }
+  .pele-class .pele-nodes > .pele-node.pele-class:nth-child(4n + 4) > rect {
+    stroke: var(--wisp-hue-amber);
+  }
   .pele-class .pele-node.pele-class .pele-divider {
     stroke: var(--wisp-border);
   }
-  .pele-class .pele-node.pele-class > .pele-label {
+  .pele-class .pele-nodes > .pele-node.pele-class > .pele-label {
     fill: var(--wisp-hue-blue);
     font-weight: 600;
   }
+  .pele-class .pele-nodes > .pele-node.pele-class:nth-child(4n + 2) > .pele-label {
+    fill: var(--wisp-hue-teal);
+  }
+  .pele-class .pele-nodes > .pele-node.pele-class:nth-child(4n + 3) > .pele-label {
+    fill: var(--wisp-hue-violet);
+  }
+  .pele-class .pele-nodes > .pele-node.pele-class:nth-child(4n + 4) > .pele-label {
+    fill: var(--wisp-hue-amber);
+  }
   .pele-class .pele-node.pele-class .pele-member {
-    font-family: var(--wisp-font-mono);
+    /* 保持 --pele-font 比例字体与 Pele 盒子测量口径一致，略缩字号防跨平台字体贴边溢出 */
+    font-size: 12.5px;
   }
   .pele-class .pele-node.pele-class .pele-attribute {
     fill: var(--wisp-muted);
