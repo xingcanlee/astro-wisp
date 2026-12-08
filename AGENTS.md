@@ -26,8 +26,8 @@ Wisp —— 专注中文长文阅读的技术博客主题（Astro 7 集成 + Tai
 
 ## Ownership（路径所有权与隔离边界）
 
-- `packages/astro-wisp/`：主题包源码（npm `astro-wisp`；集成入口 `index.ts` → `src/integration.ts`，注入页面 `src/routes/`，可覆盖组件/布局 `src/components/`、`src/layouts/`，样式 `src/styles/`，通用讲解积木 `src/explainers/`，分发技能 `skills/`）。只放通用积木，不放具体文章讲解组件。
-- `packages/astro-wisp/design/palette.json`：默认调色板唯一真相源；修改后必须运行 `pnpm tokens` 同步生成文件（`src/styles/{tokens,pele,diagram}.css`、`src/explainers/core/tones.generated.ts`、`skills/wisp-diagram/palette.json`，有单测检查是否过期）。
+- `packages/astro-wisp/`：主题包源码（npm `astro-wisp`；集成入口 `index.ts` → `src/integration.ts`，注入页面 `src/routes/`，可覆盖组件/布局 `src/components/`、`src/layouts/`，样式 `src/styles/`，通用交互图解积木 `src/interactive/`，分发技能 `skills/`）。只放通用积木，不放具体文章交互组件。
+- `packages/astro-wisp/design/palette.json`：默认调色板唯一真相源；修改后必须运行 `pnpm tokens` 同步生成文件（`src/styles/{tokens,pele,diagram}.css`、`src/interactive/core/tones.generated.ts`、`skills/wisp-diagram/palette.json`，有单测检查是否过期）。
 - `src/`、`astro.config.ts`、`tests/`：根目录演示站与 Playwright e2e 测试对象（具体讲解组件如矩阵乘放在演示站或文章目录，不进主题包）。
 - `template/`：starter 模板（只有配置和内容，工作区内链接到 `packages/astro-wisp`，参见 [`template/AGENTS.md`](./template/AGENTS.md)）。
 - `DESIGN.md`、`PRODUCT.md`、`docs/`、`package.json`、`pnpm-workspace.yaml`、`packages/astro-wisp/package.json`：共享规范与构建发布配置；`/swarm` 或多轨道协作中改动须经 `@coordinator` / `@verifier` 确认。

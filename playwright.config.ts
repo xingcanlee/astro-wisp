@@ -29,7 +29,7 @@ export default defineConfig({
       name: 'mobile',
       use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 } },
       // 视觉回归自行设置视口；主题首帧测试与视口无关
-      testMatch: /(a11y|content|explainer)\.spec\.ts/,
+      testMatch: /(a11y|content|interactive)\.spec\.ts/,
     },
   ],
 });

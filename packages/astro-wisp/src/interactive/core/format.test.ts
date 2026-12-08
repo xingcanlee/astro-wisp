@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { formatMatrix, formatNumber } from './format';
-import { clampIndex } from './timeline';
 
 describe('format', () => {
   it('numbers', () => {
@@ -17,10 +16,5 @@ describe('format', () => {
         [-2, 0.5],
       ]),
     ).toBe('1 ·\n−2 0.5');
-  });
-  it('clampIndex', () => {
-    expect(clampIndex(-1, 5)).toBe(0);
-    expect(clampIndex(9, 5)).toBe(4);
-    expect(clampIndex(2, 0)).toBe(0);
   });
 });

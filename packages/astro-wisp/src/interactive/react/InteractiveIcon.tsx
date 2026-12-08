@@ -1,5 +1,5 @@
 /**
- * 讲解外壳的 Lucide 图标（与主题 Icon.astro 同一套图标、同一描边）。
+ * 交互图解外壳的 Lucide 图标（与主题 Icon.astro 同一套图标、同一描边）。
  * 只内联用到的图标路径，避免把整套图标数据打进客户端。
  */
 const PATHS = {
@@ -32,9 +32,9 @@ const PATHS = {
   ),
 } as const;
 
-export type ExplainerIconName = keyof typeof PATHS;
+export type InteractiveIconName = keyof typeof PATHS;
 
-export default function ExplainerIcon({ name }: { name: ExplainerIconName }) {
+export default function InteractiveIcon({ name }: { name: InteractiveIconName }) {
   return (
     <svg
       className="wisp-icon"

@@ -1,7 +1,7 @@
 /**
- * 讲解里的行内公式：`<RichText text="令 $q = W^{Q}x$" />` 和 `<Tex tex="W^{UK}" />`。
+ * 交互图解里的行内公式：`<RichText text="令 $q = W^{Q}x$" />` 和 `<Tex tex="W^{UK}" />`。
  *
- * KaTeX（约 77KB gzip）按需加载，不进没有公式的讲解页面的客户端包：
+ * KaTeX（约 77KB gzip）按需加载，不进没有公式的交互页面的客户端包：
  * - 服务端：模块初始化时静态等到 katex 加载完，岛屿的服务端 HTML 里就是排好的公式。
  * - 客户端：先从服务端预渲染的 `.wisp-tex[data-tex]` DOM 采集缓存，只有仍存在未命中公式时才用动态 import()
  *   加载 katex。水合时公式节点用 dangerouslySetInnerHTML + suppressHydrationWarning 保留服务端 HTML。
@@ -29,7 +29,7 @@ function ensureKatexCss() {
   document.head.appendChild(link);
 }
 
-/** 加载 KaTeX（幂等）。TexLabel / RichText 遇到未缓存公式时自动调用；也可以提前预热。 */
+/** 加载 KaTeX（幂等）。SvgTex / RichText 遇到未缓存公式时自动调用；也可以提前预热。 */
 export function loadKatex(): Promise<Katex> {
   if (katex) return Promise.resolve(katex);
   pending ??= import('katex').then((m) => {

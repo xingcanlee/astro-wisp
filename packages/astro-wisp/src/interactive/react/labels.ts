@@ -1,7 +1,7 @@
 import { lang as siteLang } from 'virtual:wisp/locale';
 
-/** Explainer 的界面文字。站点语言为英文时自动用英文；也可以通过 `labels` 属性逐项覆盖。 */
-export interface ExplainerLabels {
+/** InteractiveFigure 的界面文字。站点语言为英文时自动用英文；也可以通过 `labels` 属性逐项覆盖。 */
+export interface InteractiveLabels {
   first: string;
   prev: string;
   next: string;
@@ -30,11 +30,11 @@ export interface ExplainerLabels {
   };
 }
 
-export type ExplainerLabelOverrides = Partial<Omit<ExplainerLabels, 'keys'>> & {
-  keys?: Partial<ExplainerLabels['keys']>;
+export type InteractiveLabelOverrides = Partial<Omit<InteractiveLabels, 'keys'>> & {
+  keys?: Partial<InteractiveLabels['keys']>;
 };
 
-export const ZH: ExplainerLabels = {
+export const ZH: InteractiveLabels = {
   first: '第一步',
   prev: '上一步',
   next: '下一步',
@@ -60,7 +60,7 @@ export const ZH: ExplainerLabels = {
   },
 };
 
-export const EN: ExplainerLabels = {
+export const EN: InteractiveLabels = {
   first: 'First step',
   prev: 'Previous step',
   next: 'Next step',
@@ -89,8 +89,8 @@ export const EN: ExplainerLabels = {
 /** 按 BCP 47 语言标签选择内置文字：zh* → 中文，其余 → 英文。缺省取站点语言（wisp 配置的 site.lang）。 */
 export function labelsFor(
   lang: string = siteLang,
-  overrides: ExplainerLabelOverrides = {},
-): ExplainerLabels {
+  overrides: InteractiveLabelOverrides = {},
+): InteractiveLabels {
   const base = /^zh\b/i.test(lang) ? ZH : EN;
   return { ...base, ...overrides, keys: { ...base.keys, ...overrides.keys } };
 }

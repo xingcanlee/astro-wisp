@@ -1,4 +1,4 @@
-import { cellId, formatNumber as f, type Timeline } from 'astro-wisp/explainers/core';
+import { formatNumber as f, type Step } from 'astro-wisp/interactive/core';
 
 export type MatMulPhase = 'start' | 'multiply' | 'write' | 'done';
 
@@ -14,6 +14,12 @@ export interface MatMulState {
   partial: number | null;
   phase: MatMulPhase;
 }
+
+export interface MatMulStep extends Step<MatMulState> {
+  focus?: string[];
+}
+
+export const cellId = (m: string, r: number, c: number): string => `${m}:${r},${c}`;
 
 function check(name: string, x: number[][]): void {
   if (!Array.isArray(x) || x.length === 0 || !Array.isArray(x[0]) || x[0].length === 0)
@@ -34,7 +40,7 @@ export function matmulStepCount(m: number, n: number, k: number): number {
   return m * n * k + m * n + 2;
 }
 
-export function matmul(a: number[][], b: number[][]): Timeline<MatMulState> {
+export function matmul(a: number[][], b: number[][]): MatMulStep[] {
   check('A', a);
   check('B', b);
   const m = a.length,
@@ -53,7 +59,7 @@ export function matmul(a: number[][], b: number[][]): Timeline<MatMulState> {
     partial: number | null,
   ): MatMulState => ({ a, b, c: c.map((r) => r.slice()), i, j, k, partial, phase });
 
-  const tl: Timeline<MatMulState> = [
+  const steps: MatMulStep[] = [
     {
       state: snap('start', null, null, null, null),
       caption: `计算 $C = AB$：A 为 ${m}×${K}，B 为 ${K}×${n}，C 为 ${m}×${n}；每个元素 $C_{ij} = \\sum_k A_{ik}B_{kj}$`,
@@ -66,20 +72,20 @@ export function matmul(a: number[][], b: number[][]): Timeline<MatMulState> {
       for (let k = 0; k < K; k++) {
         const p = a[i][k] * b[k][j];
         acc += p;
-        tl.push({
+        steps.push({
           state: snap('multiply', i, j, k, acc),
           caption: `C[${i}][${j}] += ${f(a[i][k])} × ${f(b[k][j])} → ${f(acc)}`,
           focus: [cellId('a', i, k), cellId('b', k, j), cellId('c', i, j)],
         });
       }
       c[i][j] = acc;
-      tl.push({
+      steps.push({
         state: snap('write', i, j, null, acc),
         caption: `写入 C[${i}][${j}] = ${f(acc)}`,
         focus: [cellId('c', i, j)],
       });
     }
   }
-  tl.push({ state: snap('done', null, null, null, null), caption: `完成：C 为 ${m}×${n} 矩阵` });
-  return tl;
+  steps.push({ state: snap('done', null, null, null, null), caption: `完成：C 为 ${m}×${n} 矩阵` });
+  return steps;
 }

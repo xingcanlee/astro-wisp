@@ -1,6 +1,6 @@
 {
   "name": "astro-wisp",
-  "version": "0.7.12",
+  "version": "0.8.0",
   "type": "module",
   "description": "Wisp —— 专注中文长文阅读的技术博客主题（Astro 集成）",
   "author": "xingcanlee",
@@ -34,8 +34,8 @@
     "./utils": "./src/utils/index.ts",
     "./components/*": "./src/components/*",
     "./layouts/*": "./src/layouts/*",
-    "./explainers": "./src/explainers/index.ts",
-    "./explainers/core": "./src/explainers/core/index.ts",
+    "./interactive": "./src/interactive/index.ts",
+    "./interactive/core": "./src/interactive/core/index.ts",
     "./styles/*": "./src/styles/*",
     "./virtual": {
       "types": "./virtual.d.ts"

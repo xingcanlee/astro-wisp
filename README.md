@@ -21,7 +21,7 @@ Wisp 是一个 Astro 7 集成（npm 包 `astro-wisp`），基于 Tailwind CSS 4 
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/explainer-dark.png" width="80%" alt="矩阵乘法交互讲解组件（深色主题）" />
+  <img src="docs/screenshots/interactive-dark.png" width="80%" alt="矩阵乘法交互图解组件（深色主题）" />
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Wisp 是一个 Astro 7 集成（npm 包 `astro-wisp`），基于 Tailwind CSS 4 
 - **阅读体验**：左侧系列栏默认收起并记住状态，顶栏书眉显示章节位置；右侧目录可收起且随阅读进度高亮（h3 分组自动展开）；纯 CSS 滚动驱动顶部阅读进度条与吸底返回顶部按钮；Lucide 图标（构建期内联）；桌面端无箭头圆角悬浮滚动条随主题配色与悬停/聚焦渐显。
 - **Mermaid**：由 [Pele](https://www.npmjs.com/package/pele) 在构建期渲染为内联 SVG，运行时没有 Mermaid.js。
 - **图表**：Excalidraw 与 draw.io 源文件经 `wisp diagram build` 生成可移植、可主题化的 `.wisp.svg`；桌面端悬停时在图右上角显示「源文件 / 在线打开」细线工具条（触屏及窄屏落于题注下方）；内置全视口纸白 Lightbox，支持舒适区自动放大、光标锚点滚轮缩放、全图体 2D 自由拖拽、触屏捏合与矢量清晰重绘，底部控制条与题注自动显隐。
-- **交互讲解**：通用的分步讲解积木（`Explainer` / `Player` / `Stage` / `Matrix`、`record()` 录制器，说明与标题支持 `$…$` 行内公式），默认与正文栏齐宽（`wide = false`，超宽舞台按需开启 `wide`），基于 React 19 + Motion，以 island 形式按需水合。
+- **交互图解**：通用的画布交互积木（`InteractiveFigure` / `SvgStage` / `Slider` / `Segmented`、`useTimeline` / `usePhaseSequence`，说明与公式支持 `$…$` 行内公式），默认与正文栏齐宽（`wide = false`，超宽舞台按需开启 `wide`），基于 React 19 + Motion，以 island 形式按需水合。
 - **主题**：基于原生 `<meta name="color-scheme">` 与 CSS `light-dark()`，默认跟随系统配色，明暗双态一键切换且首屏无闪烁。
 - **中文排版**：字体经 Astro 官方 Fonts API 自托管（Inter、JetBrains Mono、Excalifont），思源黑体按 unicode-range 分片、跨页缓存并受 `fonts.cjkDisplay` 控制（配合垂直度量对齐的 `Wisp CJK Fallback` 回退栈避免加载跳变）；全部 OFL 授权，不请求第三方字体服务；中英文间距自动处理，禁负字距，中文 `em` 用着重号代替斜体，正文贪心折行，标题按自然词与代码标识边界注入 `<wbr>`。
 - **订阅与搜索引擎**：RSS（默认全文）、Sitemap。
@@ -168,10 +168,10 @@ pnpm diagram check      # 只校验哈希，CI 中使用，不需要浏览器
 
 ## 交互组件
 
-`astro-wisp/explainers` 提供分步讲解的通用积木，具体讲解（矩阵乘、排序、注意力……）写在站点里：
+`astro-wisp/interactive` 提供交互图解的通用积木，具体图解（矩阵乘、排序、注意力……）写在站点里：
 
-- **core**（纯 TS）：`Step<S>` 协议、`record()`（把命令式算法录成时间线）、`focusOf()` / `cellId()`、`formatNumber()`、色调 `Tone`
-- **React**：`Explainer`（figure + 标题 + 播放器）、`Player`（播放 / 单步 / 进度 / 循环切换倍速 / 键盘 / aria-live，中英文界面）、`RichText` / `Tex`（行内公式）、`Stage`（自适应 SVG 舞台）、`Matrix` / `Cell` / `Label`
+- **core**（纯 TS）：`Step<S>` 协议、`formatNumber()` / `formatMatrix()`、`parseInlineMath()`、色调 `Tone`
+- **React**：`InteractiveFigure`（figure + 标题工具条 + 舞台 + 操控区 + 全屏 `<dialog>`）、`Segmented` / `Slider`、`SvgStage` / `FlowPath` / `VisualBar` / `SvgScrubber` / `SvgLegend` / `InteractiveCell` / `SvgTex`、`useTimeline` / `usePhaseSequence`、`RichText` / `Tex`
 
 需要 React：`pnpm astro add react`，再 `pnpm add motion`。在 MDX 中导入自己的组件，加上 `client:visible`：
 
@@ -191,7 +191,7 @@ import MatMul from './MatMul';
 />
 ```
 
-演示站的 [矩阵乘法](src/content/posts/matrix-multiplication/) 就是这样写的：`matmul.ts`（算法）+ `MatMul.tsx`（画面）。完整说明见 [docs/guide/explainers.md](docs/guide/explainers.md)。
+演示站的 [矩阵乘法](src/content/posts/matrix-multiplication/) 就是这样写的：`matmul.ts`（算法）+ `MatMul.tsx`（画面）。完整说明见 [docs/guide/interactive.md](docs/guide/interactive.md)。
 
 ## 配置
 
@@ -331,7 +331,7 @@ astro-wisp/                      # pnpm 工作区
 │  ├─ src/layouts/ src/components/   # 可覆盖的布局与组件
 │  ├─ src/plugins/ src/lib/      #   remark/rehype 插件、图表渲染
 │  ├─ src/styles/ src/tokens/    #   样式（分层）与令牌生成
-│  ├─ src/explainers/            #   分步讲解积木（astro-wisp/explainers）
+│  ├─ src/interactive/           #   交互图解积木（astro-wisp/interactive）
 │  ├─ design/palette.json        #   默认调色板（唯一来源）
 │  ├─ bin/ scripts/              #   wisp CLI（diagram）与维护脚本
 │  └─ skills/                    #   wisp-diagram、wisp-writer（随包分发）
@@ -350,7 +350,7 @@ Astro 7（Node ≥ 22.23.4）· MDX 8 · React 19 · Tailwind CSS 4 · Pele 1.13
 - [快速开始](docs/guide/getting-started.md)
 - [写作指南](docs/guide/writing.md)
 - [图表指南](docs/guide/diagrams.md)
-- [交互组件](docs/guide/explainers.md)
+- [交互组件](docs/guide/interactive.md)
 - [配置参考](docs/guide/configuration.md)
 - [部署](docs/guide/deployment.md)
 

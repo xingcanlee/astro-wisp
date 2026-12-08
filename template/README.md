@@ -32,7 +32,7 @@ src/styles/custom.css    # 可选：覆盖主题样式
 | 改组件              | `wisp({ components: { Footer: './src/components/Footer.astro' } })`                                  |
 | 自己写某个页面      | `wisp({ routes: { about: false } })`，然后写 `src/pages/about.astro`                                 |
 | 加 frontmatter 字段 | `postsSchema({ extend: z.object({ … }) })`                                                           |
-| 交互讲解组件        | `pnpm astro add react && pnpm add motion`，组件从 `astro-wisp/explainers` 组合                       |
+| 交互图解组件        | `pnpm astro add react && pnpm add motion`，组件从 `astro-wisp/interactive` 组合                      |
 
 ## 升级主题
 

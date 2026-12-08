@@ -2,6 +2,16 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.8.0 (2026-12-08)
+
+### 破坏性变更
+
+- **`astro-wisp/explainers` 全量更名升级为 `astro-wisp/interactive`**：导出子路径由 `astro-wisp/explainers` 与 `astro-wisp/explainers/core` 迁移为 `astro-wisp/interactive` 与 `astro-wisp/interactive/core`；移除旧版 `Explainer`、`Matrix`、`Cell`、`Stage`、`TexLabel` 与 `useExplainer`，同步更新 `Lightbox`、`Toc` 的选择器为 `.wisp-interactive` 以及全套文档、skills 与 E2E 测试。
+
+### 新增与增强
+
+- **统一画布优先交互组件套件**：提供 `InteractiveFigure`（单播放钮标题栏 + 全屏弹窗）、`Segmented`、`Slider`、`SvgStage`、`FlowPath`（流动粒子与脉冲高亮）、`VisualBar`、`SvgScrubber`、`SvgLegend`、`InteractiveCell`、`SvgTex`，以及连续/离散动画控制器 `useTimeline` 与 `usePhaseSequence`（支持 `jumpTo` 阶段跳拍、自动入屏循播与里程碑同步）。
+
 ## 0.7.12 (2026-12-08)
 
 ### 修复与增强

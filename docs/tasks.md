@@ -1,6 +1,6 @@
 # 任务拆分与并行实施计划
 
-> **历史文档**：本文是首个版本（模板分发形态）的实施计划，任务卡中的文件路径指当时的布局（`src/wisp/…`、`src/explainers/…`、`scripts/…`）。主题抽成 npm 包后（ADR D13），这些文件位于 `packages/astro-wisp/` 下，对应关系见 `architecture.md` §2。§0 的协作规则仍然适用。
+> **历史文档**：本文是首个版本（模板分发形态）的实施计划，任务卡中的文件路径指当时的布局（`src/wisp/…`、`src/interactive/…`、`scripts/…`）。主题抽成 npm 包后（ADR D13），这些文件位于 `packages/astro-wisp/` 下，对应关系见 `architecture.md` §2。§0 的协作规则仍然适用。
 
 ## 0. 协作规则（所有子 Agent 必须遵守）
 
@@ -103,8 +103,8 @@ W4  ├─ T15 质量：a11y、对比度、视觉回归、Lighthouse (sonnet)
 
 ### T7 讲解组件 core + MatMul 算法（sonnet）
 
-- 必读：explainers.md §1、§4。
-- 拥有：`src/explainers/core/**` 及其测试。
+- 必读：interactive.md §1。
+- 拥有：`src/interactive/core/**` 及其测试。
 - 验收：`matmul(A, B)` 的步骤数为 m·n·k（再加上起止帧）；caption 正确；非法尺寸会抛错；在 node 环境下运行，不依赖 DOM。
 
 ### T8 布局、全局样式、字体、基础组件（opus）
@@ -135,8 +135,8 @@ W4  ├─ T15 质量：a11y、对比度、视觉回归、Lighthouse (sonnet)
 
 ### T12 Player + MatMul React 组件（sonnet）
 
-- 必读：explainers.md 全文，../DESIGN.md（Components、Do's and Don'ts）。
-- 拥有：`src/explainers/react/**`、`src/explainers/explainers.css`。
+- 必读：interactive.md 全文，../DESIGN.md（Components、Do's and Don'ts）。
+- 拥有：`src/interactive/react/**`、`src/interactive/interactive.css`。
 - 验收：SSR 输出第一帧；键盘操作完整；reduced-motion 下不自动播放；只使用令牌颜色；375px 宽度下可用。
 
 ### T13 wisp-diagram skill 文档与素材库（sonnet）

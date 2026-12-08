@@ -75,14 +75,14 @@ test('drawio light', async ({ page }) => {
     .screenshot({ path: `${OUT}/drawio-light.png` });
 });
 
-test('explainer dark', async ({ page }) => {
+test('interactive dark', async ({ page }) => {
   await open(page, '/posts/matrix-multiplication/', 'dark');
-  const ex = page.locator('.wisp-explainer').first();
+  const ex = page.locator('.wisp-interactive').first();
   await ex.scrollIntoViewIfNeeded();
   await ex.focus();
   for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(300);
-  await ex.screenshot({ path: `${OUT}/explainer-dark.png` });
+  await ex.screenshot({ path: `${OUT}/interactive-dark.png` });
 });
 
 test('code dark (folded)', async ({ page }) => {

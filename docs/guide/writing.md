@@ -141,7 +141,7 @@ Mermaid 代码块在构建期由 Pele 渲染为内联 SVG，没有运行时代�
 
 ### 交互组件（MDX）
 
-在 `.mdx` 中导入并使用，见 [交互组件](./explainers.md)。
+在 `.mdx` 中导入并使用，见 [交互组件](./interactive.md)。
 
 ## 中文写作建议
 

@@ -34,7 +34,7 @@ scripts/     new_post.py  check_post.py  tests/   （Python + uv，PEP 723 内�
    ```
    slug 用 kebab-case；已存在会报错。脚本会列出现有标签和分类，**优先复用**。参数：`--draft`、`--md`/`--mdx`、`--date`、`--list-templates`。
 3. **写作。** 遵循 [style-guide](reference/style-guide.md)，元素写法见 [elements](reference/elements.md)，字段见 [frontmatter](reference/frontmatter.md)。替换模板里的全部 `TODO`。
-4. **配图与交互。** 需要图时，使用 wisp-diagram skill 产出源文件和 `.wisp.svg`，再用图表引用语法放进文章；简单流程直接用 Mermaid。需要交互演示时使用现有 explainer 组件（目前是 `MatMul`）；其他算法需要新增组件，方法见 `docs/guide/explainers.md`，那属于代码改动，应单独说明并征得同意，不要在写文章时顺手改。
+4. **配图与交互。** 需要图时，使用 wisp-diagram skill 产出源文件和 `.wisp.svg`，再用图表引用语法放进文章；简单流程直接用 Mermaid。需要交互演示时使用现有交互组件（目前是 `MatMul`）；其他算法需要新增组件，方法见 `docs/guide/interactive.md`，那属于代码改动，应单独说明并征得同意，不要在写文章时顺手改。
 5. **检查并修复。**
    ```bash
    uv run skills/wisp-writer/scripts/check_post.py attention-explained --strict

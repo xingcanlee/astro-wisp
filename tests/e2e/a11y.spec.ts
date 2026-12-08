@@ -48,7 +48,7 @@ for (const theme of ['light', 'dark'] as const) {
                       (s) =>
                         String(s).startsWith('svg[viewBox=') ||
                         s === '.wisp-d' ||
-                        s === '.wisp-explainer__svg' ||
+                        s === '.wisp-svg-stage' ||
                         s === '.pele' ||
                         String(s).startsWith('.pele-'),
                     ),

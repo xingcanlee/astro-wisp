@@ -12,7 +12,7 @@ export function genAll(): Record<string, string> {
     'src/styles/tokens.css': genTokens(),
     'src/styles/pele.css': genPele(),
     'src/styles/diagram.css': genDiagram(),
-    'src/explainers/core/tones.generated.ts': genTones(),
+    'src/interactive/core/tones.generated.ts': genTones(),
     'skills/wisp-diagram/palette.json': loadPaletteRaw(),
   };
 }

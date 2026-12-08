@@ -177,18 +177,18 @@ Structure belongs to the manual's apparatus while the prose column stays quiet: 
 
 ### Hard Invariants at a Glance
 
-| Dimension                 | Hard Invariant                                                                                                                                                                                        |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Color system              | `--wisp-*` / `--wd-*` tokens or explainer `Tone` only; single teal accent (`<= 5%` viewport); `<= 3` categorical hues per diagram (`slate` excluded); AA `>= 4.5:1` text / `>= 3:1` non-text contrast |
-| Elevation & surfaces      | `0` shadows, `0` gradients, `0` frosted glass, `0` eyebrows, `0` colored left bars (`> 1px`)                                                                                                          |
-| Shapes & icons            | Radii strictly `3px` (mark) / `4px` (box) (+ `2px` focus, `999px` floating scrollbar thumb); Lucide icons only (`stroke-width: 2`), zero emoji or Unicode glyphs                                      |
-| Typography                | Inter + Noto Sans SC + `Wisp CJK Fallback`; `0` negative letter-spacing; Chinese `em` uses under-dots (no oblique italics); `tabular-nums` on all numeric columns; monospace only for code/data       |
-| Architecture & CSS layers | Internal theme imports via `virtual:wisp/components/<Name>`; chrome in `@layer components`, prose/diagrams/explainers in `@layer utilities`; consuming `customCss` unlayered                          |
-| Accessibility & motion    | `>= 44×44` coarse-pointer hit targets; `2px` teal focus ring (`2px` offset); `prefers-reduced-motion: reduce` disables spatial motion cleanly                                                         |
+| Dimension                 | Hard Invariant                                                                                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Color system              | `--wisp-*` / `--wd-*` tokens or interactive `Tone` only; single teal accent (`<= 5%` viewport); `<= 3` categorical hues per diagram (`slate` excluded); AA `>= 4.5:1` text / `>= 3:1` non-text contrast |
+| Elevation & surfaces      | `0` shadows, `0` gradients, `0` frosted glass, `0` eyebrows, `0` colored left bars (`> 1px`)                                                                                                            |
+| Shapes & icons            | Radii strictly `3px` (mark) / `4px` (box) (+ `2px` focus, `999px` floating scrollbar thumb); Lucide icons only (`stroke-width: 2`), zero emoji or Unicode glyphs                                        |
+| Typography                | Inter + Noto Sans SC + `Wisp CJK Fallback`; `0` negative letter-spacing; Chinese `em` uses under-dots (no oblique italics); `tabular-nums` on all numeric columns; monospace only for code/data         |
+| Architecture & CSS layers | Internal theme imports via `virtual:wisp/components/<Name>`; chrome in `@layer components`, prose/diagrams/interactive in `@layer utilities`; consuming `customCss` unlayered                           |
+| Accessibility & motion    | `>= 44×44` coarse-pointer hit targets; `2px` teal focus ring (`2px` offset); `prefers-reduced-motion: reduce` disables spatial motion cleanly                                                           |
 
 ## Colors
 
-The site uses a restrained palette: cool paper white paired with charcoal ink and a single teal accent. The eight categorical hues and ML semantic tones appear solely inside diagrams, syntax-highlighted code, and interactive explainers — never in page chrome.
+The site uses a restrained palette: cool paper white paired with charcoal ink and a single teal accent. The eight categorical hues and ML semantic tones appear solely inside diagrams, syntax-highlighted code, and interactive figures — never in page chrome.
 
 ### Primary
 
@@ -196,15 +196,15 @@ The site uses a restrained palette: cool paper white paired with charcoal ink an
 
 ### Neutral
 
-- **Paper** (`paper` `#fcfcfb` / dark `#111214`): page background and interactive explainer stage canvas.
+- **Paper** (`paper` `#fcfcfb` / dark `#111214`): page background and interactive figure stage canvas.
 - **Ink** (`ink` `#1d1d1f` / dark `#e6e6e3`): body copy, headings, and framing rules (booktabs top/bottom rules, chapter-end dividers, and `2px` overlines above home section titles).
 - **Muted** (`muted` `#5c6067`): metadata, captions, table headers, and inactive TOC labels; maintains ≥ 4.5:1 contrast against `paper`.
 - **Subtle** (`subtle` `#8b9098`): strictly non-text cues — dot leaders, code line numbers, list markers, and `/` or `·` delimiters in the running head. Number columns in the home index, archive, series rail, and TOC aid navigation and therefore use `muted`. Because `subtle` does not meet AA body-text contrast, **never use it for readable copy**.
 - **Rule** (`rule` `#dbdbd3` / dark `#2b2d31`): all `1px` dividers and borders.
-- **Surface** (`surface` `#f1f1ed` / `surface-2` `#e7e7e1`): note blocks (`blockquote`), callout containers, disclosure wells, and explainer caption wells. Inline code chips use the precomputed `--wisp-inline-code-bg` token (`6%` / `7%` sRGB mix of `fg` into `paper`, switching to the precomputed `--wisp-inline-code-surface-bg` alpha-ink wash of `5%` light / `7%` dark `fg` when nested inside `details`, `blockquote`, or `.wisp-callout`) so chips blend naturally with tinted callout surfaces while staying quiet in dark mode.
+- **Surface** (`surface` `#f1f1ed` / `surface-2` `#e7e7e1`): note blocks (`blockquote`), callout containers, disclosure wells, and interactive caption wells. Inline code chips use the precomputed `--wisp-inline-code-bg` token (`6%` / `7%` sRGB mix of `fg` into `paper`, switching to the precomputed `--wisp-inline-code-surface-bg` alpha-ink wash of `5%` light / `7%` dark `fg` when nested inside `details`, `blockquote`, or `.wisp-callout`) so chips blend naturally with tinted callout surfaces while staying quiet in dark mode.
 - **Code background** (`code-bg` `#f6f6f4`): fenced code listing blocks.
 
-### Categorical inks (8 hues for diagrams & explainers)
+### Categorical inks (8 hues for diagrams & interactive figures)
 
 All eight hues are calibrated as **print inks** rather than saturated screen primaries: in OKLCH, strokes sit at L ≈ 0.37–0.51 with chroma ≤ 0.11 (dark mode: L ≈ 0.70–0.85, chroma ≤ 0.10), paired with near-paper tinted washes (L ≈ 0.95, chroma ≈ 0.02; dark mode: L ≈ 0.26). Set beside ink-black prose and manual teal, they read like colored drafting inks rather than neon swatches.
 
@@ -227,13 +227,13 @@ All eight hues are calibrated as **print inks** rather than saturated screen pri
 
 **One accent color rule.** Teal is the sole UI accent color. Never introduce a second accent color to encode state; convey state through typographic cues (recolored numbers, font weight, `1px`/`2px` border markers) rather than tinted fills.
 
-**Semantic colors belong to content.** `--wisp-sem-*` tokens (Q blue, K amber, V green, weight violet, activation teal, grad rose, bias rust, mask slate, etc.) preserve one consistent meaning across every article, diagram, and explainer site-wide; page chrome may never borrow them for decoration.
+**Semantic colors belong to content.** `--wisp-sem-*` tokens (Q blue, K amber, V green, weight violet, activation teal, grad rose, bias rust, mask slate, etc.) preserve one consistent meaning across every article, diagram, and interactive figure site-wide; page chrome may never borrow them for decoration.
 
 **Print-ink rule.** Categorical colors are low-chroma drafting inks, not neon primaries. Any added or overridden hue must stay at OKLCH chroma ≤ 0.11 with a lightly washed fill — never introduce raw saturated Tailwind blue or violet scales.
 
 **At most three hues per diagram.** Diagrams default to neutral surfaces (`surface` fill, `muted`/`fg` `1px` strokes, `fg` text), applying color strictly to the semantic roles under discussion (`slate` is neutral and excluded from the cap). Never color-code parallel sibling nodes just for variety — draw attention with a heavier stroke or `highlight` instead, and keep node labels in `fg`. Diagram rectangles also use a `4px` corner radius (draw.io: `rounded=1;absoluteArcSize=1;arcSize=8`; Excalidraw: `roundness.value: 4`), and orthogonal draw.io connectors default to `jettySize=10` (`jettySize=6` for `<= 20px` gaps; avoid `jettySize=auto`).
 
-**Token-only rule.** All colors must come from `--wisp-*` / `--wd-*` tokens or explainer `Tone` props. Hardcoded hex literals, Tailwind default color palettes, and `dark:` color utilities are banned; mix derived colors from tokens with `color-mix()`.
+**Token-only rule.** All colors must come from `--wisp-*` / `--wd-*` tokens or interactive `Tone` props. Hardcoded hex literals, Tailwind default color palettes, and `dark:` color utilities are banned; mix derived colors from tokens with `color-mix()`.
 
 ## Typography
 
@@ -288,7 +288,7 @@ All fonts are self-hosted via Astro Fonts API and Fontsource. Inter Latin 400 an
 | Code listings             | Aligned flush with both left and right edges of the prose column.                                                                                                                                                                                                                                                                           |
 | Wide content `.wisp-wide` | Expands symmetrically out to `min(100vw - 40px, 64rem)` when no sidebar is present; stays strictly within `100%` of the prose column whenever a TOC or series rail is shown.                                                                                                                                                                |
 | Home TOC                  | One row per series: part title column on left (sticky at `≥60rem`) and chapter index on right (two columns at `≥80rem`).                                                                                                                                                                                                                    |
-| Vertical rhythm           | Home sections `5rem`; prose `h2` `2.5em` top / `0.75em` bottom (clear grouping by proximity); prose blocks (code, tables, display math, figures, note blocks, explainers) uniformly use `--wisp-block-gap` (`1.75em`, ~30px at body size).                                                                                                  |
+| Vertical rhythm           | Home sections `5rem`; prose `h2` `2.5em` top / `0.75em` bottom (clear grouping by proximity); prose blocks (code, tables, display math, figures, note blocks, interactive figures) uniformly use `--wisp-block-gap` (`1.75em`, ~30px at body size).                                                                                         |
 
 **Scrollbars & overflow fades:**
 
@@ -302,7 +302,7 @@ Spacing steps in `4px` increments: `4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 80 / 9
 
 ## Elevation & Depth
 
-**Zero shadows, no exceptions.** Hierarchy is built strictly through scale, weight, whitespace, and hairlines. Even horizontal overflow cues shun box shadows: overflowing containers (code blocks, tables, display equations, Mermaid diagrams, explainer stages) fade content out over `1.5rem` at whichever edge still has hidden content via background-agnostic `mask-image`. Reaching an edge removes that side's fade, non-overflowing blocks draw none, and keyboard focus clears the fade so the focus ring stays crisp.
+**Zero shadows, no exceptions.** Hierarchy is built strictly through scale, weight, whitespace, and hairlines. Even horizontal overflow cues shun box shadows: overflowing containers (code blocks, tables, display equations, Mermaid diagrams, interactive stages) fade content out over `1.5rem` at whichever edge still has hidden content via background-agnostic `mask-image`. Reaching an edge removes that side's fade, non-overflowing blocks draw none, and keyboard focus clears the fade so the focus ring stays crisp.
 
 ### Named Rules
 
@@ -314,8 +314,8 @@ Spacing steps in `4px` increments: `4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 80 / 9
 
 Only two core corner radii exist (alongside `2px` reserved for focus rings and `999px` for floating scrollbar thumbs):
 
-- **box `4px`**: code listings, note blocks, explainer cards, buttons, figures/images, floating controls, tooltips/popovers.
-- **mark `3px`**: inline code chips, `kbd`, `<mark>` highlights, task list checkboxes, small utility buttons (copy, wrap, explainer step controls).
+- **box `4px`**: code listings, note blocks, interactive figure cards, buttons, figures/images, floating controls, tooltips/popovers.
+- **mark `3px`**: inline code chips, `kbd`, `<mark>` highlights, task list checkboxes, small utility buttons (copy, wrap, interactive controls).
 
 Never use pill shapes, circular buttons, or any corner radius larger than `4px`.
 
@@ -390,18 +390,15 @@ Clicking any image/diagram directly — or activating its corner trigger `<butto
 
 **Never display scale percentages or magnification badges inline on figures or captions:** diagrams should be authored cleanly for the `42–48rem` column (`640–720px` draw.io canvas, `lint` cap `760px`, `8px` grid, unconstrained vertical height with vertical flow preferred) rather than drawn oversized and pushed onto the viewer to zoom. For paper-grade draw.io diagrams, core node, group, and body labels use `>= 12px` (`12 ± 1px` tolerance; `palette.json` keeps `14px` / `18px` for standalone and Excalidraw figures), with orthogonal edges defaulting to `jettySize=10` (`jettySize=6` for `<= 20px` gaps; avoid `jettySize=auto`). Math expressions (`math="1"`) inside draw.io labels (`svg.wisp-d mjx-container` scaled to `font-size: 0.85em` to match Inter's x-height) and `$$...$$` expressions in Mermaid node/edge labels render inline as self-contained vector SVGs at build time. Mermaid caps minimum inline downscaling at `75%` before falling back to horizontal container scroll.
 
-### Explainer (interactive diagrams)
+### Interactive figures
 
-Designed as an inline interactive derivation plate in the manual, using a 3Blue1Brown-inspired HTML + SVG hybrid choreography powered by Motion (`motion/react`), never a video player bar. Matches the prose column width by default (`wide = false`; opt into `wide` strictly for genuinely wide multi-column stages). Framed cleanly by one `1px rule` outline, `4px` radius, and `paper` stage background from top to bottom:
+Designed as a canvas-first inline interactive figure (`InteractiveFigure`) in the manual, using pure semantic SVG primitives (`SvgStage`, `FlowPath`, `VisualBar`, `SvgScrubber`, `SvgLegend`, `InteractiveCell`, `SvgTex`) and direct-manipulation controls (`Segmented`, `Slider`), powered by Motion (`motion/react`), never a video player bar. Matches the prose column width by default (`wide = false`; opt into `wide` strictly for genuinely wide multi-column stages). Framed cleanly by one `1px rule` outline, `4px` radius, and `paper` stage background from top to bottom:
 
-- **Header toolbar**: Left title reusing static-caption syntax when prefixed with a figure number (`图 2：`, `Figure 2:` — `.wisp-fig-no` `ink` `600` tabular, remainder `muted` regular). Right cluster groups the step counter (`3 / 6`, `muted` tabular reserved to widest count width) and borderless `34×34` (`44×44` on coarse pointers) Lucide icon buttons with `aria-keyshortcuts` (`ArrowLeft`, `ArrowRight`, `r`, `Space`, `f`, and `Escape` when expanded): Previous (`←`), Next (`→`), Replay (`rotate-ccw`, `R`), calm Auto Walkthrough (`play`/`square`, `3.6s` default dwell, active state flips to solid `accent` teal), and Fullscreen Expand (`maximize-2`, `F`). When `title` is omitted, the step counter anchors the header left.
-- **Top stage navigation**:
-  - **≤ 8 steps**: a single-row `surface` stage tab bar (`role="tablist"`) displaying tabular step numbers (`01`, `02`, …) and optional short semantic `Step.label` titles, separated by hairline vertical ticks; the active tab resets to `paper` background and carries a bottom `2px accent` bar. Under `@supports (anchor-name: --a) and (position-anchor: --a)`, CSS Anchor Positioning (`--wisp-tab-<uid>` per instance, `inset` transition under `prefers-reduced-motion: no-preference`) drives the underline directly in CSS, falling back to Motion `layoutId` otherwise. Responsive layout adapts via container queries (`container: wisp-explainer / inline-size` on `.wisp-explainer__inner`): `<=36rem` wraps labeled tabs into a 2-column grid and tightens padding, `36–52rem` wraps `≥6` labeled tabs into a 3/4-column two-row grid, and `>=52rem` (wide or expanded) restores single-row equal-width tabs.
-  - **> 8 steps**: collapses into the header bottom `1px rule` scrub rail (thickening to `2px accent`, `1×7px` discrete ticks up to 24 steps, invisible `<input type="range">` hit band with square `3px`-radius hover/focus thumb).
-- **Stage & Choreography**: `paper` canvas receiving `(step, index, { replayKey, expanded, reducedMotion, total })`. Complex explainers combine semantic HTML Flex/Grid math blocks (`<RichText>` KaTeX, `layout` / `layoutId` shared element continuity) with crisp inline SVG brackets and connectors (`pathLength` stroke drawing) rather than crowding multi-stage mechanics into one tiny SVG canvas. Stage height uses a minimum-height ratchet in inline article flow — growing monotonically at a given width, resetting on container changes, and resetting/disabling in fullscreen — and accepts an optional desktop `stageMinHeight` lock (`--wisp-explainer-stage-min-h`, relaxed to `auto` at `<=36rem` container width) so multi-stage explainers stay 0px-jittered from the first step. Step 0 mounts cleanly without entrance replay (`initial={false}` matching SSR), while explicit Replay (`replayKey`) or step changes trigger choreographed beats.
-- **Fullscreen `<dialog>` theater**: clicking Expand (`F`) opens a native modal `<dialog closedby="any">` (with feature-detected `!('closedBy' in HTMLDialogElement.prototype)` pointer outside-rect fallback; `min(94vw, 1120px)` width, `height: fit-content` capped at `max-height: 92dvh`, flex-column layout so `.wisp-explainer__inner` sizes to content up to `calc(92dvh - 2px)` and the stage grows naturally via `flex: 1 1 auto; min-height: 0; overflow-y: auto` with `data-wisp-vscroll`, `1px rule` border, `4px` radius, `paper` canvas, `overscroll-behavior: contain`, semi-opaque ink backdrop, and top-layer `@starting-style` + `transition-behavior: allow-discrete` opacity/scale transitions shortened under `prefers-reduced-motion: reduce`) while holding an inline height placeholder in the article so scroll position never jumps. React step, walkthrough, and component state stay live across expand and close; pressing `Esc` or clicking the backdrop returns focus cleanly to the Expand button.
-- **Caption well**: `surface` background separated by a `1px rule` top border, `ink` text at `0.9375rem` / `1.65` (`0.875rem` on mobile), supporting inline KaTeX (`$…$`). Every step's caption occupies the same CSS grid cell inside CaptionGhosts so height stays locked to the tallest step, with the active sentence in `aria-live="polite"`.
-- **Accessibility & Motion**: disabled boundary Previous/Next buttons keep `aria-disabled="true"` instead of `disabled` so keyboard focus stays put; system `prefers-reduced-motion: reduce` respects `<MotionConfig reducedMotion="user">` while preserving full manual and walkthrough controls; strictly zero shadows, gradients, frosted glass, pill capsules, or `rx="2"`.
+- **Header toolbar**: Left title reusing static-caption syntax when prefixed with a figure number (`图 2：`, `Figure 2:` — `.wisp-fig-no` `ink` `600` tabular, remainder `muted` regular). Right cluster groups optional `headerExtra` pills and borderless `34×34` (`44×44` on coarse pointers) Lucide icon buttons (`InteractiveIcon.tsx`) with `aria-keyshortcuts`: Auto Walkthrough / Playback (`play`/`stop`, `Space`, active state flips to solid `accent` teal), Reset / Replay (`rotate-ccw`, `R`), and Fullscreen Expand (`maximize-2`, `F`).
+- **Stage & Direct Controls**: `paper` `.wisp-canvas-stage` canvas paired with a hairline-separated `.wisp-canvas-controls` bar directly beneath the stage for `Slider`, `Segmented`, and step/play buttons. Responsive layout adapts via container queries (`container: wisp-interactive / inline-size` on `.wisp-interactive__inner`).
+- **Fullscreen `<dialog>` theater**: clicking Expand (`F`) opens a native modal `<dialog closedby="any">` (with feature-detected `!('closedBy' in HTMLDialogElement.prototype)` pointer outside-rect fallback; `min(94vw, 1120px)` width, `height: fit-content` capped at `max-height: 92dvh`, flex-column layout so `.wisp-interactive__inner` sizes to content up to `calc(92dvh - 2px)` and `.wisp-canvas-stage` grows naturally via `flex: 1 1 auto; min-height: 0; overflow-y: auto` with `data-wisp-vscroll`, `1px rule` border, `4px` radius, `paper` canvas, `overscroll-behavior: contain`, semi-opaque ink backdrop, and top-layer `@starting-style` + `transition-behavior: allow-discrete` opacity/scale transitions shortened under `prefers-reduced-motion: reduce`) while holding an inline height placeholder in the article so scroll position never jumps. React state stays live across expand and close; pressing `Esc` or clicking the backdrop returns focus cleanly to the Expand button.
+- **Caption well**: `.wisp-canvas-caption` with `surface` background separated by a `1px rule` top border, `ink` text at `0.9375rem` / `1.65`, supporting inline KaTeX (`$…$`) and `aria-live="polite"` (switching to `off` while auto-playing).
+- **Accessibility & Motion**: boundary controls keep `aria-disabled="true"` instead of `disabled` so keyboard focus stays put; system `prefers-reduced-motion: reduce` respects `<MotionConfig reducedMotion="user">` while preserving full manual and walkthrough controls; strictly zero shadows, gradients, frosted glass, pill capsules, or `rx="2"`.
 
 ### Citations
 
@@ -429,7 +426,7 @@ A single `1px ink` closing rule caps the article, followed by two side-by-side c
 
 ### Icons
 
-Strictly Lucide icons (inlined SVG at build time via `Icon.astro`, or lightweight path helpers like `ExplainerIcon.tsx` in React), `stroke-width: 2`, `1em` box, colored with `currentColor`. **Never use emoji or raw Unicode glyphs (`▶`, `⏮`, `✓`, `←`, etc.) as UI icons.**
+Strictly Lucide icons (inlined SVG at build time via `Icon.astro`, or lightweight path helpers like `InteractiveIcon.tsx` in React), `stroke-width: 2`, `1em` box, colored with `currentColor`. **Never use emoji or raw Unicode glyphs (`▶`, `⏮`, `✓`, `←`, etc.) as UI icons.**
 
 ## Do's and Don'ts
 
@@ -469,7 +466,7 @@ Strictly Lucide icons (inlined SVG at build time via `Icon.astro`, or lightweigh
 - **Light & dark parity**: verify `<meta name="color-scheme">` and `light-dark()` tokens render cleanly in both themes with zero first-paint flicker.
 - **Breakpoint sanity**: check desktop `>= 80rem` (3-column fixed tracks, zero prose shift when toggling the series rail), tablet `60–80rem`, and mobile `< 40rem` (`>= 44×44` coarse-pointer touch targets).
 - **Static diagrams**: export both light and dark PNGs to a temporary directory and visually inspect for zero overlapping labels, text clipping, or arrows crossing nodes.
-- **Interactive explainers**: confirm `0px` stage height jitter across steps, SSR markup matching step 0 (`initial={false}`), and full manual/walkthrough usability under `prefers-reduced-motion: reduce`.
+- **Interactive figures**: confirm SSR markup matches initial state, zero `#hex`/shadow/gradient violations, and full manual/walkthrough usability under `prefers-reduced-motion: reduce`.
 
 ### Review reporting
 

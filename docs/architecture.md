@@ -44,7 +44,7 @@ astro-wisp/
 │     ├─ utils/                      # getPosts、taxonomy、date（astro-wisp/utils）
 │     ├─ tokens/                     # palette 读取 / 合并、令牌生成、对比度检查
 │     ├─ styles/                     # layers.css、global.css、prose/code/figure/…；tokens/pele/diagram.css 为生成文件
-│     ├─ explainers/                 # 分步讲解积木（astro-wisp/explainers），见 explainers.md
+│     ├─ interactive/                # 交互图解积木（astro-wisp/interactive），见 interactive.md
 │     └─ assets/fonts/excalifont/    # 手绘图字体（OFL）
 ├─ template/                         # starter：astro.config.ts、content.config.ts、示例内容；依赖 astro-wisp
 ├─ astro.config.ts                   # 演示站：wisp({...}) + react()

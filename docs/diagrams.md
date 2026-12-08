@@ -7,7 +7,7 @@
 | 流程图、时序图、状态图等结构化图 | Mermaid → Pele | 正文中的 ` ```mermaid ` 代码块 | 构建期生成的内联 SVG，不单独保存文件 |
 | 概念图、示意图、手绘风格         | Excalidraw     | `*.excalidraw`（JSON）         | `*.wisp.svg`（可移植 SVG）           |
 | 模型结构图、精确排版的架构图     | draw.io        | `*.drawio`（XML）              | `*.wisp.svg`                         |
-| 逐步演示、可交互的原理讲解       | React island   | `.tsx`                         | 运行时组件，见 explainers.md         |
+| 逐步演示、可交互的原理图解       | React island   | `.tsx`                         | 运行时组件，见 interactive.md        |
 
 ## 2. 源文件格式
 

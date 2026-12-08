@@ -97,5 +97,5 @@ starter 的 `pnpm check` 包括 `astro check` 和图表 manifest 校验（`wisp 
 
 - [写作指南](./writing.md)：frontmatter、Markdown 与 MDX、公式、代码、中文写作建议
 - [图表指南](./diagrams.md)：三类图表、引用语法、源文件下载
-- [交互组件](./explainers.md)：在文章中使用交互讲解
+- [交互组件](./interactive.md)：在文章中使用交互图解
 - [部署](./deployment.md)：发布到静态托管平台

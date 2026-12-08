@@ -5,7 +5,7 @@ description: {{description}}
 pubDate: {{pubDate}}
 {{tags_line}}{{category_line}}{{draft_line}}---
 
-{/* 交互讲解：在本文目录写组件（如 ./Explainer.tsx，用 astro-wisp/explainers 的积木），再 import 进来并加 client:visible */}
+{/* 交互图解：在本文目录写组件（如 ./Demo.tsx，用 astro-wisp/interactive 的积木），再 import 进来并加 client:visible */}
 
 TODO：开头一段。说明这个算法解决什么问题，以及它在哪里被用到。
 
@@ -25,7 +25,7 @@ def naive(a, b):
 
 ## 逐步演示
 
-TODO：交互演示。在本文目录写一个讲解组件（算法 `(input) => Step[]` 或 `record()`，画面用 `Explainer` / `Stage` / `Matrix`，见主题文档“交互讲解组件”），import 后在这里使用：`<Demo client:visible input={...} />`。不需要交互时删除本节。
+TODO：交互演示。在本文目录写一个交互组件（算法 `(input) => Step[]`，画面用 `InteractiveFigure` / `SvgStage` / `Slider`，见主题文档“交互图解组件”），import 后在这里使用：`<Demo client:visible input={...} />`。不需要交互时删除本节。
 
 ## 改进的做法
 

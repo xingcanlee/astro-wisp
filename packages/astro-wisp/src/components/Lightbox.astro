@@ -625,7 +625,7 @@ import Icon from 'virtual:wisp/components/Icon';
 
     function enhanceTable(tableWrap: HTMLElement) {
       if (tableWrap.dataset.wispLightboxBound) return;
-      if (tableWrap.closest('.wisp-explainer, .wisp-explainer__scroll, dialog')) return;
+      if (tableWrap.closest('.wisp-interactive, .wisp-interactive__scroll, dialog')) return;
       const table = tableWrap.querySelector(':scope > table');
       if (!(table instanceof HTMLTableElement)) return;
       tableWrap.dataset.wispLightboxBound = '1';
@@ -700,11 +700,11 @@ import Icon from 'virtual:wisp/components/Icon';
 
     for (const source of document.querySelectorAll('.prose img, .prose svg')) {
       if (!(source instanceof HTMLElement || source instanceof SVGElement)) continue;
-      // 交互讲解组件（React islands）内的 SVG 是可操作舞台，增强成放大触发器
+      // 交互图解组件（React islands）内的 SVG 是可操作舞台，增强成放大触发器
       // 会弹出静态克隆、并与客户端水合打架（role 不一致），必须排除。
       if (
         source.closest(
-          '.wisp-explainer, .wisp-explainer__scroll, a, button, dialog, pre, .wisp-fig-actions',
+          '.wisp-interactive, .wisp-interactive__scroll, a, button, dialog, pre, .wisp-fig-actions',
         )
       )
         continue;
