@@ -210,8 +210,8 @@ class Checker:
             if m:
                 raw_h = raw_line[m.end(1) :].strip()
                 raw_no_math = re.sub(r"(?<![\\$\w])\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?![\d$])", "", raw_h)
-                if "`" in raw_h or re.search(r"(?<![A-Za-z0-9_])O\([^)\n]+\)", raw_no_math):
-                    self.add(i, "warning", "heading-code", "小标题中不要包含行内代码或纯文本复杂度公式")
+                if re.search(r"(?<![A-Za-z0-9_])O\([^)\n]+\)", raw_no_math):
+                    self.add(i, "warning", "heading-code", "小标题中不要包含纯文本复杂度公式（请改用 `$O(...)$`）")
             if n == 1:
                 self.add(i, "error", "heading-h1", "正文中不要使用一级标题，标题由 frontmatter 的 title 生成，正文从 h2 开始")
                 continue
@@ -353,8 +353,8 @@ class Checker:
             vis = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", vis)
             vis = re.sub(r"(?<![\\$\w])\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?![\d$])", "X", vis)
             vis = re.sub(r"^\s*[-*]\s+", "", vis).replace("**", "").replace("`", "").strip()
-            if len(vis) > 80:
-                self.add(i, "warning", "ppt-bold-bullet", f"避免使用「粗体词头+长段解释」的 PPT 列表（当前 {len(vis)} 字），请拆写为自然段落或短条目")
+            if len(vis) > 180:
+                self.add(i, "warning", "ppt-bold-bullet", f"单条列表过长（当前 {len(vis)} 字，建议 <= 180 字），请拆写为自然段落或短条目")
 
         inline_text = "\n".join(self.unmasked_inline)
         inline_text = re.sub(r"^\s*(?:import|export)\s.*$", blank, inline_text, flags=re.M)

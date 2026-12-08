@@ -180,6 +180,7 @@
   max-width: 100%;
   max-inline-size: 100%;
   height: auto;
+  max-height: min(68vh, 36rem);
   margin-inline: auto;
 }
 
@@ -223,25 +224,24 @@
 }
 
 /*
- * Mermaid：图按原始尺寸的 75% 为下限缩放（16px 字 → 不小于 12px），放不下时在容器内横向滚动，
- * 而不是把整张图压到字看不清。--pele-w 由 remark-pele 写入（SVG 的原始宽度）。
- * 横向溢出提示统一交给 Base 布局的 data-wisp-overflow + mask-image（不画渐变阴影）。
+ * Mermaid：正文内按宽不超正文栏、高不超 min(68vh, 36rem) 等比完整展示（Fit-Contain），
+ * 不强行保底横滚；需要放大细读时交由 Lightbox 全屏无损缩放拖拽。--pele-w 由 remark-pele 写入。
  */
 .wisp-pele-body[style*='--pele-w'] {
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  padding-bottom: 0.75rem;
+  overflow-x: clip;
+  overflow-y: clip;
+  padding-bottom: 0.875rem;
 }
 .wisp-pele-body[style*='--pele-w'] > svg {
-  /* 上限写在 width 里：Pele 在 SVG 的内联 style 里写了 max-width:100%，样式表的 max-width 盖不过它，
-   * 小图会被放大到整栏宽 */
-  width: min(100%, var(--pele-w));
-  min-width: min(var(--pele-w), calc(var(--pele-w) * 0.75));
+  /* 上限写在 max-width 与 max-height 里，配合 viewBox 保持纵横比；小图不拉伸，大图等比缩小 */
+  width: auto;
+  min-width: 0;
+  max-width: min(100%, var(--pele-w));
+  max-height: min(68vh, 36rem);
 }
 @media (max-width: 40rem) {
-  .prose > .wisp-pele:not(.wisp-wide) > .wisp-pele-body {
-    max-width: none;
-    max-inline-size: none;
-    margin-inline: -0.5rem;
+  .wisp-pele-body > svg,
+  .wisp-pele-body[style*='--pele-w'] > svg {
+    max-height: 55vh;
   }
 }

@@ -28,8 +28,11 @@ describe('wide figure layout', () => {
       /\.wisp-diagram:hover > \.wisp-fig-actions,\s*\.wisp-diagram:focus-within > \.wisp-fig-actions\s*\{[\s\S]*?opacity: 1;/,
     );
   });
-  it('delegates Mermaid horizontal overflow cue to mask-image without legacy gradient scroll shadows', () => {
-    expect(css).toContain('overscroll-behavior-x: contain');
+  it('fits Mermaid diagrams proportionally within column width and max-height without horizontal scroll', () => {
+    expect(css).toContain('overflow-x: clip');
+    expect(css).toContain('max-height: min(68vh, 36rem)');
+    expect(css).toContain('min-width: 0');
+    expect(css).not.toContain('calc(var(--pele-w) * 0.75)');
     expect(css).not.toContain('no-repeat scroll');
   });
   it('frames all figure images including standalone SVG figures with a 1px semantic border', () => {

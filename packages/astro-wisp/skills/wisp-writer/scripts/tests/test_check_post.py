@@ -223,7 +223,7 @@ def test_footnote_in_code_is_ignored(site, write_post, check):
 
 
 def test_heading_code_warning(site, write_post, check):
-    p = write_post("x", fm() + "## `CondHandle` 与 O(1) 查表\n\n### 复杂度 $O(1)$ 允许\n")
+    p = write_post("x", fm() + "## O(1) 与 `CondHandle`\n\n### `schedule()` 与复杂度 $O(1)$ 允许\n")
     f = [x for x in check(p, site) if x.rule == "heading-code"]
     assert len(f) == 1 and f[0].level == "warning" and f[0].line == 7
 
@@ -236,8 +236,9 @@ def test_quote_mixed_warning(site, write_post, check):
 
 
 def test_ppt_bold_bullet_warning(site, write_post, check):
-    long_desc = "这" * 80
-    p = write_post("x", fm() + f"- **核心矛盾**：{long_desc}\n- **短条目**：只写一句话。\n")
+    mid_desc = "这" * 110
+    long_desc = "这" * 185
+    p = write_post("x", fm() + f"- **核心矛盾**：{long_desc}\n- **适中条目**：{mid_desc}\n- **短条目**：只写一句话。\n")
     f = [x for x in check(p, site) if x.rule == "ppt-bold-bullet"]
     assert len(f) == 1 and f[0].level == "warning"
 
