@@ -2,6 +2,12 @@
 
 版本遵循 [semver](https://semver.org/lang/zh-CN/)。配置项、可覆盖组件的名称与 props、`astro-wisp/*` 导出的不兼容改动只出现在主版本（0.x 期间为次版本）。
 
+## 0.8.1 (2026-12-08)
+
+### 修复
+
+- **SVG 交互画布无障碍层级与全屏尺度收敛**：将 `SvgStage` 的根元素角色由 `role="img"` 调整为 `role="group"`，避免包含可聚焦 `InteractiveCell` 子节点时触发 `nested-interactive` 无障碍告警；为全屏弹窗内的 `.wisp-svg-stage` 补充高度上限自适应，防止高纵横比 SVG 在大屏弹窗中触发舞台垂直溢出。
+
 ## 0.8.0 (2026-12-08)
 
 ### 破坏性变更

@@ -227,6 +227,11 @@
     overflow-y: auto;
   }
 
+  .wisp-interactive__inner[data-expanded] .wisp-svg-stage {
+    max-height: calc(92dvh - 14rem);
+    margin-inline: auto;
+  }
+
   /* ── 画布优先交互图解积木（InteractiveFigure / Controls / SvgPrimitives） ── */
   .wisp-step-meta {
     display: flex;
