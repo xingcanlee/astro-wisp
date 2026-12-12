@@ -278,6 +278,18 @@ export function prepareSvg(
     .replace(/<style\b[^>]*>\s*<\/style>/gi, '')
     .replace(/<defs\b[^>]*>\s*<\/defs>/gi, '');
 
+  // 已有图名的整图是一张图片。内嵌 MathJax 的字形不再单独声明为无名图片。
+  if (/\srole="img"/.test(rootMatch[0]) && /\saria-label(?:ledby)?="[^"]+"/.test(rootMatch[0])) {
+    out = out.replace(
+      /(<mjx-container\b[^>]*>\s*)(<svg\b[^>]*>)(?!\s*<title\b)/gi,
+      (_, container: string, tag: string) =>
+        container +
+        (/\saria-label(?:ledby)?=/.test(tag)
+          ? tag
+          : tag.replace(/\srole="img"/, ' role="presentation"')),
+    );
+  }
+
   // 2. 根元素：去掉 width/height，记录自然宽度
   const rootMatch2 = /<svg\b[^>]*>/i.exec(out)!;
   let rootTag = rootMatch2[0];

@@ -195,6 +195,10 @@ for (const [name, width, height] of [
       const btn = page.getByRole('button', { name: '返回顶部' });
       await expect(btn).toBeHidden();
       await page.evaluate(() => window.scrollTo(0, innerHeight * 2));
+      if (width <= 832) {
+        await expect(btn).toBeHidden();
+        await page.evaluate(() => window.scrollBy(0, -120));
+      }
       await expect(btn).toBeVisible();
       await btn.click();
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);

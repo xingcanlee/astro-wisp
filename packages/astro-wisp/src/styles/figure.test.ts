@@ -28,9 +28,10 @@ describe('wide figure layout', () => {
       /\.wisp-diagram:hover > \.wisp-fig-actions,\s*\.wisp-diagram:focus-within > \.wisp-fig-actions\s*\{[\s\S]*?opacity: 1;/,
     );
   });
-  it('fits Mermaid diagrams proportionally within column width and max-height without horizontal scroll', () => {
+  it('fits Mermaid to the column without compressing tall diagrams to viewport height', () => {
     expect(css).toContain('overflow-x: clip');
-    expect(css).toContain('max-height: min(68vh, 36rem)');
+    expect(css).toContain('width: min(100%, var(--pele-w))');
+    expect(css).not.toMatch(/max-height:[^;]*vh/);
     expect(css).toContain('min-width: 0');
     expect(css).not.toContain('calc(var(--pele-w) * 0.75)');
     expect(css).not.toContain('no-repeat scroll');

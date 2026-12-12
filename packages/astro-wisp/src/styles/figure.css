@@ -180,7 +180,7 @@
   max-width: 100%;
   max-inline-size: 100%;
   height: auto;
-  max-height: min(68vh, 36rem);
+  max-height: none;
   margin-inline: auto;
 }
 
@@ -223,25 +223,8 @@
   }
 }
 
-/*
- * Mermaid：正文内按宽不超正文栏、高不超 min(68vh, 36rem) 等比完整展示（Fit-Contain），
- * 不强行保底横滚；需要放大细读时交由 Lightbox 全屏无损缩放拖拽。--pele-w 由 remark-pele 写入。
- */
-.wisp-pele-body[style*='--pele-w'] {
-  overflow-x: clip;
-  overflow-y: clip;
-  padding-bottom: 0.875rem;
-}
+/* 保留整图概览，高图按宽度等比排版，灯箱可切换原始尺寸。 */
 .wisp-pele-body[style*='--pele-w'] > svg {
-  /* 上限写在 max-width 与 max-height 里，配合 viewBox 保持纵横比；小图不拉伸，大图等比缩小 */
-  width: auto;
+  width: min(100%, var(--pele-w));
   min-width: 0;
-  max-width: min(100%, var(--pele-w));
-  max-height: min(68vh, 36rem);
-}
-@media (max-width: 40rem) {
-  .wisp-pele-body > svg,
-  .wisp-pele-body[style*='--pele-w'] > svg {
-    max-height: 55vh;
-  }
 }

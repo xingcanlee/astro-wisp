@@ -12,7 +12,7 @@ import Base from 'virtual:wisp/components/Base';
 import PostCard from 'virtual:wisp/components/PostCard';
 import Pagination from 'virtual:wisp/components/Pagination';
 import Icon from 'virtual:wisp/components/Icon';
-import { getPosts, homePagedPosts, summarizeSeries } from '../utils/posts';
+import { getPosts, homePagedPosts, summarizeSeries, hasSeriesOverview } from '../utils/posts';
 import { getReadingTimes } from '../utils/reading';
 import { formatDate, toISODate } from '../utils/date';
 import { sitePath } from '../utils/paths';
@@ -25,6 +25,14 @@ const base = import.meta.env.BASE_URL;
 const href = (id: string) => sitePath(base, `/posts/${id}/`);
 
 const series = summarizeSeries(all);
+const seriesCount = (s: (typeof series)[number]) => {
+  const total = s.items.length;
+  if (!hasSeriesOverview(s.items)) return zh ? `${total} 篇` : `${total} posts`;
+  const chapters = total - 1;
+  return zh
+    ? `总览 + ${chapters} 章`
+    : `Overview + ${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}`;
+};
 const seriesName = (title: string) => title.split(/[：:]/)[0]!.trim();
 const seriesSub = (title: string) => title.split(/[：:]/).slice(1).join('：').trim();
 const split = (t: string) => {
@@ -170,9 +178,7 @@ const lead = config.home.lead ?? config.site.description;
                 <a href={`#part-${i}`}>
                   <span class="home-jump-no">{i + 1}</span>
                   <span class="home-jump-name" set:html={formatTitleHtml(seriesName(s.title))} />
-                  <span class="home-jump-count">
-                    {zh ? `${s.items.length} 篇` : `${s.items.length}`}
-                  </span>
+                  <span class="home-jump-count">{seriesCount(s)}</span>
                 </a>
               </li>
             ))}
@@ -198,7 +204,7 @@ const lead = config.home.lead ?? config.site.description;
               )}
               {s.description && <p class="part-desc">{s.description}</p>}
               <p class="part-meta">
-                {zh ? `${s.items.length} 篇` : `${s.items.length} posts`} ·{' '}
+                {seriesCount(s)} ·{' '}
                 <time datetime={toISODate(s.updated)}>
                   {formatDate(s.updated, config.site.lang)}
                 </time>

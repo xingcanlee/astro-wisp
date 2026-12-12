@@ -92,6 +92,20 @@ const searchMeta = (p: (typeof posts)[number]) =>
               {zh ? '按时间' : 'By year'}
             </button>
           </div>
+          <select
+            class="arch-select"
+            aria-label={zh ? '按系列筛选' : 'Filter by series'}
+            data-arch-select
+          >
+            <option value="all">
+              {zh ? '全部系列' : 'All series'} · {posts.length}
+            </option>
+            {seriesList.map((s) => (
+              <option value={s.id}>
+                {seriesName.get(s.id)} · {s.items.length}
+              </option>
+            ))}
+          </select>
           <div
             class="arch-filters"
             role="group"
@@ -229,6 +243,7 @@ const searchMeta = (p: (typeof posts)[number]) =>
     const searchInput = controls.querySelector<HTMLInputElement>('[data-arch-search]');
     const statusEl = controls.querySelector<HTMLElement>('[data-arch-status]');
     const modeBtns = [...controls.querySelectorAll<HTMLButtonElement>('[data-arch-mode]')];
+    const filterSelect = controls.querySelector<HTMLSelectElement>('[data-arch-select]');
     const filterBtns = [...controls.querySelectorAll<HTMLButtonElement>('[data-arch-series]')];
     const bySeries = document.getElementById('arch-by-series');
     const byYear = document.getElementById('arch-by-year');
@@ -254,6 +269,7 @@ const searchMeta = (p: (typeof posts)[number]) =>
       };
 
       modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.archMode === mode)));
+      if (filterSelect) filterSelect.value = filter;
       filterBtns.forEach((b) =>
         b.setAttribute('aria-pressed', String(b.dataset.archSeries === filter)),
       );
@@ -312,6 +328,10 @@ const searchMeta = (p: (typeof posts)[number]) =>
       }
     };
 
+    filterSelect?.addEventListener('change', () => {
+      filter = filterSelect.value;
+      apply(true);
+    });
     searchInput?.addEventListener('input', () => apply(true));
     searchInput?.addEventListener('keydown', (e) => {
       if (e.isComposing || e.keyCode === 229) return;
@@ -431,6 +451,26 @@ const searchMeta = (p: (typeof posts)[number]) =>
       transition:
         color 150ms,
         border-color 150ms;
+    }
+    .arch-select {
+      display: none;
+    }
+    @media (max-width: 40rem) {
+      .arch-filters {
+        display: none;
+      }
+      .arch-select {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding-inline: 0.625rem;
+        border: 1px solid var(--wisp-border);
+        border-radius: 4px;
+        background: var(--wisp-bg);
+        color: var(--wisp-fg);
+        font: inherit;
+      }
     }
     .arch-btn:hover {
       border-color: var(--wisp-muted);

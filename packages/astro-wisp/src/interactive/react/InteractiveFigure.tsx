@@ -88,6 +88,7 @@ export function InteractiveFigure({
   const wasExpandedRef = useRef(false);
   const pressedOutsideRef = useRef(false);
 
+  const [scale, setScale] = useState<'fit' | 'actual' | 'double'>('fit');
   const [expanded, setExpanded] = useState(false);
   const [placeholderHeight, setPlaceholderHeight] = useState(0);
 
@@ -114,6 +115,7 @@ export function InteractiveFigure({
   const openExpand = () => {
     const h = figureRef.current?.getBoundingClientRect().height ?? 0;
     if (h > 0) setPlaceholderHeight(h);
+    setScale(window.matchMedia('(max-width: 48rem)').matches ? 'actual' : 'fit');
     setExpanded(true);
   };
 
@@ -169,7 +171,7 @@ export function InteractiveFigure({
   );
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
     const target = e.target as HTMLElement;
     const isText =
       (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'range') ||
@@ -188,12 +190,17 @@ export function InteractiveFigure({
       return;
     }
     if (e.key === ' ' && playCtrl) {
-      if (target.tagName === 'BUTTON' || target.tagName === 'INPUT' || target.tagName === 'SELECT')
+      if (
+        target.closest('button, [role="button"]') ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'SELECT'
+      )
         return;
       e.preventDefault();
       playCtrl.onToggle();
       return;
     }
+    if (target.classList.contains('wisp-canvas-stage') && e.key.startsWith('Arrow')) return;
     externalOnKeyDown?.(e);
   };
 
@@ -212,6 +219,29 @@ export function InteractiveFigure({
             </div>
             <div className="wisp-interactive__toolbar wisp-canvas-fig__toolbar">
               {headerExtra && <div className="wisp-canvas-fig__extra">{headerExtra}</div>}
+              {isExpanded && (
+                <>
+                  <button
+                    type="button"
+                    className="wisp-interactive__btn wisp-interactive__scale"
+                    title={scale === 'fit' ? t.actual : t.fit}
+                    aria-label={scale === 'fit' ? t.actual : t.fit}
+                    onClick={() => setScale(scale === 'fit' ? 'actual' : 'fit')}
+                  >
+                    {scale === 'fit' ? '1:1' : t.fit}
+                  </button>
+                  <button
+                    type="button"
+                    className="wisp-interactive__btn wisp-interactive__scale"
+                    title={t.double}
+                    aria-label={t.double}
+                    aria-pressed={scale === 'double'}
+                    onClick={() => setScale(scale === 'double' ? 'actual' : 'double')}
+                  >
+                    2×
+                  </button>
+                </>
+              )}
               {playCtrl && (
                 <button
                   type="button"
@@ -268,7 +298,12 @@ export function InteractiveFigure({
         )}
 
         <MotionConfig reducedMotion="user">
-          <div className="wisp-canvas-stage" data-wisp-vscroll={isExpanded ? '' : undefined}>
+          <div
+            className="wisp-canvas-stage"
+            data-wisp-vscroll={isExpanded ? '' : undefined}
+            data-scale={isExpanded ? scale : undefined}
+            tabIndex={isExpanded ? 0 : undefined}
+          >
             {body}
           </div>
         </MotionConfig>
@@ -315,7 +350,6 @@ export function InteractiveFigure({
             onPointerCancel={() => {
               pressedOutsideRef.current = false;
             }}
-            onKeyDown={onKeyDown}
           >
             {renderInner(true)}
           </dialog>

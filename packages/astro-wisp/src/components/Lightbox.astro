@@ -31,6 +31,7 @@ import Icon from 'virtual:wisp/components/Icon';
   </button>
   <div class="wisp-lightbox-chrome" data-lightbox-chrome>
     <p class="wisp-lightbox-caption" data-lightbox-caption hidden></p>
+    <span class="wisp-lightbox-hint" data-lightbox-hint></span>
     <div class="wisp-lightbox-controls" role="toolbar" aria-label="缩放控制" data-lightbox-controls>
       <button
         class="wisp-lightbox-btn"
@@ -52,6 +53,9 @@ import Icon from 'virtual:wisp/components/Icon';
         title="放大 (+)"
       >
         <Icon name="plus" size={16} />
+      </button>
+      <button class="wisp-lightbox-btn" type="button" data-lightbox-actual>
+        1:1
       </button>
       <button
         class="wisp-lightbox-btn"
@@ -117,6 +121,7 @@ import Icon from 'virtual:wisp/components/Icon';
     const controlsEl = dialogEl.querySelector('[data-lightbox-controls]');
     const zoomOutBtn = dialogEl.querySelector('[data-lightbox-zoom-out]');
     const zoomInBtn = dialogEl.querySelector('[data-lightbox-zoom-in]');
+    const actual = dialogEl.querySelector<HTMLButtonElement>('[data-lightbox-actual]');
     const resetBtn = dialogEl.querySelector('[data-lightbox-reset]');
     const downloadBtn = dialogEl.querySelector('[data-lightbox-download]');
     const pctEl = dialogEl.querySelector('[data-lightbox-pct]');
@@ -180,6 +185,12 @@ import Icon from 'virtual:wisp/components/Icon';
     zoomOut.setAttribute('title', labels.zoomOutTitle);
     zoomIn.setAttribute('aria-label', labels.zoomIn);
     zoomIn.setAttribute('title', labels.zoomInTitle);
+    const hint = dialogEl.querySelector('[data-lightbox-hint]');
+    if (hint) hint.textContent = isChinese ? '拖动查看细节' : 'Drag to pan';
+    if (actual) {
+      actual.title = isChinese ? '原始大小，可拖动查看' : 'Actual size, drag to pan';
+      actual.setAttribute('aria-label', actual.title);
+    }
     reset.setAttribute('aria-label', labels.reset);
     reset.setAttribute('title', labels.resetTitle);
     download.setAttribute('aria-label', labels.downloadSvg);
@@ -687,9 +698,23 @@ import Icon from 'virtual:wisp/components/Icon';
               ? expandTpl.content.firstElementChild?.cloneNode(true)
               : null;
           if (expandIcon) btn.append(expandIcon);
+          if (source instanceof SVGElement) {
+            const text = document.createElement('span');
+            text.className = 'wisp-lightbox-trigger-text';
+            text.textContent = isChinese ? '放大查看' : 'Open image';
+            btn.append(text);
+          }
           btn.addEventListener('click', (event) => {
             event.stopPropagation();
             open(source, btn);
+            // 触屏按钮直达原图，轻触图面仍打开全图概览。
+            if (
+              source instanceof SVGElement &&
+              matchMedia('(pointer: coarse)').matches &&
+              state.scale < 1
+            ) {
+              setZoomAtCenter(1, false);
+            }
           });
           host.append(btn);
           trigger = btn;
@@ -751,6 +776,7 @@ import Icon from 'virtual:wisp/components/Icon';
       if (zoomIn.getAttribute('aria-disabled') === 'true') return;
       stepZoom(1.25);
     });
+    actual?.addEventListener('click', () => setZoomAtCenter(1, true));
     reset.addEventListener('click', () => {
       if (reset.getAttribute('aria-disabled') === 'true') return;
       resetView(true);

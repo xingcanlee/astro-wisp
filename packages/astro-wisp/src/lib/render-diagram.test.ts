@@ -75,6 +75,14 @@ describe('url helpers', () => {
 });
 
 describe('prepareSvg', () => {
+  it('整图已有替代文字时只将无名的内嵌数学字形标为展示用途', () => {
+    const input =
+      '<svg role="img" aria-label="图解"><mjx-container><svg role="img"><path/></svg></mjx-container><mjx-container><svg role="img" aria-label="Q"><path/></svg></mjx-container></svg>';
+    const { svg } = prepareSvg(input, { suffix: '1', fallbackTitleId: 'diagram-title' });
+    expect(svg).toContain('<svg role="img" aria-label="图解">');
+    expect(svg).toContain('<mjx-container><svg role="presentation"><path/>');
+    expect(svg).toContain('<mjx-container><svg role="img" aria-label="Q">');
+  });
   const svg = readFileSync(join(FIX, 'hand-attention.wisp.svg'), 'utf8');
   it('strips root width/height and keeps viewBox', () => {
     const r = prepareSvg(svg, { suffix: '1', fallbackTitleId: 't' });

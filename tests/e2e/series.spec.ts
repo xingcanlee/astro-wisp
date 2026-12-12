@@ -99,7 +99,7 @@ for (const width of [1100, 390]) {
     await page.goto(POST);
     const summary = page.locator('.wisp-series-inline summary');
     await expect(summary).toContainText('阅读路径');
-    await expect(summary).toContainText('2 / 3');
+    await expect(summary).toContainText('第 2 篇 / 共 3 篇');
     const series = await page.locator('.wisp-post-series-inline').boundingBox();
     const title = await page.locator('h1').boundingBox();
     expect(series && title && series.y + series.height).toBeLessThanOrEqual(title?.y ?? 0);

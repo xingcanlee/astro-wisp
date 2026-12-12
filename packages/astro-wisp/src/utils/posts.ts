@@ -74,15 +74,23 @@ export function seriesNeighbors(series: SeriesItem[], currentId: string): Series
 }
 
 export interface SeriesPosition {
-  /** 系列栏 / 窄屏折叠标题中的简短位置（如「总览 · 10 篇」「1 / 10」） */
+  /** 系列栏 / 窄屏折叠标题中的简短位置（如「总览 · 10 篇」「第 1 篇 / 共 10 篇」） */
   short: string;
-  /** 书眉中的阅读位置（如「总览 · 共 10 篇」「1 / 10 篇」） */
+  /** 书眉中的阅读位置（如「总览 · 共 10 篇」「第 1 篇 / 共 10 篇」） */
   running: string;
   /** 上一篇 / 下一篇中的短标签（如「总览」「1 / 10」） */
   meta: string;
 }
 
 const NUMBERED_PREFIX_RE = /^\d{1,3}[\s　]+/;
+
+export function hasSeriesOverview(items: readonly SeriesItem[]) {
+  return (
+    items.length > 1 &&
+    !NUMBERED_PREFIX_RE.test(items[0]!.title) &&
+    items.slice(1).some((item) => NUMBERED_PREFIX_RE.test(item.title))
+  );
+}
 
 /** 计算系列内文章位置：若首篇为无编号总览且后续为编号章节，则篇数计数排除总览，使章节号与进度对齐。 */
 export function formatSeriesPosition(
@@ -93,12 +101,7 @@ export function formatSeriesPosition(
   const index = items.findIndex((item) => item.id === currentId);
   if (index < 0) return undefined;
   const zh = /^zh\b/i.test(lang);
-  const hasOverview =
-    items.length > 1 &&
-    !NUMBERED_PREFIX_RE.test(items[0]!.title) &&
-    items.slice(1).some((item) => NUMBERED_PREFIX_RE.test(item.title));
-
-  if (hasOverview) {
+  if (hasSeriesOverview(items)) {
     const total = items.length - 1;
     if (index === 0) {
       return {
@@ -107,18 +110,17 @@ export function formatSeriesPosition(
         meta: zh ? '总览' : 'Overview',
       };
     }
-    return {
-      short: `${index} / ${total}`,
-      running: zh ? `${index} / ${total} 篇` : `${index} of ${total}`,
-      meta: `${index} / ${total}`,
-    };
+    return chapterPosition(index, total, zh);
   }
+  return chapterPosition(index + 1, items.length, zh);
+}
 
-  const total = items.length;
+function chapterPosition(position: number, total: number, zh: boolean): SeriesPosition {
+  const progress = zh ? `第 ${position} 篇 / 共 ${total} 篇` : `Post ${position} of ${total}`;
   return {
-    short: `${index + 1} / ${total}`,
-    running: zh ? `${index + 1} / ${total} 篇` : `${index + 1} of ${total}`,
-    meta: `${index + 1} / ${total}`,
+    short: progress,
+    running: progress,
+    meta: `${position} / ${total}`,
   };
 }
 

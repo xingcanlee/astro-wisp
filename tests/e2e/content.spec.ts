@@ -130,6 +130,8 @@ test('图表和 Mermaid SVG 可用键盘打开 lightbox，并恢复焦点', asyn
   await expect(dialog).toHaveAttribute('open', '');
   await expect(dialog.locator('[data-lightbox-media] svg')).toHaveAttribute('role', 'img');
   await expect(dialog.locator('[data-lightbox-close]')).toBeFocused();
+  await dialog.locator('[data-lightbox-actual]').click();
+  await expect(dialog.locator('[data-lightbox-pct]')).toHaveText('100%');
 
   await page.keyboard.press('Escape');
   await expect(dialog).not.toHaveAttribute('open', '');
@@ -378,6 +380,25 @@ test('标题锚点点击复制直达链接并切换状态，Callout 与公式编
   await expect(page.locator('.katex-display .tag')).toContainText('(1.1)');
 });
 
+test('编号与公式在窄屏保持分离', async ({ page }) => {
+  for (const width of [320, 375, 390, 412]) {
+    await page.setViewportSize({ width, height: 812 });
+    const tag = page.locator('.katex-display .tag').first();
+    await expect(tag).toBeVisible();
+    expect(
+      await tag.evaluate((el) => {
+        const number = el.getBoundingClientRect();
+        return [...el.parentElement!.children]
+          .filter((s) => s !== el)
+          .every((s) => {
+            const box = s.getBoundingClientRect();
+            return box.right <= number.left || box.bottom <= number.top;
+          });
+      }),
+    ).toBe(true);
+  }
+});
+
 test('窄屏溢出的块级公式在 scrollLeft=0 时左边缘不渐隐，右滑后才渐隐左侧', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(URL);
@@ -414,6 +435,22 @@ test('窄屏下图片的放大按钮落在图体下方，不遮挡图或题注',
   const body = (await fig.locator('.wisp-diagram-body').boundingBox())!;
   const trigger = (await fig.locator('[data-wisp-lightbox-trigger]').boundingBox())!;
   expect(trigger.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
+});
+
+test.describe('触屏图解', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
+  test('点图看概览，放大操作直达原始尺寸并保留操作热区', async ({ page }) => {
+    const figure = page.locator('figure.wisp-diagram[aria-labelledby]').first();
+    const trigger = figure.locator('[data-wisp-lightbox-trigger]');
+    await expect(trigger).toHaveText('放大查看');
+    expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await trigger.tap();
+    const pct = page.locator('dialog[open] [data-lightbox-pct]');
+    await expect(pct).toHaveText('100%');
+    await page.keyboard.press('Escape');
+    await figure.locator('.wisp-diagram-body').tap();
+    await expect(pct).not.toHaveText('100%');
+  });
 });
 
 test('表格支持全屏弹窗查看（保留文本可读、隐藏图片缩放条、Esc 关闭并恢复焦点）', async ({

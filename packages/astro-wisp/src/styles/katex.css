@@ -39,7 +39,12 @@
     width: max-content;
     min-width: 100%;
   }
+  /* 编号占独立行，公式本体仍为 max-content，长式可完整横滚。 */
   .katex-display > .katex > .katex-html > .tag {
+    position: static;
+    display: block;
+    text-align: end;
+    margin-top: 0.25em;
     color: var(--wisp-muted);
     font-size: 0.875rem;
     font-variant-numeric: tabular-nums;

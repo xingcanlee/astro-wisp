@@ -106,6 +106,17 @@ export function wispFrameTransformer(
 ): ShikiTransformer {
   return {
     name: 'wisp:frame',
+    line(node, line) {
+      const indent = this.tokens[line - 1]
+        ?.map((token) => token.content)
+        .join('')
+        .match(/^[ \t]+/)?.[0];
+      if (!indent) return;
+      const columns = indent.replaceAll('\t', '  ').length;
+      const style = node.properties.style;
+      node.properties.style =
+        (style ? String(style) + ';' : '') + '--wisp-indent:' + columns + 'ch';
+    },
     pre(node) {
       const lang = this.options.lang || 'text';
       node.properties.dataLanguage = lang;
