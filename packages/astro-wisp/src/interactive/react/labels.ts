@@ -10,6 +10,9 @@ export interface InteractiveLabels {
   demo: string;
   stop: string;
   expand: string;
+  fit?: string;
+  actual?: string;
+  double?: string;
   close: string;
   tabs: string;
   progress: string;
@@ -34,7 +37,7 @@ export type InteractiveLabelOverrides = Partial<Omit<InteractiveLabels, 'keys'>>
   keys?: Partial<InteractiveLabels['keys']>;
 };
 
-export const ZH: InteractiveLabels = {
+export const ZH: Required<InteractiveLabels> = {
   first: '第一步',
   prev: '上一步',
   next: '下一步',
@@ -43,6 +46,9 @@ export const ZH: InteractiveLabels = {
   demo: '自动演示',
   stop: '停止演示',
   expand: '全屏查看',
+  fit: '适应窗口',
+  actual: '原始大小，可滚动查看',
+  double: '放大到两倍，可滚动查看',
   close: '关闭全屏',
   tabs: '演示步骤',
   progress: '进度',
@@ -60,7 +66,7 @@ export const ZH: InteractiveLabels = {
   },
 };
 
-export const EN: InteractiveLabels = {
+export const EN: Required<InteractiveLabels> = {
   first: 'First step',
   prev: 'Previous step',
   next: 'Next step',
@@ -69,6 +75,9 @@ export const EN: InteractiveLabels = {
   demo: 'Auto walkthrough',
   stop: 'Stop walkthrough',
   expand: 'Expand view',
+  fit: 'Fit to view',
+  actual: 'Actual size, scroll to explore',
+  double: 'Double size, scroll to explore',
   close: 'Close',
   tabs: 'Steps',
   progress: 'Progress',
@@ -90,7 +99,7 @@ export const EN: InteractiveLabels = {
 export function labelsFor(
   lang: string = siteLang,
   overrides: InteractiveLabelOverrides = {},
-): InteractiveLabels {
+): Required<InteractiveLabels> {
   const base = /^zh\b/i.test(lang) ? ZH : EN;
   return { ...base, ...overrides, keys: { ...base.keys, ...overrides.keys } };
 }

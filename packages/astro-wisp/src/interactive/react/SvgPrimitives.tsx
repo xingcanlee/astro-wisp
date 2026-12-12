@@ -99,6 +99,7 @@ export function SvgStage({ width = 700, height, ariaLabel, children }: SvgStageP
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="wisp-svg-stage"
+        style={{ '--wisp-stage-width': width + 'px' } as CSSProperties}
         role="group"
         aria-label={ariaLabel}
       >

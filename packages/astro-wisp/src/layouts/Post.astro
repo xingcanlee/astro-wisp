@@ -206,7 +206,7 @@ const seriesInit = `try{document.documentElement.dataset.series=localStorage.get
       max-width: calc(var(--wisp-measure) + 2 * var(--wisp-pad));
       margin-inline: auto;
       padding-inline: var(--wisp-pad);
-      padding-top: 2.5rem;
+      padding-top: 1.25rem;
     }
     @media (min-width: 48rem) {
       .wisp-post {
@@ -242,6 +242,24 @@ const seriesInit = `try{document.documentElement.dataset.series=localStorage.get
     }
     .wisp-chapter-title {
       display: block;
+      min-width: 0;
+      text-wrap: balance;
+    }
+    @media (max-width: 47.99rem) {
+      .wisp-post-header {
+        margin-bottom: 1.25rem;
+        padding-bottom: 1rem;
+      }
+      .wisp-post-header h1 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .wisp-chapter-no {
+        font-size: 1.1em;
+        margin-bottom: 0;
+      }
     }
     /* 依赖 <wbr> 词/子词断点自然折行；超长不可分字串在行尾由 overflow-wrap: anywhere 兜底 */
     .wisp-chapter-title-words {

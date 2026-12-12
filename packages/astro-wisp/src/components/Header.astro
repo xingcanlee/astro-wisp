@@ -373,7 +373,7 @@ const posLabel = zh ? `${running?.position}（系列篇目）` : `${running?.pos
         opacity: 1;
       }
     }
-    @media (max-width: 23.99rem) {
+    @media (max-width: 26rem) {
       .wisp-header-inner > .wisp-nav {
         margin-inline-start: 0.5rem;
       }
@@ -381,7 +381,15 @@ const posLabel = zh ? `${running?.position}（系列篇目）` : `${running?.pos
         padding-inline: 0.5rem;
       }
     }
-    @media (max-width: 22.5rem) {
+    @media (max-width: 22rem) {
+      .wisp-brand-name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        clip-path: inset(50%);
+      }
+    }
+    @media (max-width: 23.99rem) {
       .wisp-brand {
         gap: 0.375rem;
         font-size: 0.9375rem;

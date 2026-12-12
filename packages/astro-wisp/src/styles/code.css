@@ -108,7 +108,6 @@
   :root[data-wisp-code-wrap='on'] .wisp-code,
   :root:not([data-wisp-code-wrap='off']) .wisp-code--wrap
 ):not([data-wisp-measure]) {
-  --wisp-hang: 2ch;
   --wisp-ln-w: 0px;
 
   & .wisp-pre code {
@@ -127,6 +126,7 @@
     display: inline-block;
     width: 100%;
     vertical-align: top;
+    --wisp-hang: calc(2ch + min(var(--wisp-indent, 0ch), 8ch));
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     word-break: normal;

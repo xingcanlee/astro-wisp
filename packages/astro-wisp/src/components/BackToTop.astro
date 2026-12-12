@@ -1,7 +1,7 @@
 ---
 /**
  * 返回顶部：置于文章结尾（`<main>` 末尾），利用 `position: sticky` 贴紧右下角并在页脚前自动停驻；
- * 显示与否由 `@container scroll-state(scrollable: top)`（根 `html`）纯 CSS 驱动，零滚动监听。
+ * 显示与否由 `@container scroll-state(scrollable: top)`（根 `html`）驱动，窄屏向上滚动时短暂显示。
  * 点击平滑滚动到顶部（reduced-motion 下直接跳转），并在按钮因滚动隐藏时保留焦点至主标题或 `main`。
  */
 import Icon from 'virtual:wisp/components/Icon';
@@ -80,6 +80,13 @@ const { label = /^zh\b/i.test(config.site.lang) ? '返回顶部' : 'Back to top'
           color 150ms;
       }
     }
+    @media (max-width: 52rem) {
+      .wisp-top:not([data-returning], :focus-visible) {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+    }
     .wisp-top:hover {
       color: var(--wisp-accent);
     }
@@ -118,22 +125,28 @@ const { label = /^zh\b/i.test(config.site.lang) ? '返回顶部' : 'Back to top'
     btn.addEventListener('focusout', (e) => {
       if (!e.relatedTarget && scrollY <= 1) focusTop();
     });
-    if (!CSS.supports('container-type: scroll-state')) {
-      let queued = false;
-      const sync = () => {
-        queued = false;
-        btn.toggleAttribute('data-visible', scrollY > 1);
-      };
-      sync();
-      addEventListener(
-        'scroll',
-        () => {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(sync);
-        },
-        { passive: true },
-      );
-    }
+    const fallback = !CSS.supports('container-type: scroll-state');
+    const narrow = matchMedia('(max-width: 52rem)');
+    let last = scrollY;
+    let timer = 0;
+    const sync = () => {
+      if (fallback) btn.toggleAttribute('data-visible', scrollY > 1);
+      if (!narrow.matches) {
+        last = scrollY;
+        return;
+      }
+      const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      if (!end && Math.abs(scrollY - last) < 6 && scrollY > 1) return;
+      const returning = end || (scrollY > 1 && scrollY < last);
+      btn.toggleAttribute('data-returning', returning);
+      clearTimeout(timer);
+      if (returning && !end) {
+        timer = window.setTimeout(() => btn.removeAttribute('data-returning'), 1800);
+      }
+      last = scrollY;
+    };
+    sync();
+    addEventListener('scroll', sync, { passive: true });
+    narrow.addEventListener('change', sync);
   }
 </script>

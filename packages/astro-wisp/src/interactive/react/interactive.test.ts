@@ -459,6 +459,7 @@ describe('设计令牌与包导出一致性', () => {
       '--wisp-slider-h',
       '--wisp-slider-pct',
       '--wisp-interactive-btn',
+      '--wisp-stage-width',
       '--wisp-block-gap',
       '--wisp-ease',
     ]);

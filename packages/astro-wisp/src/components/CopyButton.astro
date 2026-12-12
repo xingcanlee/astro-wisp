@@ -291,7 +291,9 @@ const icons = [
           if (last && last.nodeType === 3) {
             const raw = (last.textContent ?? '').replace(/\s+$/, '');
             const chars = [...raw];
-            const take = /[A-Za-z0-9]$/.test(raw) ? Math.min(2, chars.length) : 1;
+            const take = /(?:[A-Za-z0-9]|\p{Script=Han}{2})$/u.test(raw)
+              ? Math.min(2, chars.length)
+              : 1;
             const head = chars.slice(0, chars.length - take).join('');
             const tail = chars.slice(chars.length - take).join('');
             last.textContent = head;

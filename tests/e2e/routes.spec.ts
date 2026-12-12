@@ -58,3 +58,23 @@ test('草稿文章不在生产构建中', async ({ request, page }) => {
   await page.goto('/archive/');
   await expect(page.locator('a[href*="draft-notes"]')).toHaveCount(0);
 });
+
+test('移动归档筛选保留至宽屏，搜索优先显示标题命中并标出命中词', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/archive/');
+  const select = page.locator('[data-arch-select]');
+  await expect(select).toBeVisible();
+  const [series] = await select.selectOption({ index: 1 });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator(`[data-arch-series="${series}"]`)).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.locator('button[commandfor="wisp-search-dialog"]').first().click();
+  await page.locator('#wisp-search-input').fill('分数决定关注');
+  await expect(page.locator('.wisp-search-item-title').first().locator('mark')).toHaveText(
+    '分数决定关注',
+  );
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.wisp-search-item[data-active="true"]')).toHaveCount(1);
+});

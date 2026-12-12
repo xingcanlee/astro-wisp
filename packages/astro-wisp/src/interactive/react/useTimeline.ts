@@ -1,5 +1,27 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type RefObject,
+} from 'react';
 import { useIsClient } from './tokens';
+
+const motionQuery = '(prefers-reduced-motion: reduce)';
+function subscribeMotion(notify: () => void) {
+  const media = window.matchMedia?.(motionQuery);
+  media?.addEventListener('change', notify);
+  return () => media?.removeEventListener('change', notify);
+}
+
+function useMotionPreference() {
+  return useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia?.(motionQuery).matches ?? false,
+    () => true,
+  );
+}
 
 export interface UseTimelineOptions {
   /** 总时长（任意无量纲单位或秒/毫秒，默认 100） */
@@ -50,7 +72,7 @@ export function useTimeline({
   const [t, setT] = useState(() => clampT(initialT));
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeedState] = useState(defaultSpeed);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useMotionPreference();
 
   const tRef = useRef(t);
   tRef.current = t;
@@ -59,13 +81,8 @@ export function useTimeline({
   const hasAutoStartedRef = useRef(false);
 
   useEffect(() => {
-    if (!isClient || typeof window === 'undefined' || !window.matchMedia) return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReducedMotion(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, [isClient]);
+    if (reducedMotion) setPlaying(false);
+  }, [reducedMotion]);
 
   useEffect(() => {
     if (!playing || !isClient) return;
@@ -122,7 +139,7 @@ export function useTimeline({
   }, [playing, isClient, observeRef]);
 
   useEffect(() => {
-    if (!autoPlay || !isClient || hasAutoStartedRef.current) return;
+    if (!autoPlay || reducedMotion || !isClient || hasAutoStartedRef.current) return;
 
     const el = observeRef?.current;
     if (el) {
@@ -155,7 +172,7 @@ export function useTimeline({
 
     hasAutoStartedRef.current = true;
     setPlaying(true);
-  }, [autoPlay, isClient, observeRef]);
+  }, [autoPlay, reducedMotion, isClient, observeRef]);
 
   const play = useCallback(() => {
     if (tRef.current >= safeDur) {
@@ -216,7 +233,7 @@ export interface UsePhaseSequenceOptions {
   beatMs?: number;
   /** 终态停留时长（ms，默认 2400） */
   holdMs?: number;
-  /** 进入视口后自动循播当前页（默认 true） */
+  /** 进入视口后自动循环当前页（默认 true）。减少动态效果时仅响应手动连播。 */
   autoPlay?: boolean;
   /** 外部显式暂停标志 */
   paused?: boolean;
@@ -269,6 +286,10 @@ export function usePhaseSequence({
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const [tourPlaying, setTourPlaying] = useState(false);
+  const reducedMotion = useMotionPreference();
+  useEffect(() => {
+    if (reducedMotion) setTourPlaying(false);
+  }, [reducedMotion]);
   const prevResetRef = useRef<string | number>(resetKey);
 
   const onCycleEndRef = useRef(onCycleEnd);
@@ -312,19 +333,32 @@ export function usePhaseSequence({
     return () => io.disconnect();
   }, [isClient, observeRef]);
 
-  // 客户端首次激活或切页（resetKey 变更）时，从第 0 拍从头播放
+  // 减少动态效果时保留完整终态，仍允许用户主动连播或单步查看。
   useEffect(() => {
     if (!isClient || safeBeats <= 1) return;
+    if (reducedMotion && !tourPlayingRef.current) {
+      prevResetRef.current = resetKey;
+      setBeat(lastBeat);
+      return;
+    }
     if (prevResetRef.current !== resetKey) {
       prevResetRef.current = resetKey;
       setBeat(0);
       return;
     }
     setBeat((prev) => (prev === lastBeat ? 0 : prev));
-  }, [isClient, resetKey, safeBeats, lastBeat]);
+  }, [isClient, resetKey, safeBeats, lastBeat, reducedMotion]);
 
   useEffect(() => {
-    if (!isClient || !autoPlay || paused || !inView || !tabVisible || safeBeats <= 1) {
+    if (
+      !isClient ||
+      !autoPlay ||
+      (reducedMotion && !tourPlaying) ||
+      paused ||
+      !inView ||
+      !tabVisible ||
+      safeBeats <= 1
+    ) {
       return;
     }
     const delay = beat < lastBeat ? safeBeatMs : safeHoldMs;
@@ -344,6 +378,8 @@ export function usePhaseSequence({
   }, [
     isClient,
     autoPlay,
+    reducedMotion,
+    tourPlaying,
     paused,
     inView,
     tabVisible,

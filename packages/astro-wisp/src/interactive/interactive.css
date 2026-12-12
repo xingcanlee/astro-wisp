@@ -69,7 +69,10 @@
 
   .wisp-interactive__toolbar {
     display: inline-flex;
-    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
     align-items: center;
     gap: 0.375rem;
     margin-inline-start: auto;
@@ -209,6 +212,8 @@
     flex: 0 1 auto;
     min-height: 0;
     max-height: calc(92dvh - 2px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     border-radius: 3px;
   }
 
@@ -223,13 +228,41 @@
 
   .wisp-interactive__inner[data-expanded] .wisp-canvas-stage {
     flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+    min-height: min(12rem, 42dvh);
+    overflow: auto;
+    overscroll-behavior-x: contain;
   }
 
   .wisp-interactive__inner[data-expanded] .wisp-svg-stage {
     max-height: calc(92dvh - 14rem);
     margin-inline: auto;
+  }
+
+  .wisp-interactive__scale {
+    width: auto;
+    min-width: var(--wisp-interactive-btn);
+    padding-inline: 0.375rem;
+  }
+
+  .wisp-interactive__inner:not(:has(.wisp-svg-stage)) .wisp-interactive__scale {
+    display: none;
+  }
+
+  .wisp-interactive__scale[aria-pressed='true'] {
+    color: var(--wisp-accent);
+    background: var(--wisp-surface);
+  }
+
+  .wisp-interactive__inner[data-expanded]
+    .wisp-canvas-stage:is([data-scale='actual'], [data-scale='double'])
+    .wisp-svg-stage {
+    width: var(--wisp-stage-width);
+    max-width: none;
+    max-height: none;
+  }
+
+  .wisp-interactive__inner[data-expanded] .wisp-canvas-stage[data-scale='double'] .wisp-svg-stage {
+    width: calc(2 * var(--wisp-stage-width));
   }
 
   /* ── 画布优先交互图解积木（InteractiveFigure / Controls / SvgPrimitives） ── */
@@ -600,11 +633,11 @@
       color 140ms;
   }
 
-  .wisp-play-btn:hover:not(:disabled) {
+  .wisp-play-btn:hover:not(:disabled, [aria-disabled='true']) {
     border-color: var(--wisp-accent);
   }
 
-  .wisp-play-btn:disabled {
+  .wisp-play-btn:is(:disabled, [aria-disabled='true']) {
     opacity: 0.42;
     cursor: not-allowed;
   }
@@ -771,6 +804,7 @@
       --wisp-interactive-btn: 2.75rem;
     }
 
+    .wisp-play-btn,
     .wisp-seg__btn {
       min-block-size: 2.75rem;
       min-inline-size: 2.75rem;
@@ -788,6 +822,9 @@
 
   @media (prefers-reduced-motion: reduce) {
     .wisp-interactive__btn,
+    .wisp-svg-fade,
+    .wisp-svg-bar-fill,
+    .wisp-play-btn,
     .wisp-seg__btn {
       transition: none;
     }
@@ -799,9 +836,30 @@
   }
 
   @container wisp-interactive (max-width: 36rem) {
+    .wisp-canvas-fig__extra {
+      flex: 1 1 100%;
+      flex-wrap: wrap;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .wisp-step-meta__controls,
+    .wisp-slider,
+    .wisp-canvas-fig__extra .wisp-seg {
+      min-width: 0;
+      max-width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .wisp-interactive__inner[data-expanded] .wisp-interactive__header,
     .wisp-interactive__header,
     .prose .wisp-interactive__header {
       padding: 0.5rem 0.75rem;
+    }
+
+    .wisp-slider__lbl {
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     .wisp-slider__control {
@@ -815,6 +873,22 @@
     .wisp-canvas-controls,
     .wisp-canvas-caption {
       padding: 0.625rem 0.75rem;
+    }
+  }
+  @container wisp-interactive (max-width: 22rem) {
+    .wisp-step-meta__controls .wisp-slider {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 0.5rem;
+    }
+
+    .wisp-step-meta__controls .wisp-slider__lbl {
+      grid-column: 1 / -1;
+    }
+
+    .wisp-step-meta__controls .wisp-slider__control {
+      width: 100%;
+      min-width: 6.5rem;
     }
   }
 }

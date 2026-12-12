@@ -39,6 +39,12 @@ describe('wispShikiConfig', () => {
     expect(html).toContain('--shiki-dark:');
     expect(html).not.toMatch(/style="color:#/);
   });
+  it('把行首缩进交给续行样式，源码空白保持原样', async () => {
+    const html = await render('    const name = 1\n\treturn name', 'ts');
+    expect(html).toContain('--wisp-indent:4ch');
+    expect(html).toContain('--wisp-indent:2ch');
+    expect(html).toContain('    const');
+  });
   it('语言标签与 data-language', async () => {
     const html = await render('const a = 1', 'ts');
     expect(html).toContain('data-language="ts"');

@@ -55,6 +55,21 @@ test('全屏 dialog 保持步骤状态，Esc 关闭后焦点返回触发按钮',
     .evaluate((el) => el.scrollHeight - el.clientHeight);
   expect(stageOverflow).toBeLessThanOrEqual(2);
 
+  const stage = dialog.locator('.wisp-canvas-stage');
+  const scale = () =>
+    stage
+      .locator('.wisp-svg-stage')
+      .evaluate(
+        (svg: SVGSVGElement) => svg.getBoundingClientRect().width / svg.viewBox.baseVal.width,
+      );
+  if (page.viewportSize()!.width > 768) {
+    await dialog.getByRole('button', { name: /原始大小/ }).click();
+  }
+  expect(await scale()).toBeCloseTo(1, 1);
+  await dialog.getByRole('button', { name: /放大到两倍/ }).click();
+  expect(await scale()).toBeCloseTo(2, 1);
+  await dialog.getByRole('button', { name: '适应窗口' }).click();
+  expect(await stage.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   await dialog.getByRole('button', { name: '下一步' }).click();
   await expect(dialog.locator('.wisp-slider__val')).toHaveText('3 / 14');
 

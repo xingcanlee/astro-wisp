@@ -195,6 +195,18 @@
   pointer-events: none;
 }
 
+.wisp-lightbox-hint {
+  display: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: var(--wisp-muted);
+  background: var(--wisp-bg);
+  font-size: 0.8125rem;
+}
+.wisp-lightbox[data-zoomed] .wisp-lightbox-hint {
+  display: block;
+}
+
 .wisp-lightbox-controls {
   display: inline-flex;
   align-items: center;
@@ -338,6 +350,10 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger,
   }
 }
 
+.wisp-lightbox-trigger-text {
+  display: none;
+}
+
 .wisp-lightbox-trigger::before {
   content: '';
   position: absolute;
@@ -400,6 +416,30 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger,
     min-height: 2.75rem;
     margin-top: 0.25rem;
     margin-inline-start: -0.5rem;
+  }
+  figure.wisp-figure > .wisp-lightbox-trigger:has(> .wisp-lightbox-trigger-text) {
+    position: relative;
+    inset: auto;
+    gap: 0.3em;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+  }
+  .wisp-lightbox-trigger:has(> .wisp-lightbox-trigger-text)::before {
+    width: 100%;
+    height: 1.625rem;
+  }
+  .wisp-lightbox-trigger-text {
+    position: relative;
+    display: inline;
+    white-space: nowrap;
+  }
+  .wisp-diagram > .wisp-fig-actions:has(+ .wisp-lightbox-trigger) {
+    display: inline-flex;
+    vertical-align: middle;
+  }
+  figure.wisp-diagram > .wisp-fig-actions + .wisp-lightbox-trigger {
+    margin: 0.625rem 0 0 0.5rem;
+    vertical-align: middle;
   }
 }
 

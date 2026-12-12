@@ -252,6 +252,13 @@ const searchUrl = sitePath(base, '/search.json');
       color: var(--wisp-accent);
       font-weight: 500;
     }
+    .wisp-search-results :global(mark) {
+      background: transparent;
+      color: var(--wisp-accent);
+      font-weight: 650;
+      text-decoration: underline;
+      text-underline-offset: 0.15em;
+    }
     .wisp-search-results :global(.wisp-search-item-title) {
       font-size: 0.9375rem;
       font-weight: 600;
@@ -346,18 +353,20 @@ const searchUrl = sitePath(base, '/search.json');
     };
 
     const pickSnippet = (item: SearchItem, terms: string[]): string => {
-      if (terms.length > 0 && item.excerpt) {
-        const lower = item.excerpt.toLowerCase();
-        const descLower = `${item.title} ${item.description}`.toLowerCase();
-        const missingFromDesc = terms.find((t) => !descLower.includes(t) && lower.includes(t));
-        if (missingFromDesc) {
-          const idx = lower.indexOf(missingFromDesc);
-          const start = Math.max(0, idx - 32);
-          const slice = item.excerpt.slice(start, start + 140).trim();
-          return start > 0 ? `…${slice}` : slice;
-        }
-      }
-      return item.description || item.excerpt;
+      const description = item.description || item.excerpt;
+      const visible = (item.title + ' ' + description).toLowerCase();
+      const missing = terms.find(
+        (t) => !visible.includes(t) && item.excerpt?.toLowerCase().includes(t),
+      );
+      const source = missing ? item.excerpt : description;
+      const lower = source.toLowerCase();
+      const match = missing ?? terms.find((t) => lower.includes(t));
+      if (!match) return source;
+      const start = Math.max(0, lower.indexOf(match) - 12);
+      const end = start + Math.max(140, match.length + 24);
+      return (
+        (start ? '…' : '') + source.slice(start, end).trim() + (end < source.length ? '…' : '')
+      );
     };
 
     const render = () => {
@@ -378,22 +387,52 @@ const searchUrl = sitePath(base, '/search.json');
 
       const raw = input.value.trim();
       const terms = raw.toLowerCase().split(/\s+/).filter(Boolean);
+      const query = raw.toLowerCase();
+      const titleRank = (item: SearchItem) => {
+        const title = item.title.toLowerCase();
+        if (title === query) return 0;
+        if (title.includes(query)) return 1;
+        return terms.every((term) => title.includes(term)) ? 2 : 3;
+      };
+      const highlight = (el: HTMLElement, value: string) => {
+        const lower = value.toLowerCase();
+        let start = 0;
+        while (start < value.length && terms.length) {
+          let index = -1;
+          let length = 0;
+          for (const term of terms) {
+            const at = lower.indexOf(term, start);
+            if (at >= 0 && (index < 0 || at < index || (at === index && term.length > length))) {
+              index = at;
+              length = term.length;
+            }
+          }
+          if (index < 0) break;
+          const mark = document.createElement('mark');
+          mark.textContent = value.slice(index, index + length);
+          el.append(value.slice(start, index), mark);
+          start = index + length;
+        }
+        el.append(value.slice(start));
+      };
       const matches =
         terms.length === 0
           ? indexData.slice(0, 30)
-          : indexData.filter((item) => {
-              const haystack = [
-                item.title,
-                item.series,
-                item.tags.join(' '),
-                item.description,
-                item.excerpt,
-              ]
-                .filter(Boolean)
-                .join('\n')
-                .toLowerCase();
-              return terms.every((t) => haystack.includes(t));
-            });
+          : indexData
+              .filter((item) => {
+                const haystack = [
+                  item.title,
+                  item.series,
+                  item.tags.join(' '),
+                  item.description,
+                  item.excerpt,
+                ]
+                  .filter(Boolean)
+                  .join('\n')
+                  .toLowerCase();
+                return terms.every((t) => haystack.includes(t));
+              })
+              .sort((a, b) => titleRank(a) - titleRank(b));
 
       if (terms.length === 0) {
         status.textContent = zh
@@ -421,15 +460,21 @@ const searchUrl = sitePath(base, '/search.json');
           if (item.series) {
             const s = document.createElement('span');
             s.className = 'wisp-search-item-series';
-            s.textContent = item.series;
+            highlight(s, item.series);
             meta.append(s);
           }
           if (item.tags.length > 0) {
             const t = document.createElement('span');
-            t.textContent = item.tags
-              .slice(0, 3)
-              .map((tag) => `#${tag}`)
-              .join(' ');
+            const hit = (tag: string) =>
+              Number(terms.some((term) => tag.toLowerCase().includes(term)));
+            highlight(
+              t,
+              [...item.tags]
+                .sort((a, b) => hit(b) - hit(a))
+                .slice(0, 3)
+                .map((tag) => `#${tag}`)
+                .join(' '),
+            );
             meta.append(t);
           }
           link.append(meta);
@@ -437,14 +482,14 @@ const searchUrl = sitePath(base, '/search.json');
 
         const title = document.createElement('span');
         title.className = 'wisp-search-item-title';
-        title.textContent = item.title;
+        highlight(title, item.title);
         link.append(title);
 
         const snippet = pickSnippet(item, terms);
         if (snippet) {
           const desc = document.createElement('span');
           desc.className = 'wisp-search-item-desc';
-          desc.textContent = snippet;
+          highlight(desc, snippet);
           link.append(desc);
         }
 

@@ -87,8 +87,8 @@ describe('filterAndSortSeries', () => {
       meta: '总览',
     });
     expect(formatSeriesPosition(withOverview, 'ds/01', 'zh-CN')).toEqual({
-      short: '1 / 2',
-      running: '1 / 2 篇',
+      short: '第 1 篇 / 共 2 篇',
+      running: '第 1 篇 / 共 2 篇',
       meta: '1 / 2',
     });
 
@@ -97,8 +97,8 @@ describe('filterAndSortSeries', () => {
       { id: 'a/02', title: '02 第二篇', order: 2 },
     ];
     expect(formatSeriesPosition(flat, 'a/01', 'zh-CN')).toEqual({
-      short: '1 / 2',
-      running: '1 / 2 篇',
+      short: '第 1 篇 / 共 2 篇',
+      running: '第 1 篇 / 共 2 篇',
       meta: '1 / 2',
     });
   });
