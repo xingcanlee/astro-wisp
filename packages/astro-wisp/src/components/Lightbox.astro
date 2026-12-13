@@ -665,6 +665,12 @@ import Icon from 'virtual:wisp/components/Icon';
       btn.setAttribute('title', labels.openTable);
       const expandIcon = createExpandIcon();
       if (expandIcon) btn.append(expandIcon);
+      btn.append(labels.openTable);
+      const hint = document.createElement('span');
+      hint.className = 'wisp-scroll-hint';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = isChinese ? '左右滑动查看各列' : 'Scroll for more columns';
+      frame.append(hint);
       btn.addEventListener('click', (event) => {
         event.stopPropagation();
         openTable(table, btn);
@@ -683,7 +689,7 @@ import Icon from 'virtual:wisp/components/Icon';
       let trigger: HTMLElement | null = null;
       if (host) {
         if (host.getAttribute('role') === 'img') host.setAttribute('role', 'group');
-        const existing = host.querySelector(':scope > [data-wisp-lightbox-trigger]');
+        const existing = host.querySelector('[data-wisp-lightbox-trigger]');
         if (existing instanceof HTMLElement) {
           trigger = existing;
         } else {
@@ -698,12 +704,10 @@ import Icon from 'virtual:wisp/components/Icon';
               ? expandTpl.content.firstElementChild?.cloneNode(true)
               : null;
           if (expandIcon) btn.append(expandIcon);
-          if (source instanceof SVGElement) {
-            const text = document.createElement('span');
-            text.className = 'wisp-lightbox-trigger-text';
-            text.textContent = isChinese ? '放大查看' : 'Open image';
-            btn.append(text);
-          }
+          const text = document.createElement('span');
+          text.className = 'wisp-lightbox-trigger-text';
+          text.textContent = isChinese ? '放大查看' : 'Open image';
+          btn.append(text);
           btn.addEventListener('click', (event) => {
             event.stopPropagation();
             open(source, btn);
@@ -716,7 +720,13 @@ import Icon from 'virtual:wisp/components/Icon';
               setZoomAtCenter(1, false);
             }
           });
-          host.append(btn);
+          let actions = host.querySelector(':scope > .wisp-fig-actions');
+          if (!actions) {
+            actions = document.createElement('span');
+            actions.className = 'wisp-fig-actions';
+            host.append(actions);
+          }
+          actions.prepend(btn);
           trigger = btn;
         }
       }

@@ -123,6 +123,21 @@ describe('useTimeline 与 usePhaseSequence SSR 行为', () => {
 });
 
 describe('Controls (Segmented & Slider) SSR', () => {
+  it('较多纯文本选项在首屏使用具名原生选择器', () => {
+    const html = renderToString(
+      createElement(Segmented<string>, {
+        options: ['A', 'B', 'C', 'D', 'E'].map((id) => ({ id, label: id })),
+        value: 'C',
+        ariaLabel: '场景',
+        onChange: () => {},
+      }),
+    );
+    expect(html).toContain('场景');
+    expect(html).toContain('<select');
+    expect(html).toContain('value="C" selected=""');
+    expect(html).not.toContain('<button');
+  });
+
   it('Segmented 渲染选项、激活态与公式标签', () => {
     const html = renderToString(
       createElement(Segmented<'a' | 'b'>, {
@@ -188,8 +203,14 @@ describe('InteractiveFigure SSR', () => {
     expect(html).toContain('class="wisp-interactive__btn wisp-interactive__demo"');
     expect(html).toContain('<span class="wisp-fig-no">图 3-1</span>');
     expect(html).toContain('class="wisp-canvas-fig__extra"');
+    expect(html.indexOf('wisp-canvas-fig__extra')).toBeGreaterThan(
+      html.indexOf('wisp-canvas-controls'),
+    );
+    expect(html.indexOf('wisp-interactive__demo')).toBeGreaterThan(
+      html.indexOf('wisp-canvas-stage'),
+    );
     expect(html).toContain('aria-label="播放演示"');
-    expect(html).toContain('aria-label="重播"');
+    expect(html).toContain('aria-label="重置"');
     expect(html).toContain('aria-keyshortcuts="r"');
     expect(html).toContain('aria-label="全屏查看"');
     expect(html).toContain('aria-keyshortcuts="f"');
@@ -217,7 +238,7 @@ describe('InteractiveFigure SSR', () => {
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('data-active=""');
     expect(html).toContain('aria-live="off"');
-    expect(html).toContain('aria-label="Replay"');
+    expect(html).toContain('aria-label="Reset"');
     expect(html).toContain('aria-label="Expand view"');
   });
 });

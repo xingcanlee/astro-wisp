@@ -28,6 +28,21 @@ export function Segmented<T extends string>({
   const isClient = useIsClient();
   const rawReducedMotion = useReducedMotion();
   const reducedMotion = isClient && Boolean(rawReducedMotion);
+  // 选项较多时使用原生列表，避免整排按钮换行。公式标签仍由 RichText 排版。
+  if (options.length > 4 && options.every((opt) => !opt.label.includes('$'))) {
+    return (
+      <label className="wisp-choice">
+        <span>{ariaLabel}</span>
+        <select value={value} onChange={(event) => onChange(event.currentTarget.value as T)}>
+          {options.map(({ id, label }) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   return (
     <div className="wisp-seg" role="group" aria-label={ariaLabel}>
       {options.map((opt) => {

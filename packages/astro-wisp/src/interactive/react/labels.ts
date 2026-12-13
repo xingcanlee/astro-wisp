@@ -6,6 +6,7 @@ export interface InteractiveLabels {
   prev: string;
   next: string;
   last: string;
+  reset?: string;
   replay: string;
   demo: string;
   stop: string;
@@ -43,6 +44,7 @@ export const ZH: Required<InteractiveLabels> = {
   next: '下一步',
   last: '最后一步',
   replay: '重播',
+  reset: '重置',
   demo: '自动演示',
   stop: '停止演示',
   expand: '全屏查看',
@@ -72,6 +74,7 @@ export const EN: Required<InteractiveLabels> = {
   next: 'Next step',
   last: 'Last step',
   replay: 'Replay',
+  reset: 'Reset',
   demo: 'Auto walkthrough',
   stop: 'Stop walkthrough',
   expand: 'Expand view',

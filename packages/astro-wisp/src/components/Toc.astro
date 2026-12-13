@@ -256,6 +256,11 @@ const subToggleLabel = (text: string) => {
       line-height: 1.4;
       text-align: start;
     }
+    .wisp-toc-aside .wisp-toc-title {
+      margin-bottom: 0.375rem;
+      border-bottom: 1px solid var(--wisp-border);
+      border-radius: 0;
+    }
     .wisp-toc-title-label {
       min-width: 0;
       overflow: hidden;
@@ -352,6 +357,22 @@ const subToggleLabel = (text: string) => {
     .wisp-toc-aside li ol a {
       padding-inline-start: calc(1.625rem - 1px);
       font-size: 0.78125rem;
+    }
+
+    @media (pointer: coarse) {
+      .wisp-toc-aside a,
+      .wisp-toc-title {
+        min-height: 2.75rem;
+        align-content: center;
+      }
+      .wisp-toc-row {
+        grid-template-columns: minmax(0, 1fr) 2.75rem;
+      }
+      .wisp-toc-row .wisp-toc-sub-toggle {
+        width: 2.75rem;
+        height: 2.75rem;
+        margin-top: 0;
+      }
     }
 
     /* 以下规则只在 JS 可用时生效（html[data-toc] 由 Post 内联脚本写入）；无 JS 时目录完整展开 */

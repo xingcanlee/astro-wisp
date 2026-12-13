@@ -31,6 +31,14 @@
     overflow-y: hidden;
     overscroll-behavior-x: contain;
   }
+  @media screen {
+    .prose .katex-display[data-wisp-overflow] {
+      background:
+        linear-gradient(var(--wisp-muted) 0 0) var(--wisp-math-offset, 0%) bottom /
+          var(--wisp-math-view, 0%) 2px no-repeat,
+        linear-gradient(var(--wisp-border) 0 0) left bottom / 100% 1px no-repeat;
+    }
+  }
   .katex-display > .katex {
     font-size: 1.06em;
     line-height: 1.2;

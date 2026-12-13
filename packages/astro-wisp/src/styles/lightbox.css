@@ -293,154 +293,30 @@
   }
 }
 
-.wisp-figure,
-.wisp-diagram-body,
-.wisp-pele-body,
-.wisp-image,
 .wisp-table-frame {
   position: relative;
 }
-
-.wisp-lightbox-trigger {
-  position: absolute;
-  inset-block-end: 0.25rem;
-  inset-inline-end: 0.25rem;
-  z-index: 2;
-  display: inline-grid;
-  place-items: center;
-  min-width: 2.75rem;
+.wisp-table-frame > .wisp-lightbox-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
   min-height: 2.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
   color: var(--wisp-muted);
-  cursor: zoom-in;
-  transition:
-    opacity 150ms,
-    color 150ms;
-}
-
-.wisp-image > .wisp-lightbox-trigger {
-  inset-block-end: auto;
-  inset-block-start: -2rem;
-  inset-inline-end: 0;
-}
-
-figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger,
-.wisp-table-frame > .wisp-lightbox-trigger {
-  inset-block-end: auto;
-  inset-block-start: -2rem;
-  inset-inline-end: 0;
-}
-
-.wisp-table-frame > .wisp-lightbox-trigger {
   cursor: pointer;
 }
-
-.prose
-  > :is(.wisp-pele, .wisp-diagram, .wisp-image, .wisp-table-frame):first-child
-  > .wisp-lightbox-trigger {
-  inset-block-start: 0.25rem;
-}
-
-@media (min-width: 40rem) and (hover: hover) and (pointer: fine) {
-  figure.wisp-diagram > .wisp-lightbox-trigger {
-    inset-inline-end: 0;
-  }
-}
-
-.wisp-lightbox-trigger-text {
-  display: none;
-}
-
-.wisp-lightbox-trigger::before {
-  content: '';
-  position: absolute;
-  width: 1.75rem;
-  height: 1.75rem;
-  border: 1px solid var(--wisp-border);
-  border-radius: 4px;
-  background: var(--wisp-bg);
-  pointer-events: none;
-  transition: border-color 150ms;
-}
-
-.wisp-lightbox-trigger > svg {
-  position: relative;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.wisp-lightbox-trigger:hover {
+.wisp-table-frame > .wisp-lightbox-trigger:hover {
   color: var(--wisp-accent);
 }
-
-.wisp-lightbox-trigger:hover::before {
-  border-color: var(--wisp-muted);
+.wisp-scroll-hint {
+  display: none;
 }
-
-.wisp-lightbox-trigger:focus-visible {
-  outline: 2px solid var(--wisp-accent);
-  outline-offset: -4px;
-  border-radius: 2px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .wisp-lightbox-trigger {
-    opacity: 0;
-  }
-
-  :is(.wisp-diagram, .wisp-pele, .wisp-image, .wisp-figure, .wisp-table-frame):is(
-      :hover,
-      :focus-within
-    )
-    .wisp-lightbox-trigger,
-  .wisp-lightbox-trigger:hover,
-  .wisp-lightbox-trigger:focus-visible {
-    opacity: 1;
-  }
-}
-
-@media (hover: none), (pointer: coarse), (max-width: 39.99rem) {
-  .wisp-lightbox-trigger {
-    opacity: 1;
-  }
-  figure.wisp-figure > .wisp-lightbox-trigger,
-  .wisp-table-frame > .wisp-lightbox-trigger {
-    position: static;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    margin-top: 0.25rem;
-    margin-inline-start: -0.5rem;
-  }
-  figure.wisp-figure > .wisp-lightbox-trigger:has(> .wisp-lightbox-trigger-text) {
-    position: relative;
-    inset: auto;
-    gap: 0.3em;
-    padding-inline: 0.5rem;
-    font-size: 0.75rem;
-  }
-  .wisp-lightbox-trigger:has(> .wisp-lightbox-trigger-text)::before {
-    width: 100%;
-    height: 1.625rem;
-  }
-  .wisp-lightbox-trigger-text {
-    position: relative;
-    display: inline;
-    white-space: nowrap;
-  }
-  .wisp-diagram > .wisp-fig-actions:has(+ .wisp-lightbox-trigger) {
-    display: inline-flex;
-    vertical-align: middle;
-  }
-  figure.wisp-diagram > .wisp-fig-actions + .wisp-lightbox-trigger {
-    margin: 0.625rem 0 0 0.5rem;
-    vertical-align: middle;
-  }
+.wisp-table[data-wisp-overflow] ~ .wisp-scroll-hint {
+  display: block;
+  float: inline-end;
+  line-height: 2.75rem;
+  font-size: 0.8125rem;
+  color: var(--wisp-muted);
 }
 
 .wisp-lightbox[data-mode='table'] .wisp-lightbox-chrome {
@@ -511,10 +387,6 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger,
     color: ButtonText;
     forced-color-adjust: auto;
   }
-  .wisp-lightbox-trigger::before {
-    background: ButtonFace;
-    border-color: ButtonText;
-  }
 }
 
 @media print {
@@ -530,8 +402,7 @@ figure:is(.wisp-pele, .wisp-diagram) > .wisp-lightbox-trigger,
   .wisp-lightbox-caption,
   .wisp-lightbox-btn,
   .wisp-lightbox-close,
-  .wisp-lightbox-trigger,
-  .wisp-lightbox-trigger::before {
+  .wisp-lightbox-trigger {
     transition: none;
   }
 }

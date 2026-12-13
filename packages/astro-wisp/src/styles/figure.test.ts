@@ -17,16 +17,11 @@ describe('wide figure layout', () => {
       /\.prose \.wisp-wide\s*\{[\s\S]*?margin-inline: calc\(\(100% - var\(--wisp-wide-w\)\) \/ 2\);/,
     );
   });
-  it('styles diagram actions with a unified bordered toolbar pill and divider across mobile and desktop', () => {
-    expect(css).toMatch(/\.wisp-fig-actions\s*\{[\s\S]*?border: 1px solid var\(--wisp-border\);/);
-    expect(css).toMatch(/\.wisp-fig-actions > a \+ a::before\s*\{[\s\S]*?width: 1px;/);
-  });
-  it('floats diagram actions at top-right on hover-capable desktop and falls back below on touch/narrow', () => {
-    expect(css).toContain('@media (min-width: 40rem) and (hover: hover) and (pointer: fine)');
-    expect(css).toMatch(/\.wisp-diagram > \.wisp-fig-actions\s*\{[\s\S]*?position: absolute;/);
-    expect(css).toMatch(
-      /\.wisp-diagram:hover > \.wisp-fig-actions,\s*\.wisp-diagram:focus-within > \.wisp-fig-actions\s*\{[\s\S]*?opacity: 1;/,
-    );
+  it('keeps the action row in flow on every viewport and wraps full-size targets', () => {
+    const row = css.slice(css.indexOf('.wisp-fig-actions {'), css.indexOf('@media print'));
+    expect(row).toContain('flex-wrap: wrap');
+    expect(row).toContain('min-height: 2.75rem');
+    expect(row).not.toMatch(/position: absolute|opacity: 0/);
   });
   it('fits Mermaid to the column without compressing tall diagrams to viewport height', () => {
     expect(css).toContain('overflow-x: clip');
@@ -72,12 +67,9 @@ describe('wide figure layout', () => {
       /\.prose :is\(details, blockquote, \.wisp-callout\) \.pele\s*\{[\s\S]*?--pele-bg: var\(--wisp-surface\);/,
     );
   });
-  it('places diagram and Mermaid lightbox triggers in top breathing space to avoid node overlap', () => {
-    expect(lightboxCss).toMatch(/\.wisp-figure,[\s\S]*?position: relative;/);
-    expect(lightboxCss).toMatch(
-      /figure:is\(\.wisp-pele, \.wisp-diagram\) > \.wisp-lightbox-trigger,[\s\S]*?inset-block-start: -2rem;/,
-    );
-    expect(css).toMatch(/\.wisp-diagram:has\(> \.wisp-lightbox-trigger\) > \.wisp-fig-actions/);
+  it('keeps table actions readable and shows the scrolling hint only on overflow', () => {
+    expect(lightboxCss).toContain('.wisp-table[data-wisp-overflow] ~ .wisp-scroll-hint');
+    expect(lightboxCss).not.toMatch(/.wisp-(diagram|pele|image).*.wisp-lightbox-trigger/);
   });
   it('protects medium table columns with data-wisp-mid and styles fullscreen table lightbox mode', () => {
     expect(proseCss).toMatch(/\.prose td\[data-wisp-mid\]\s*\{[\s\S]*?min-width: 8\.5rem;/);

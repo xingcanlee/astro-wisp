@@ -6,7 +6,7 @@
  * - 用 diagrams.manifest.json 校验源文件与 .wisp.svg 的哈希（与 `pnpm diagram check` 同一套逻辑）；
  * - 选择 draw.io 页面（页名或 1 起的序号）；
  * - 处理 SVG：id 页面内唯一化、alt 写入 <title>、去掉根元素 width/height；
- * - 生成 <figure>：题注独占全宽，动作（下载源文件、可选的“在 draw.io 中打开”）在桌面端悬浮于图表右上角、触屏与窄屏回退到底部换行。
+ * - 生成 <figure>：题注独占全宽，动作（下载源文件、可选的“在 draw.io 中打开”）在题注下方统一排列。
  * 产物缺失或过期：dev 返回醒目的占位块；build 抛错。
  *
  * 只依赖 node 内置模块：remark 插件会被打进 SSR 构建。manifest 由 skill 的 Python CLI 写入，
@@ -436,7 +436,7 @@ export function renderDiagram(ref: DiagramRef, env: DiagramEnv, lang = 'zh-CN'):
     const href = key !== undefined ? downloadHrefFor(key, env.base) : undefined;
     const file = basename(abs);
     const links: string[] = [];
-    // 动作（桌面端悬浮在图右上角，窄屏与触屏回退在题注下方）：可见文字取短词（「源文件」/「Source」「draw.io」），完整含义放在 aria-label / title
+    // 动作（各视口均在题注下方）：可见文字取短词（「源文件」/「Source」「draw.io」），完整含义放在 aria-label / title
     if (showDl && href) {
       const dlLabel = zh
         ? `下载源文件 ${file}（${KIND_NAME[style]}）`
@@ -474,7 +474,7 @@ export function renderDiagram(ref: DiagramRef, env: DiagramEnv, lang = 'zh-CN'):
     const fallbackLabel = zh ? '图表' : 'Diagram';
     const html =
       `<figure class="${cls}" data-style="${style}"${pageAttr}${labelledBy}${figStyle}>` +
-      // 窄屏下可横向滚动：容器需可键盘聚焦（WCAG scrollable-region-focusable）
+      // 保留无脚本键盘入口，增强脚本按实际溢出情况管理焦点
       `<div class="wisp-diagram-body" tabindex="0" role="group" aria-label="${escAttr(ref.alt?.trim() || fallbackLabel)}">${svg}</div>` +
       figCaption +
       actions +

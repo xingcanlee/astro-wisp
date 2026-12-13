@@ -109,9 +109,12 @@ const icons = [
         const w = el('button', 'wisp-wrap');
         w.type = 'button';
         w.innerHTML = I('wrap-text');
+        w.title = zh ? '所有代码块自动换行' : 'Wrap lines in all code blocks';
         w.setAttribute(
           'aria-label',
-          zh ? `切换 ${langName} 自动换行${suffix}` : `Toggle ${langName} word wrap${suffix}`,
+          zh
+            ? `切换 ${langName} 自动换行${suffix}，应用于所有代码块`
+            : `Toggle ${langName} word wrap${suffix}, applies to all code blocks`,
         );
         w.setAttribute('aria-controls', pre.id);
         w.onclick = () => {
