@@ -4,11 +4,13 @@ fixtures/e2e/ 是 TS 版生成并提交的产物副本（tests/fixtures/diagrams
 """
 import json
 import shutil
+import sys
 
 import pytest
 
 from conftest import FIX
 from wisp_diagram_lib.build import build_diagram
+from wisp_diagram_lib.excalidraw import normalize_excalidraw
 from wisp_diagram_lib.export_png import svg_to_png
 from wisp_diagram_lib.skeleton import skeleton_to_excalidraw
 
@@ -23,7 +25,18 @@ def read(n):
 def test_skeleton_reproducible_and_matches_ts(session):
     sk = json.loads(read("hand-attention.skeleton.json"))
     js, _ = skeleton_to_excalidraw(session, sk)
-    assert js == read("hand-attention.excalidraw")
+    expected = read("hand-attention.excalidraw")
+    if sys.platform == "win32":
+        # 与 TS 测试共享 Chromium 字宽基准，文字中心与其他平台保持一致。
+        scene = json.loads(expected)
+        elements = {el["id"]: el for el in scene["elements"]}
+        for key, metrics in json.loads(read("hand-attention.win32-metrics.json")).items():
+            el = elements[key]
+            assert el["type"] == "text" and set(metrics) == {"width", "x"}
+            assert metrics["x"] + metrics["width"] / 2 == pytest.approx(el["x"] + el["width"] / 2, abs=1e-10)
+            el.update(metrics)
+        expected = normalize_excalidraw(scene)
+    assert js == expected
     js2, _ = skeleton_to_excalidraw(session, sk)
     assert js2 == js
 

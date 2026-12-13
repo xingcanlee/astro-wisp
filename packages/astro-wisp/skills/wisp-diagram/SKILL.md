@@ -56,7 +56,7 @@ draw.io 导出按 cli → docker → browser 顺序自动回退。`new`、`build
 
 原则：能用 Mermaid 讲清楚就别画图，绝不把简单框线流程图硬塞进 `.drawio` 或永久性 Python 生成器框架；手绘风格不超过约 12 个节点；同一篇文章里风格统一。
 
-**先定画布再动笔：draw.io 画布宽推荐 640–656px（导出 SVG `<= 672px`，硬上限 ≤ 720px），高度不设硬上限。** Wisp 的正文栏 `42rem` 在桌面端是 672–714px（带目录/系列栏的文章 `.wisp-wide` 也会回到栏宽 `100%`），图比它宽就会被等比缩小、字跟着变小；`lint --strict` 仅限制宽度 `<= 720px`，高度无上限（推荐 `320–760px`）。所以主流向从上到下，宁可纵向加高留白，绝不横向硬挤或强塞“二合一”大图。
+draw.io 推荐宽 640–720px。超过 760px 时 lint 提醒，严格模式会拦截。高度按内容调整。检查正文栏内的实际字号和箭头，过密时调整布局或拆图。
 
 **实操字号层级与内边距**：正文节点、分组标题与主体标签统一用 `12px`（不再使用 `11px` 充当主标签；仅极端窄条注释允许 `11px`）；容器节点 `spacing=6..8`（分组标题 `spacingTop=8`），单行节点高 `32–40px`、双行卡片高 `56–64px`，避免用 `16px`/`24px` 扁框装带公式的文字。导出阶段会对 draw.io 的 `<mjx-container>` 自动施加 `font-size:0.85em`，以补偿 Inter 超高 x-height（`0.545em`）与 MathJax `ex` 基准（`0.442em`）带来的 `+23%` 视觉放大。
 
@@ -153,7 +153,7 @@ $W export diagrams/attention.wisp.svg --theme dark  -o /tmp/attention.dark.png
 | 颜色   | 默认中性节点；hue 只给语义角色，**一张图 ≤ 3 种 hue**（slate 不计）；节点内文字 `fg`                                         |
 | 填充   | 纯色填充，使用 hue 的 fill 或 `surface`；**禁止渐变**                                                                        |
 | 阴影   | **禁止**                                                                                                                     |
-| 宽度   | 自然宽度 **640–700px**（正文栏宽）；超过 720px lint 警告，超过 1000px 字已看不清                                             |
+| 宽度   | 自然宽度 **640–720px**（正文栏宽）；超过 760px lint 警告                                                                     |
 | 流向   | 从上到下；连线横平竖直，拐弯走直角（骨架用 `via`，draw.io 用 `edgeStyle=orthogonalEdgeStyle`）                               |
 | 公式   | 只在 draw.io 里用：页面 `math="1"`，标签写 `\(...\)`（见 drawio-cheatsheet「公式」）；Excalidraw 用 Unicode（Kᵀ、√d、Σ）     |
 | 字体   | Excalidraw 用 Excalifont（中文回落 Noto Sans SC，**不用小赖体**）；draw.io 用 `Inter`                                        |
@@ -163,7 +163,7 @@ $W export diagrams/attention.wisp.svg --theme dark  -o /tmp/attention.dark.png
 
 ## 5. 自检清单
 
-- [ ] lint `--strict` 通过：无非调色板颜色、无阴影/渐变、字号合规、元素在 8px 网格上、宽度不超过 720px
+- [ ] lint `--strict` 通过：无非调色板颜色、无阴影/渐变、字号合规、元素在 8px 网格上、宽度不超过 760px
 - [ ] 流程从上到下，连线横平竖直；没有一字排开被缩小的长流程
 - [ ] 语义色用对：Q 蓝、K 琥珀、V 绿、权重紫、激活青、梯度/损失玫红、偏置橙、掩码/输入灰
 - [ ] 一张图 ≤ 3 种 hue（lint 无 `hue-count`），其余节点是中性的；节点里的字是 `fg`

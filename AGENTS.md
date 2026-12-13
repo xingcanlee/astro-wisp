@@ -4,7 +4,7 @@
 
 Wisp —— 专注中文长文阅读的技术博客主题（Astro 7 集成 + Tailwind 4 + MDX + Pele + React islands）。
 
-开工前必读：
+按任务查阅。写作与图表技能维护先读对应的 SKILL.md 和脚本测试，修改组件、模板或布局再读以下相关文档。
 
 - [`DESIGN.md`](./DESIGN.md)：**外观规范**（字体、配色、圆角、间距、组件样式、品牌原则）；任何样式或组件改动前先读它，若改变了规范须同步更新它。
 - [`PRODUCT.md`](./PRODUCT.md)：读者、定位、约束。
@@ -43,6 +43,12 @@ Wisp —— 专注中文长文阅读的技术博客主题（Astro 7 集成 + Tai
 - 图标只用 Lucide（`virtual:wisp/components/Icon`，React 内联 Lucide 路径），圆角只有 3px / 4px。
 - 图表源文件 `.excalidraw`（JSON）和 `.drawio`（未压缩 XML）与文章放在一起，生成的 `.wisp.svg` 和 `diagrams.manifest.json` 也要提交。
 - Astro 7 的 API 以官方文档为准，`docs/` 中的代码只表达意图。
+
+## 分发技能的维护范围
+
+- 主题提供通用 MDX、图表和组件检查。站点负责本地目录、术语、章节顺序和交互验收。示例组件不能当作所有站点的可用组件清单。
+- 修改检查规则时，补上应通过与应失败的样例。编辑建议使用 `info`，错误和严格模式下的警告才阻断。不得以弱化检查掩盖已有错误。
+- 写作测试运行 `uv run --with pytest pytest packages/astro-wisp/skills/wisp-writer/scripts/tests`。图表测试运行 `uv run --project packages/astro-wisp/skills/wisp-diagram/scripts pytest packages/astro-wisp/skills/wisp-diagram/scripts/tests`。在消费站点验证未发布脚本时使用 `--root .`，保留已安装版本的检查。
 
 ## Done means（验收与证据标准）
 

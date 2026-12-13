@@ -1,5 +1,6 @@
 """移植自 build.test.ts 与 skeleton-to-excalidraw.test.ts。"""
 import math
+from pathlib import Path
 
 import pytest
 
@@ -23,9 +24,9 @@ class TestBuildHelpers:
 
     def test_output_paths(self):
         assert stem("/p/transformer-block.drawio") == "transformer-block"
-        assert output_path_for("/p/diagrams/a.drawio") == "/p/diagrams/a.wisp.svg"
-        assert output_path_for("/p/diagrams/a.drawio", 1) == "/p/diagrams/a.page-2.wisp.svg"
-        assert output_path_for("/p/diagrams/a.excalidraw", 0, "/out") == "/out/a.wisp.svg"
+        assert Path(output_path_for("/p/diagrams/a.drawio")) == Path("/p/diagrams/a.wisp.svg")
+        assert Path(output_path_for("/p/diagrams/a.drawio", 1)) == Path("/p/diagrams/a.page-2.wisp.svg")
+        assert Path(output_path_for("/p/diagrams/a.excalidraw", 0, "/out")) == Path("/out/a.wisp.svg")
 
     def test_title_desc(self):
         scene = {"elements": [
