@@ -219,7 +219,8 @@ for (const [name, width, height] of [
           page.evaluate(() => {
             const b = document.querySelector('.wisp-top')!.getBoundingClientRect();
             const f = document.querySelector('.wisp-footer')!.getBoundingClientRect();
-            return b.bottom <= f.top;
+            const nav = document.querySelector('.wisp-prevnext')?.getBoundingClientRect();
+            return b.bottom <= f.top && (!nav || b.top >= nav.bottom);
           }),
         )
         .toBe(true);

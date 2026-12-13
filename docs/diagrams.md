@@ -154,7 +154,7 @@ src/content/posts/attention-explained/
 `remark-diagram` 识别 `.excalidraw` / `.drawio` 结尾的图片节点后：
 
 1. 读取同目录下对应的 `.wisp.svg`。如果不存在或哈希不一致，在 dev 环境中显示一个醒目的占位块，并提示运行 `pnpm diagram build`；在 build 环境中直接报错。
-2. 把 alt 写入 `<title>`，把 title 写入 `<figcaption>`（开头的图号拆成 `.wisp-fig-no`）；题注独占全宽，动作（源文件 / draw.io）作为 `.wisp-fig-actions` 放在 `figure` 末尾（桌面端悬停浮现于图表右上角，窄屏与触屏回退在题注下方）。
+2. 把 alt 写入 `<title>`，把 title 写入 `<figcaption>`（开头的图号拆成 `.wisp-fig-no`）；题注整体居中，多行文字左对齐。放大查看、下载源文件和编辑入口在 `figure` 末尾的 `.wisp-fig-actions` 中居中排列，窄屏可换行。
 3. 输出：
 
 ```html

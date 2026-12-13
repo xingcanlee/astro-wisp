@@ -11,6 +11,45 @@ from wisp_diagram_lib.lint import MAX_HUES, apply_fixes, lint_drawio, lint_excal
 from wisp_diagram_lib.palette import palette
 
 
+class TestArrowDirection:
+    def test_checks_exported_arrow_against_entry_side(self, tmp_path):
+        source = tmp_path / "route.drawio"
+        page = ('<mxGraphModel><root><mxCell id="box" vertex="1">'
+                '<mxGeometry x="216" y="168" width="72" height="40"/></mxCell>'
+                '<mxCell id="edge" edge="1" target="box" style="edgeStyle=orthogonalEdgeStyle;'
+                'entryX=0;entryY=0.5;endArrow=classic;"/></root></mxGraphModel>')
+        source.write_text(f"<mxfile><diagram>{page}</diagram><diagram>{page}</diagram></mxfile>")
+        logs = []
+
+        def run():
+            return cmd_lint([str(source)], strict=True, log=logs.append)
+
+        assert run() == 0  # 首次构建前仍可检查源文件
+        svg = tmp_path / "route.page-2.wisp.svg"
+        template = ('<svg xmlns="http://www.w3.org/2000/svg"><g data-cell-id="edge">'
+                    '<path d="M160 188h48"/><path d="{}"/></g></svg>')
+        svg.write_text(template.format("m224.5 197.84 3.6 7.2-3.6-1.8-3.6 1.8Z"))
+        assert run() == 1
+        assert any("[arrow-direction] #edge page 2" in line and "up, expected right" in line for line in logs)
+        svg.write_text(template.format("m223.16 196.5-7.2 3.6 1.8-3.6-1.8-3.6Z"))
+        assert run() == 0
+
+    def test_block_and_ambiguous_anchors(self):
+        svg = '<svg><g data-cell-id="e"><path d="M0 0h20"/><path d="M20 10L13 13V7Z"/></g></svg>'
+
+        def issues(style, target=""):
+            xml = (f'<mxGraphModel><root><mxCell vertex="1" id="t" style="{target}"/>'
+                   f'<mxCell id="e" edge="1" target="t" style="edgeStyle=orthogonalEdgeStyle;'
+                   f'endArrow=block;{style}"/></root></mxGraphModel>')
+            return lint_drawio(xml, svg_pages={0: svg})
+
+        assert issues("entryX=0.5;entryY=0;")[0].rule == "arrow-direction"
+        assert not issues("entryX=0;entryY=0.5;")
+        assert not issues("entryX=1;entryY=1;")
+        assert not issues("entryX=1;entryY=0.5;", "rotation=90;")
+        assert not issues("")
+
+
 class TestDrawio:
     def test_round_trips_compression(self):
         xml = '<mxGraphModel><root><mxCell id="0" value="中文 &amp; é"/></root></mxGraphModel>'

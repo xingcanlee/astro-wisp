@@ -29,7 +29,8 @@ const { label = /^zh\b/i.test(config.site.lang) ? '返回顶部' : 'Back to top'
       min-width: 2.75rem;
       min-height: 2.75rem;
       padding: 0.25rem;
-      margin-block-start: -2.75rem;
+      /* 页尾停驻时保留按钮自己的位置，不覆盖相邻文章链接。 */
+      margin-block-start: 0.5rem;
       margin-inline-start: auto;
       /* 宽屏贴外框内容右缘（与页头主题按钮、目录栏同一条线），窄屏贴页面边距 */
       margin-inline-end: max(

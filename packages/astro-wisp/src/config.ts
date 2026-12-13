@@ -65,7 +65,9 @@ export const wispConfigSchema = z.object({
         .prefault({}),
     })
     .prefault({}),
-  mermaid: z.object({ strict: z.boolean().default(false) }).prefault({}),
+  mermaid: z
+    .object({ adaptive: z.boolean().default(false), strict: z.boolean().default(false) })
+    .prefault({}),
   rss: z.object({ fullText: z.boolean().default(true) }).prefault({}),
   fonts: z
     .object({

@@ -5,6 +5,7 @@ draw.io 用于**精确排版的结构图**（模型结构、分层架构）。�
 ## 硬规则
 
 - 8px 网格：`mxGeometry` 的 x/y/width/height 取 8 的倍数（`gridSize="8"`）。
+- 折点按真实锚点定位。左、右入口对齐末折点的 y，上、下入口对齐 x。高度 40、y=168 的矩形左侧中点为 y=188，若取 192 就会多出 4px 竖段。圆形的实际边界可能与外接框不同，导出后检查箭尖方向。
 - 字号只用 12 / 14 / 18；字体 `fontFamily=Inter`（中文自动回落到 Noto Sans SC）。
 - 线宽：中性节点 `strokeWidth=1`，hue 节点与连线 `1.25`，强调 `2`。
 - 圆角 4px：`rounded=1;absoluteArcSize=1;arcSize=8`。`absoluteArcSize=1` 时 `arcSize` 是圆角**直径**（px），所以 8 → 4px；不写 `absoluteArcSize` 时 `arcSize` 是短边的百分比，圆角随节点大小变化，不要用。

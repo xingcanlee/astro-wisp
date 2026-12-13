@@ -14,6 +14,11 @@ async function render(md: string, lang?: string): Promise<string> {
 }
 
 describe('rehype-a11y', () => {
+  it('仅标记含长标识符的中文段落，涵盖嵌套链接', async () => {
+    expect(await render('普通中文段落和 GPU。')).not.toContain('data-wisp-long-word');
+    expect(await render('查看 [PagedAttention](#pa) 的定义。')).toContain('data-wisp-long-word');
+    expect(await render('PagedAttention terminology.', 'en')).not.toContain('data-wisp-long-word');
+  });
   it('让段末的连续脚注与标点同排，不拆散脚注组', async () => {
     const html = await render('出处[^a][^b]。\n\n[^a]: 甲\n[^b]: 乙');
     expect(html).toMatch(/wisp-keep"><sup>.*<\/sup><sup>.*<\/sup>。<\/span>/);

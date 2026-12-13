@@ -146,3 +146,47 @@ describe('math', () => {
     expect(html).toContain('\\undefinedmacro{');
   });
 });
+
+describe('adaptive Mermaid', () => {
+  const output = (src: string, meta = '') =>
+    valueOf(
+      child(
+        run(fence(src).replace('mermaid\n', 'mermaid ' + meta + '\n'), {
+          adaptive: true,
+          strict: true,
+        }),
+        1,
+      ),
+    );
+  const seq =
+    'sequenceDiagram\n participant A as Frontend\n participant B as Scheduler\n participant C as Worker\n A->>B: schedule inputs\n alt ready\n B-->>C: fetch <script>\n else wait\n Note over B,C: blocked\n end';
+  it('keeps the SVG and escapes text, notes and branches', () => {
+    const html = output(seq);
+    expect(html).toContain('wisp-pele-reader');
+    expect(html).toContain('data-line="dotted"');
+    expect(html).toContain('wisp-seq-branch');
+    expect(html).toContain('wisp-seq-note');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('pele-sequence');
+    expect(output(seq, 'layout="original"')).not.toContain('wisp-pele-reader');
+    expect(
+      output(seq.replace('alt ready', 'par ready').replace('else wait', 'and wait')),
+    ).not.toContain('wisp-pele-reader');
+  });
+  it('preserves UML direction, members, and unsupported associations', () => {
+    const src =
+      'classDiagram\n class RequestHandler {\n +run()\n }\n BaseHandler <|-- RequestHandler\n RequestHandler *-- LongRunningWorker\n RequestHandler ..> AdditionalQueue';
+    const html = output(src);
+    expect(html).toContain('继承自</span> BaseHandler');
+    expect(html).toContain('组合</span> LongRunningWorker');
+    expect(html).toContain('wisp-uml-member');
+    expect(output(src.replace('*--', '--'))).not.toContain('wisp-pele-reader');
+  });
+  it('keeps labeled trees but rejects joins and cycles', () => {
+    const src =
+      'flowchart TB\n A{"Choose strategy"} -->|CPU| B["Local processing"]\n A -->|GPU| C["Device processing"]';
+    expect(output(src, 'layout="branches"')).toContain('wisp-tree-node');
+    expect(output(src + '\n C --> B', 'layout="branches"')).not.toContain('wisp-tree-node');
+    expect(output(src + '\n C --> A', 'layout="branches"')).not.toContain('wisp-tree-node');
+  });
+});
