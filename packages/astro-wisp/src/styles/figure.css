@@ -1,12 +1,12 @@
 /*
  * 图形容器：Markdown 图片（rehype-figure）、Mermaid（remark-pele）、图表（render-diagram）、<Figure>、宽内容。
  *
- * 所有 figure 同一种题注：图在上、题注在下（中文排版：图题在下，表题在上），题注独占全宽、贴正文栏左缘。
+ * 所有 figure 同一种题注：图在上、题注在下（中文排版：图题在下，表题在上），题注居中，单个放大图标靠右，多项操作在题注下方居中。
  *   <figure class="wisp-figure wisp-image|wisp-pele|wisp-diagram">
  *     <img> | <div class="wisp-pele-body"> | <div class="wisp-diagram-body">
  *     <figcaption><span class="wisp-fig-no">图 05-1：</span>题注文字</figcaption>
  *   </figure>
- * 题注下方为共享操作行。Lightbox 将放大按钮插入下载、编辑链接之前。
+ * 单个放大入口的布局见 lightbox.css。Lightbox 将放大按钮插入下载、编辑链接之前。
  */
 
 .wisp-figure {
@@ -16,7 +16,13 @@
   min-width: 0;
 }
 
-/* 题注：muted 0.875rem/1.6，独占全宽贴栏左缘（图比栏窄时图居中，题注仍与正文左边线对齐） */
+/* 短题注随文字宽度居中，换行后各行从同一侧起排。 */
+.wisp-figure > figcaption {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
 .wisp-figure > figcaption,
 .prose figcaption {
   margin-top: 0.625em;
@@ -33,14 +39,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 放大、下载与编辑始终在题注下方，不占用画布或上段文字的空间。 */
+/* 放大、下载与编辑成组时在题注下方，不占用画布或上段文字的空间。 */
 .wisp-fig-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   width: fit-content;
   max-width: 100%;
-  margin-top: 0.25rem;
+  margin-inline: auto;
+  justify-content: center;
   column-gap: 0.25rem;
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -63,9 +70,6 @@
   transition:
     color 150ms,
     background-color 150ms;
-}
-.wisp-fig-actions > :first-child {
-  margin-inline-start: -0.5rem;
 }
 .prose .wisp-fig-actions > :is(a, button):is(:hover, :focus-visible) {
   background: var(--wisp-surface);
@@ -114,15 +118,10 @@
   min-width: 0;
   overflow-x: clip;
   overflow-y: clip;
-  padding: 0.875rem 1rem;
+  padding: 0.5rem;
   border: 1px solid var(--wisp-border);
   border-radius: 4px;
   background-color: var(--wisp-bg);
-}
-@media (max-width: 40rem) {
-  .wisp-pele-body {
-    padding: 0.5rem 0.625rem;
-  }
 }
 .wisp-pele-body > svg {
   display: block;

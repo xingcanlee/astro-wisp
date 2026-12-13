@@ -93,7 +93,9 @@ $W export diagrams/attention.wisp.svg --theme light -o /tmp/attention.light.png
 $W export diagrams/attention.wisp.svg --theme dark  -o /tmp/attention.dark.png
 ```
 
-检查：文字重叠、箭头穿过节点、标签压住箭头头部、暗色下看不清、中文被截断。`lint --strict` 只检查颜色、字号、网格与总宽，**不检测几何碰撞与文字重叠**，因此每次新增或修改图表都必须执行本步实图核查。发现问题改源文件，回到 ③ 重新 build。预览 PNG 放临时目录，不要提交。
+draw.io 图在 build 后再对源文件运行 `lint --strict`。`arrow-direction` 对照同目录各页的 `.wisp.svg`，检查显式指定入口边的正交连线（classic、block 箭头）。没有产物时只检查图源。先构建，再用项目的 `check` 确认产物与图源同步。
+
+目视核对箭尖与目标、文字重叠、连线穿盒、标签遮挡、明暗对比和裁切。自动检查无法覆盖所有形状、折线和文字布局。发现问题改源文件，回到 ③ 重新 build。预览 PNG 放临时目录，不要提交。
 
 **⑤ 引用并写 alt**：见下文「使用产物」。**必须提供有意义的 alt 文本**（描述图要表达的结论，而不是“图 1”）。
 
@@ -146,7 +148,7 @@ $W export diagrams/attention.wisp.svg --theme dark  -o /tmp/attention.dark.png
 
 | 项目   | 规则                                                                                                                         |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| 网格   | 所有元素 x/y/宽/高取 **8px** 的倍数                                                                                          |
+| 网格   | 节点按 **8px** 网格布局，连线折点可取半格或小数以对齐锚点                                                                    |
 | 字号   | 只用 **12**（注释）/ **14**（标签）/ **18**（标题）；lint 容差 ±1                                                            |
 | 线宽   | 中性节点 **1**；hue 节点和连线 **1.25**；强调 **2**（一张图一两处）                                                          |
 | 圆角   | **4px**，与页面的 box 圆角一致：Excalidraw `roundness: {type: 3, value: 4}`，draw.io `rounded=1;absoluteArcSize=1;arcSize=8` |
@@ -219,7 +221,7 @@ alt 写入 SVG 的 `<title>`，引号中的说明成为图注；`#page=<页面�
 | draw.io 标签里的 `\(...\)` 原样显示          | 页面要写 `math="1"`（lint 的 `math` 规则会报错）                      |
 | 公式把节点撑破                               | 公式不换行：加宽节点或拆成两行，写完看预览                            |
 | 短连线加标签，标签压住箭头头部               | 节点间距 ≥ 96 再加标签，否则去掉标签，把说明写进最下方的注释          |
-| 坐标不在 8px 网格上                          | 所有数值取 8 的倍数                                                   |
+| 坐标不在 8px 网格上                          | 节点位置取 8 的倍数，折点优先对齐锚点                                 |
 | `.drawio` 提交了压缩格式                     | `$W normalize` 解压；File → Properties 取消 Compressed                |
 | draw.io 标签里的 `&` 没转义                  | `html=1` 时写成 `&amp;amp;`，换行写 `&lt;br&gt;`                      |
 | 中文标签过长被截断                           | 每行 ≤ 8–10 个汉字，用 `\n` / `<br>` 换行，加宽节点                   |

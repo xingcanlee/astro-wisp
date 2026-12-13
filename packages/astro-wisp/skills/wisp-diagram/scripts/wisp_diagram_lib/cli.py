@@ -14,7 +14,7 @@ from .env import GENERATOR, WispError, cache_dir
 USAGE = """用法：uv run <skill>/scripts/wisp_diagram.py <命令> [...]
 
 命令：
-  lint <文件|glob>... [--fix] [--strict]     颜色 / 字号 / 网格 / 阴影 / 渐变 / 文件大小检查
+  lint <文件|glob>... [--fix] [--strict]     颜色 / 字号 / 网格 / 箭头方向 / 阴影 / 渐变 / 文件大小检查
   normalize <文件|glob>... [--check]         解压 drawio、格式化 JSON、精简 Excalidraw appState
   migrate --from <旧palette.json> <文件|glob>... [--check]   调色板换代：按令牌名改写颜色、线宽、圆角
   build <文件|目录>... [选项]                源文件 → 可移植 .wisp.svg
@@ -47,6 +47,10 @@ def _js_str(v) -> str:
 
 def cmd_lint(files: list[str], fix: bool = False, strict: bool = False, log=_out) -> int:
     """退出码：0 无 error；1 有 error（--strict 时 warn 也算）；2 用法或读写错误。"""
+    from functools import partial
+
+    from .build import output_path_for
+    from .drawio import list_pages
     from .lint import apply_fixes, lint_drawio, lint_excalidraw
 
     targets = expand_args(files)
@@ -62,7 +66,15 @@ def cmd_lint(files: list[str], fix: bool = False, strict: bool = False, log=_out
             continue
         try:
             src = Path(f).read_text("utf-8")
-            run = lint_excalidraw if kind == "excalidraw" else lint_drawio
+            run = lint_excalidraw
+            if kind == "drawio":
+                # 新图在首次 build 前也能检查源文件。产物新鲜度由 diagram check 校验。
+                pages = {}
+                for index in range(len(list_pages(src)) or 1):
+                    output = Path(output_path_for(f, index))
+                    if output.is_file():
+                        pages[index] = output.read_text("utf-8")
+                run = partial(lint_drawio, svg_pages=pages)
             issues = run(src)
             if fix and any(i.fix for i in issues):
                 nxt = apply_fixes(kind, src, issues)

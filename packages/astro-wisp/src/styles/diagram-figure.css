@@ -42,7 +42,7 @@
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
-    padding: 0.875rem 1rem;
+    padding: 0.5rem;
     border: 1px solid var(--wisp-border);
     border-radius: 4px;
     background-color: var(--wisp-bg);
@@ -64,11 +64,8 @@
     max-inline-size: 100%;
     min-width: 0;
   }
-  /* 窄屏图表保留在容器内缩放不裁切，轻度向两侧外扩 0.5rem 争取额外画布宽度，题注仍贴正文左缘 */
+  /* 窄屏图表保留在容器内缩放不裁切，轻度向两侧外扩 0.5rem 争取额外画布宽度，题注仍在正文栏内居中 */
   @media (max-width: 40rem) {
-    .wisp-diagram-body {
-      padding: 0.5rem 0.625rem;
-    }
     .prose > .wisp-diagram:not(.wisp-wide) > .wisp-diagram-body {
       max-width: none;
       max-inline-size: none;

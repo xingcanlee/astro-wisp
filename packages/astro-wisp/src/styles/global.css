@@ -15,6 +15,7 @@
 @import './code.css' layer(utilities);
 @import './lightbox.css' layer(utilities);
 @import './prose.css' layer(utilities);
+@import './pele-reader.css' layer(utilities);
 
 @plugin "@tailwindcss/typography";
 
@@ -723,9 +724,13 @@
       --wisp-fade-start-pos: 100%;
       --wisp-fade-end-pos: 0;
     }
+    /* 渐隐只作用于画布内部，避免把图框和滚动条一起擦掉。 */
+    :where(.wisp-pele-body, .wisp-diagram-body) {
+      mask-clip: no-clip, padding-box, padding-box;
+    }
     /* 表格首列吸左：仅右侧渐隐 */
     :where(.wisp-table, .prose > table) {
-      --wisp-fade-size: 2.25rem;
+      --wisp-fade-size: 1.5rem;
       --wisp-fade-dir: right;
       --wisp-fade-end-pos: 100%;
       mask:

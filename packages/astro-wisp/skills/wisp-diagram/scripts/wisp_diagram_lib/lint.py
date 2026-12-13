@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -34,7 +35,7 @@ class LintFix:
 @dataclass
 class LintIssue:
     level: str  # error | warn
-    rule: str  # palette-color | font-size | grid | shadow | gradient | file-size | compressed | width | math | hue-count
+    rule: str  # palette-color | font-size | grid | shadow | gradient | file-size | compressed | width | math | hue-count | arrow-direction
     message: str
     element_id: str | None = None
     fix: LintFix | None = None
@@ -222,7 +223,76 @@ def _drawio_pages(root: Node) -> list[Node]:
     return []
 
 
-def lint_drawio(xml: str) -> list[LintIssue]:
+# draw.io 的 classic / block 箭头从尖端画到第一翼。SVGO 可把相对坐标间的
+# 空格和 l 省掉，或把首段改写成绝对 L。正交箭头的轴向距离约为翼宽的两倍。
+_SVG_NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
+_TIP = re.compile(
+    rf"([Mm])\s*({_SVG_NUM})[\s,]*({_SVG_NUM})[\s,]*([Ll]?)[\s,]*({_SVG_NUM})[\s,]*({_SVG_NUM})"
+)
+
+
+def _arrow_direction(path: str) -> str | None:
+    # 双向箭头的两个闭合路径有时会被合并，末尾一个才是终点。
+    tip = re.split(r"[zZ]\s*(?=[mM])", path)[-1]
+    match = _TIP.match(tip)
+    if not match or not tip.endswith(("z", "Z")):
+        return None
+    move, x, y, line, u, v = match.groups()
+    dx, dy = float(u), float(v)
+    if (line or move).isupper():
+        dx -= float(x)
+        dy -= float(y)
+    if abs(dx) > 1.5 * abs(dy):
+        return "right" if dx < 0 else "left"
+    if abs(dy) > 1.5 * abs(dx):
+        return "down" if dy < 0 else "up"
+    return None
+
+
+def _arrow_issues(cells: list[Node], svg: str, page: int) -> list[LintIssue]:
+    """只核对显式指定单条入口边的正交箭头。角点、自动选边和旋转节点没有唯一的轴向。"""
+    targets = {}
+    for cell in cells:
+        a = cell.attrs or {}
+        if a.get("vertex") == "1" and a.get("id"):
+            targets[a["id"]] = parse_style(a.get("style", ""))
+    groups = {g.attrib["data-cell-id"]: g for g in ET.fromstring(svg).iter() if "data-cell-id" in g.attrib}
+    issues = []
+    for cell in cells:
+        a = cell.attrs or {}
+        if a.get("edge") != "1" or a.get("id") not in groups or a.get("target") not in targets:
+            continue
+        style = parse_style(a.get("style", ""))
+        if style.get("edgeStyle") != "orthogonalEdgeStyle" or style.get("endArrow", "classic") not in ("classic", "block"):
+            continue
+        target = targets[a["target"]]
+        if target.get("rotation", "0") != "0" or target.get("direction", "east") != "east":
+            continue
+        x = _js_to_number(style.get("entryX", "nan"))
+        y = _js_to_number(style.get("entryY", "nan"))
+        if x is None or y is None:
+            continue
+        if x in (0, 1) and 0 < y < 1:
+            expected = "right" if x == 0 else "left"
+        elif y in (0, 1) and 0 < x < 1:
+            expected = "down" if y == 0 else "up"
+        else:
+            continue
+        paths = groups[a["id"]].findall("{*}path")
+        if len(paths) < 2 or "transform" in paths[-1].attrib:
+            continue
+        actual = _arrow_direction(paths[-1].get("d", ""))
+        if actual and actual != expected:
+            issues.append(LintIssue(
+                "warn", "arrow-direction",
+                f"page {page}: SVG arrow points {actual}, expected {expected} into {a['target']} "
+                f"at ({x:g}, {y:g}); align the final segment to the entry anchor and rebuild",
+                a["id"],
+            ))
+    return issues
+
+
+def lint_drawio(xml: str, *, svg_pages: dict[int, str] | None = None) -> list[LintIssue]:
     issues: list[LintIssue] = []
     size = len(xml.encode("utf-8"))
     if size > MAX_SOURCE_BYTES:
@@ -233,6 +303,8 @@ def lint_drawio(xml: str) -> list[LintIssue]:
     for pi, page in enumerate(_drawio_pages(parse_xml(plain))):
         cells: list[Node] = []
         _collect_cells(page, cells)
+        if svg_pages and pi in svg_pages:
+            issues.extend(_arrow_issues(cells, svg_pages[pi], pi + 1))
         models = page.elements("mxGraphModel")
         math_on = bool(models) and (models[0].attrs or {}).get("math") == "1"
         lo = hi = None

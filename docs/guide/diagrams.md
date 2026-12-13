@@ -2,6 +2,12 @@
 
 Wisp 支持三类图表。本文说明如何选择、如何放置源文件、如何引用，以及如何构建、检查和下载。
 
+## Mermaid 窄屏阅读
+
+在 `wisp({ mermaid: { adaptive: true } })` 中开启。图面足够宽时显示原图。窄屏按实际空间切换紧凑流程图、消息顺序或类关系，读者可以随时选回原图。并行时序保留泳道。打印、下载和放大使用原始 SVG。
+
+在 Mermaid 围栏的语言名后加 `layout="original"` 可保留原图。对标明每条分支条件的决策树，使用 `layout="branches"` 生成分支路径。存在汇合、回环或无法解释的语法时回退到原图。
+
 ## 一、选择图表工具
 
 | 场景                                           | 工具       | 源文件                         | 产物                                 |
@@ -106,7 +112,7 @@ pnpm diagram export src/content/posts/my-post/diagrams/flow.wisp.svg --png --the
 
 ## 六、源文件下载
 
-每张图的题注行右端默认显示“源文件”链接（draw.io 图另有“draw.io”链接），读者可以下载 `.excalidraw` 或 `.drawio` 后再编辑。
+图下的题注整体居中，换行后各行左对齐。题注下方的操作行居中排列，默认显示“源文件”链接（draw.io 图另有“draw.io”链接），读者可以下载 `.excalidraw` 或 `.drawio` 后再编辑。
 
 - 下载地址为 `/diagrams/<文章 id>/<文件名>`，共用图为 `/diagrams/shared/<文件名>`。
 - 构建时源文件会被复制到 `dist/diagrams/`。开发服务器也会直接提供这些地址。

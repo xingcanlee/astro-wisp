@@ -591,6 +591,22 @@ import Icon from 'virtual:wisp/components/Icon';
       close.focus({ preventScroll: true });
     }
 
+    // 行名占去一半以上时，让它和其他列一起滚动。
+    const keys = new ResizeObserver((entries) => {
+      for (const { target } of entries) {
+        const wrap = target.closest('.wisp-table, .wisp-lightbox-table');
+        const first = wrap?.querySelector('tr > :is(th,td):first-child:not([colspan])');
+        if (wrap && first)
+          wrap.toggleAttribute('data-wisp-wide-key', first.clientWidth > wrap.clientWidth / 2);
+      }
+    });
+    const watchKey = (wrap: Element) => {
+      const first = wrap.querySelector('tr > :is(th,td):first-child:not([colspan])');
+      if (first) {
+        keys.observe(wrap);
+        keys.observe(first);
+      }
+    };
     function openTable(table: HTMLTableElement, trigger: HTMLElement | null = null) {
       if (dialog.open) dialog.close();
       activeMode = 'table';
@@ -613,6 +629,7 @@ import Icon from 'virtual:wisp/components/Icon';
       const wrap = document.createElement('div');
       wrap.className = 'prose wisp-lightbox-table';
       wrap.append(clone);
+      watchKey(wrap);
       wrap.addEventListener('click', (event) => {
         const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
         if (link) dialog.close();
@@ -637,6 +654,7 @@ import Icon from 'virtual:wisp/components/Icon';
     function enhanceTable(tableWrap: HTMLElement) {
       if (tableWrap.dataset.wispLightboxBound) return;
       if (tableWrap.closest('.wisp-interactive, .wisp-interactive__scroll, dialog')) return;
+      watchKey(tableWrap);
       const table = tableWrap.querySelector(':scope > table');
       if (!(table instanceof HTMLTableElement)) return;
       tableWrap.dataset.wispLightboxBound = '1';
@@ -664,8 +682,7 @@ import Icon from 'virtual:wisp/components/Icon';
       );
       btn.setAttribute('title', labels.openTable);
       const expandIcon = createExpandIcon();
-      if (expandIcon) btn.append(expandIcon);
-      btn.append(labels.openTable);
+      btn.append(expandIcon ?? labels.openTable);
       const hint = document.createElement('span');
       hint.className = 'wisp-scroll-hint';
       hint.setAttribute('aria-hidden', 'true');
@@ -718,6 +735,13 @@ import Icon from 'virtual:wisp/components/Icon';
               state.scale < 1
             ) {
               setZoomAtCenter(1, false);
+              // 从图的阅读起点进入原图，图面轻触仍看全图。
+              if (metrics && source.closest('.wisp-pele-body')) {
+                panBy(
+                  Math.max(0, (metrics.nw - metrics.vw) / 2 + 16),
+                  Math.max(0, (metrics.nh - metrics.vh) / 2 + 56),
+                );
+              }
             }
           });
           let actions = host.querySelector(':scope > .wisp-fig-actions');
@@ -726,11 +750,15 @@ import Icon from 'virtual:wisp/components/Icon';
             actions.className = 'wisp-fig-actions';
             host.append(actions);
           }
+          if (!actions.childElementCount) btn.title = text.textContent;
           actions.prepend(btn);
           trigger = btn;
         }
       }
       source.addEventListener('click', () => open(source, trigger));
+      host
+        ?.querySelector('.wisp-pele-reader > svg')
+        ?.addEventListener('click', () => open(source, trigger));
     }
 
     for (const source of document.querySelectorAll('.prose img, .prose svg')) {
@@ -744,6 +772,7 @@ import Icon from 'virtual:wisp/components/Icon';
       )
         continue;
       if (source instanceof SVGElement) {
+        if (source.closest('.wisp-pele-reader')) continue;
         if (source.matches('.wisp-icon') || source.parentElement?.closest('svg')) continue;
         if (!source.closest('figure, .wisp-pele-body, .wisp-diagram-body')) continue;
       }

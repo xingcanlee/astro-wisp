@@ -60,7 +60,16 @@ const split = (t: string) => {
         <summary>
           <span class="wisp-series-name">{title}</span>
           <span class="wisp-series-sr">{sep}</span>
-          <span class="wisp-series-count">{pos?.short ?? count}</span>
+          <span class="wisp-series-count">
+            {pos && pos.meta.includes('/') ? (
+              <>
+                <span class="wisp-series-sr">{pos.short}</span>
+                <span aria-hidden="true">{pos.meta}</span>
+              </>
+            ) : (
+              (pos?.short ?? count)
+            )}
+          </span>
           <span class="wisp-series-toggle-ico" aria-hidden="true">
             <Icon name="chevron-down" />
           </span>
@@ -219,7 +228,7 @@ const split = (t: string) => {
       min-width: 0;
       white-space: normal;
       overflow-wrap: anywhere;
-      text-wrap: balance;
+      text-wrap: wrap;
     }
     .wisp-series-sr {
       position: absolute;

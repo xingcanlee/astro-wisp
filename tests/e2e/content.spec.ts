@@ -7,6 +7,33 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
+test('中文正文两端对齐，窄屏标题按可用宽度换行，代码和数学保持原有字距', async ({ page }) => {
+  const body = page.locator('.wisp-post-body');
+  await expect(page.locator('.wisp-chapter-title')).toHaveCSS('text-wrap-mode', 'wrap');
+  for (const sel of ['.wisp-chapter-title', '.wisp-post-body > h2', '.wisp-post-body > h3']) {
+    await expect(page.locator(sel).first()).toHaveCSS('text-wrap-style', 'auto');
+  }
+  const paragraph = body
+    .locator(':scope > p:not([data-wisp-long-word], :has(code, .katex))')
+    .first();
+  await expect(paragraph).toHaveCSS('text-align', 'justify');
+  await expect(paragraph).toHaveCSS('text-align-last', 'start');
+  await expect(body.locator(':scope > p:has(code, .katex)').first()).toHaveCSS(
+    'text-align',
+    'start',
+  );
+  await expect(body.locator('.wisp-notes')).toHaveCSS('content-visibility', 'visible');
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(body.locator(':scope > p:has(code, .katex)').first()).toHaveCSS(
+    'text-align',
+    'start',
+  );
+  await expect(body.locator('.katex-display').first()).toHaveCSS('background-image', 'none');
+  const anchor = body.locator('h3 a.wisp-heading-anchor').first();
+  await expect(anchor).toHaveCSS('height', '44px');
+  await expect(anchor).toHaveCSS('width', '44px');
+});
+
 test('Mermaid：6 个 .wisp-pele，各含 SVG', async ({ page }) => {
   await expect(page.locator('.wisp-pele')).toHaveCount(6);
   await expect(page.locator('.wisp-pele svg.pele')).toHaveCount(6);
@@ -86,7 +113,7 @@ test('图表 figure 存在，下载链接返回 200', async ({ page, request }) 
   }
 });
 
-test('所有 figure 题注在图下全宽左对齐，桌面和窄屏操作行都紧随题注', async ({ page }) => {
+test('图片、图表和 Mermaid 的题注及多项操作组居中，长题注按行左对齐', async ({ page }) => {
   // 带标题的 Markdown 图片 → figure + 题注，title 不再留在 img 上；不带标题的图片保持原样
   const img = page.locator('figure.wisp-image');
   await expect(img).toHaveCount(1);
@@ -95,7 +122,7 @@ test('所有 figure 题注在图下全宽左对齐，桌面和窄屏操作行都
   await expect(page.locator('.prose p > img:only-child')).toHaveCount(1);
   // Mermaid 围栏 caption=
   await expect(page.locator('figure.wisp-pele figcaption .wisp-fig-no')).toHaveText('图 3：');
-  // 所有尺寸下工具行紧跟题注，聚焦前也可见。
+  // 所有尺寸下多项操作组紧跟题注，聚焦前也可见。
   const fig = page.locator('figure.wisp-diagram[aria-labelledby]').first();
   const [body, caption, actions] = await Promise.all([
     fig.locator('.wisp-diagram-body').boundingBox(),
@@ -108,8 +135,68 @@ test('所有 figure 题注在图下全宽左对齐，桌面和窄屏操作行都
   expect((await zoom.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   expect(actions!.y).toBeGreaterThanOrEqual(caption!.y + caption!.height - 1);
   expect(actions!.y).toBeGreaterThanOrEqual(body!.y + body!.height - 1);
-  expect(Math.abs(actions!.x - caption!.x)).toBeLessThan(2);
+  for (const figure of [img, fig, page.locator('figure.wisp-pele:has(figcaption)').first()]) {
+    const frame = figure.locator(':scope > :is(img, .wisp-pele-body, .wisp-diagram-body)');
+    await expect(frame).toHaveCSS('border-width', '1px');
+    await expect(frame).toHaveCSS('border-radius', '4px');
+    const bounds = (await figure.boundingBox())!;
+    const parts = figure === fig ? ['figcaption', '.wisp-fig-actions'] : ['figcaption'];
+    for (const part of parts) {
+      const box = (await figure.locator(part).boundingBox())!;
+      expect(Math.abs(box.x + box.width / 2 - bounds.x - bounds.width / 2)).toBeLessThan(1);
+    }
+  }
+  const label = fig.locator('figcaption');
+  await label.evaluate((el) => {
+    el.textContent = '图 1：短题注';
+  });
+  expect((await label.boundingBox())!.width).toBeLessThan(body!.width / 2);
+  await label.evaluate((el) => {
+    el.textContent = '换行时保持正文阅读方向。'.repeat(12);
+  });
+  await expect(label).toHaveCSS('text-align', 'start');
+  expect((await label.boundingBox())!.height).toBeGreaterThan(caption!.height);
   await expect(page.locator('figure.wisp-diagram > .wisp-fig-actions')).toHaveCount(4);
+});
+
+test('单个放大图标靠右，表格不遮挡滚动条，Mermaid 长题注不与图标相交', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const hover = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+  for (const host of [
+    page.locator('.wisp-table-frame').first(),
+    page.locator('figure.wisp-pele:has(figcaption)').first(),
+    page.locator('figure.wisp-image').first(),
+  ]) {
+    const trigger = host.locator('button.wisp-lightbox-trigger');
+    const caption = host.locator('figcaption');
+    if (await caption.count()) {
+      await caption.evaluate((el) => {
+        el.textContent = '长题注折行后也要留出放大入口。'.repeat(3);
+      });
+      await expect(trigger.locator('.wisp-lightbox-trigger-text')).toBeHidden();
+    }
+    await expect(trigger).toHaveAccessibleName(/.+/);
+    await trigger.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    await expect(trigger).toHaveCSS('opacity', hover ? '0' : '1');
+    const bounds = (await host.boundingBox())!;
+    const body = (await host
+      .locator(':scope > :is(.wisp-table, .wisp-pele-body, img)')
+      .boundingBox())!;
+    const icon = (await trigger.boundingBox())!;
+    expect(icon.width).toBe(hover ? 32 : 44);
+    expect(icon.height).toBe(icon.width);
+    expect(icon.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
+    expect(Math.abs(icon.x + icon.width - bounds.x - bounds.width)).toBeLessThan(1);
+    const label = (await caption.count()) ? await caption.boundingBox() : null;
+    if (label) {
+      expect(label.x + label.width).toBeLessThanOrEqual(icon.x + 1);
+      expect(icon.y + icon.height / 2).toBeCloseTo(label.y + label.height / 2, 0);
+    }
+    await trigger.focus();
+    await expect(trigger).toHaveCSS('opacity', '1');
+    expect((await host.boundingBox())!.height).toBe(bounds.height);
+  }
 });
 
 test('图表和 Mermaid SVG 可用键盘打开 lightbox，并恢复焦点', async ({ page }) => {
@@ -432,6 +519,19 @@ test('窄屏下图片的放大按钮落在图体下方，不遮挡图或题注',
 
 test.describe('触屏图解', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 640 } });
+  test('Mermaid 原图打开后先显示左上角的阅读起点', async ({ page }) => {
+    const figure = page.locator('figure.wisp-pele').first();
+    await figure
+      .locator('svg.pele')
+      .first()
+      .evaluate((e) => e.setAttribute('viewBox', '0 0 1200 900'));
+    await figure.locator('button[data-wisp-lightbox-trigger]').tap();
+    const artwork = page.locator('dialog[open] [data-lightbox-media] svg.pele').first();
+    const rect = (await artwork.boundingBox())!;
+    expect(rect.width).toBeGreaterThan(320);
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.y).toBeGreaterThanOrEqual(0);
+  });
   test('点图看概览，放大操作直达原始尺寸并保留操作热区', async ({ page }) => {
     const figure = page.locator('figure.wisp-diagram[aria-labelledby]').first();
     const trigger = figure.locator('[data-wisp-lightbox-trigger]');
@@ -460,6 +560,13 @@ test('表格支持全屏弹窗查看（保留文本可读、隐藏图片缩放�
   const dialog = page.locator('dialog.wisp-lightbox');
   await expect(dialog).toHaveAttribute('open', '');
   await expect(dialog).toHaveAttribute('data-mode', 'table');
+  if (page.viewportSize()!.width < 768) {
+    const stage = dialog.locator('[data-lightbox-stage]');
+    await stage.evaluate((el) => (el.scrollLeft = el.scrollWidth));
+    await expect.poll(() => stage.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(dialog.locator('tbody td').first()).toHaveCSS('position', 'sticky');
+    expect((await dialog.locator('tbody td').first().boundingBox())!.x).toBeGreaterThanOrEqual(0);
+  }
   await expect(dialog.locator('[data-lightbox-media] .wisp-lightbox-table table')).toBeVisible();
   await expect(dialog.locator('[data-lightbox-chrome]')).toBeHidden();
   await expect(dialog.locator('[data-lightbox-close]')).toBeFocused();
@@ -475,4 +582,27 @@ test('表格支持全屏弹窗查看（保留文本可读、隐藏图片缩放�
   await expect(dialog).not.toHaveAttribute('open', '');
   await expect(dialog).not.toHaveAttribute('data-mode', 'table');
   await expect(expand).toBeFocused();
+});
+
+test('打印表格释放滚动区和首列，隐藏放大按钮', async ({ page }) => {
+  await page.emulateMedia({ media: 'print' });
+  const frame = page.locator('.wisp-table-frame').first();
+  await expect(frame.locator('button[data-wisp-table-expand]')).toBeHidden();
+  await expect(frame.locator('.wisp-table')).toHaveCSS('overflow-x', 'visible');
+  await expect(frame.locator('td').first()).toHaveCSS('position', 'static');
+});
+test('窄屏与放大字号时品牌热区和导航不重叠', async ({ page }) => {
+  for (const width of [320, 375, 425]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const size of ['100%', '125%']) {
+      await page.evaluate((value) => (document.documentElement.style.fontSize = value), size);
+      const b = (await page.locator('.wisp-brand').first().boundingBox())!;
+      const a = (await page.locator('.wisp-nav a').first().boundingBox())!;
+      expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(44);
+      expect(b.x + b.width).toBeLessThanOrEqual(a.x);
+      expect(
+        await page.locator('.wisp-nav ul').evaluate((e) => e.scrollWidth - e.clientWidth),
+      ).toBeLessThanOrEqual(1);
+    }
+  }
 });

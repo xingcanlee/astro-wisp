@@ -311,6 +311,7 @@ export default function wisp(input: WispConfigInput = {}): AstroIntegration {
             remarkPele,
             {
               strict: config.mermaid.strict,
+              adaptive: config.mermaid.adaptive,
               dev,
               lang: config.site.lang,
               math: config.features.math,

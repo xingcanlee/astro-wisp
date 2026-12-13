@@ -228,6 +228,10 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
     </main>
     <Footer />
     <Lightbox />
+    <script>
+      import { initDiagramReaders } from '../lib/pele-reader-client';
+      initDiagramReaders();
+    </script>
     <CopyButton />
     <Citations />
     {config.features.search && config.routes.search && <Search />}
@@ -252,28 +256,6 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
           if ((el.getAttribute(name) || '') === v) return;
           if (v) el.setAttribute(name, v);
           else el.removeAttribute(name);
-        };
-        // Show how much of a wide equation is visible even with overlay scrollbars.
-        const mathPosition = (el) => {
-          if (!el.classList.contains('katex-display')) return;
-          const max = el.scrollWidth - el.clientWidth;
-          return max > 1
-            ? [
-                ((100 * el.clientWidth) / el.scrollWidth).toFixed(2) + '%',
-                Math.min(100, (100 * Math.abs(el.scrollLeft)) / max).toFixed(2) + '%',
-              ]
-            : null;
-        };
-        const showPosition = (el, pos) => {
-          if (!pos) return;
-          el.style.setProperty('--wisp-math-view', pos[0]);
-          el.style.setProperty('--wisp-math-offset', pos[1]);
-        };
-        const mark = (el) => {
-          const v = side(el);
-          showPosition(el, mathPosition(el));
-          applyAttr(el, 'data-wisp-overflow', v);
-          return v;
         };
         const label = (el, overflow) => {
           // 键盘：只有溢出的容器是 Tab 停靠点。主题写的 tabindex 带 data-wisp-tab（无 JS 回落），
@@ -346,10 +328,8 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
           // 批量读 → 批量写，避免交替读写触发布局抖动
           const scrollEls = [...document.querySelectorAll(SEL)];
           const scrollSides = scrollEls.map((el) => side(el));
-          const mathViews = scrollEls.map(mathPosition);
           scrollEls.forEach((el, i) => {
             applyAttr(el, 'data-wisp-overflow', scrollSides[i]);
-            showPosition(el, mathViews[i]);
             label(el, scrollSides[i] !== '');
           });
         };
@@ -380,7 +360,7 @@ const needsCjkFont = /^(zh|ja|ko)\b/i.test(lang);
             pending.add(el);
             requestAnimationFrame(() => {
               pending.delete(el);
-              mark(el);
+              applyAttr(el, 'data-wisp-overflow', side(el));
             });
           },
           { capture: true, passive: true },

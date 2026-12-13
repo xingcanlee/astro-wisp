@@ -40,6 +40,16 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
     if (zh)
       visit(tree, 'element', (p: Element) => {
         if (p.tagName !== 'p') return;
+        // 长英文词不能像汉字一样逐字换行，避免撑开上行字距。
+        if (
+          !p.children.some(
+            (child) =>
+              child.type === 'element' &&
+              (child.tagName === 'code' || getClassList(child).includes('katex')),
+          ) &&
+          /[a-zA-Z0-9_]{8,}/.test(textOf(p))
+        )
+          p.properties.dataWispLongWord = '';
         const last = p.children.at(-1);
         if (last?.type !== 'text') return;
         if (/^[。！？：]$/.test(last.value)) {

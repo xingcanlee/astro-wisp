@@ -4,11 +4,13 @@ import type { Code, Html, Root, Parent } from 'mdast';
 import type { Plugin } from 'unified';
 import type { VFile } from 'vfile';
 import { peleMath } from '../lib/pele-math';
+import { readingView } from './pele-reader';
 import { figureCaptionHtml } from './figure-caption';
 
 export interface RemarkPeleOptions {
   /** true：渲染失败时抛错（构建失败）。 */
   strict?: boolean;
+  adaptive?: boolean;
   /** 开发模式：错误提示中附带 Pele 的源码片段。 */
   dev?: boolean;
   /** 站点语言（默认 'zh-CN'）；文章 frontmatter 的 lang 优先 */
@@ -83,9 +85,11 @@ function textOf(svg: string, tag: 'title' | 'desc'): string {
 }
 
 /** SVG 的原始宽度写成 --pele-w，CSS 据此限制最小缩放比例（见 figure.css）。 */
-function widthStyle(svg: string): string {
+function widthStyle(svg: string, minimum?: number): string {
   const w = Number(svg.match(/<svg\b[^>]*?\swidth="([\d.]+)"/)?.[1]);
-  return Number.isFinite(w) && w > 0 ? ` style="--pele-w:${Math.round(w)}px"` : '';
+  return Number.isFinite(w) && w > 0
+    ? ` style="--pele-w:${Math.round(w)}px${minimum ? `;--pele-min:${minimum}px` : ''}"`
+    : '';
 }
 
 /**
@@ -124,13 +128,34 @@ export function remarkPele(options: RemarkPeleOptions = {}): ReturnType<Plugin<[
           textOf(r.svg, 'desc') ||
           (zh ? TYPE_NAMES[r.type] || '图表' : TYPE_NAMES_EN[r.type] || 'Diagram');
         const caption = captionOf(node.meta);
+        const adaptive =
+          options.adaptive && ['flowchart', 'sequence', 'class', 'state'].includes(r.type);
+        const views =
+          adaptive && !/(?:^|\s)layout=["']original["'](?:\s|$)/.test(node.meta ?? '')
+            ? readingView(
+                node.value,
+                r,
+                'pele' + seq + '-',
+                zh,
+                mathResolver,
+                /(?:^|\s)layout=["']branches["'](?:\s|$)/.test(node.meta ?? ''),
+              )
+            : undefined;
+        const floor =
+          r.type === 'class'
+            ? 0.96
+            : r.type === 'sequence' && r.svg.includes('font-size="12"')
+              ? 1
+              : 0.88;
         const html: Html = {
           type: 'html',
           value:
             // 可横向滚动的容器需要能被键盘聚焦（WCAG scrollable-region-focusable），
             // 所以 role=img + aria-label 放在可聚焦的滚动容器上，而不是 figure 上
-            `<figure class="wisp-figure wisp-pele">` +
-            `<div class="wisp-pele-body" tabindex="0" role="img" aria-label="${escAttr(label)}"${widthStyle(r.svg)}>${r.svg}</div>` +
+            `<figure class="wisp-figure wisp-pele"${adaptive ? ` data-pele-min="${Math.ceil(r.width * floor)}"` : ''}>` +
+            (views?.controls ?? '') +
+            `<div class="wisp-pele-body" tabindex="0" role="img" aria-label="${escAttr(label)}"${widthStyle(r.svg, adaptive ? Math.ceil(r.width * floor) : undefined)}>${r.svg}</div>` +
+            (views?.body ?? '') +
             (caption ? `<figcaption>${figureCaptionHtml(caption)}</figcaption>` : '') +
             `</figure>`,
         };

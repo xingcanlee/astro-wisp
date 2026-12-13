@@ -54,6 +54,16 @@
   text-wrap: pretty;
   text-indent: 0;
 }
+/* 只排正文段落，标题、列表、图注、表格与公式保留各自的对齐方式。 */
+.wisp-post-body > p:lang(zh) {
+  text-align: justify;
+  text-align-last: start;
+  text-wrap: wrap;
+}
+.wisp-post-body > p:lang(zh):is([data-wisp-long-word], :has(code, .katex, sup + sup)) {
+  text-align: start;
+  text-wrap: pretty;
+}
 .prose > :first-child {
   margin-top: 0;
 }
@@ -63,7 +73,7 @@
 
 /* ---------- 标题：层级靠字号、字重和留白 ---------- */
 .wisp-post-body > :is(h2, h3) {
-  text-wrap: balance;
+  text-wrap: wrap;
 }
 .prose :is(h1, h2, h3, h4, h5, h6) {
   color: var(--wisp-fg);
@@ -220,6 +230,24 @@
   .prose :is(h2, h3) a.wisp-heading-anchor {
     padding: 0.45em;
     margin-block: -0.35em;
+  }
+}
+@media (max-width: 47.99rem) {
+  .wisp-post-body {
+    --wisp-hn-gap: 0.5rem;
+  }
+  .wisp-post-body > h2 {
+    font-size: 1.25rem;
+  }
+  .wisp-post-body > h3 {
+    font-size: 1.125rem;
+  }
+  .prose :is(h2, h3) a.wisp-heading-anchor {
+    font-size: 1rem;
+    /* 44px 点击区伸入页边留白，图标与末字仍相隔 8px。 */
+    padding: 0.875rem;
+    margin-block: -0.875rem;
+    margin-inline: -0.375rem -1rem;
   }
 }
 @media print {
@@ -651,7 +679,6 @@
   line-height: 1.4;
   text-align: start;
   vertical-align: middle;
-  text-wrap: balance;
   white-space: nowrap;
 }
 .prose th[data-wisp-wrap] {
@@ -799,6 +826,66 @@
   color: var(--wisp-fg);
 }
 
+/* 表内的长公式按逗号换行，单个不可分的式子让列撑宽。 */
+.prose :is(td, th) .katex:has(.wisp-math-seg) {
+  white-space: normal;
+}
+.prose :is(td, th):has(.katex) {
+  overflow-wrap: anywhere;
+}
+@container (max-width: 36rem) {
+  .prose .wisp-table table tr > :is(th, td):not([colspan]):has(.katex) {
+    width: 1%;
+    max-width: none;
+  }
+}
+.prose :is(details, blockquote, .wisp-callout) .wisp-table {
+  --wisp-cell-bg: var(--wisp-surface);
+}
+@media screen {
+  .prose .wisp-table :is(th, td):first-child:not([colspan]) {
+    background-color: var(--wisp-cell-bg, var(--wisp-bg));
+  }
+  .prose .wisp-table[data-wisp-wide-key] :is(th, td):first-child:not([colspan]) {
+    position: static;
+  }
+  .prose .wisp-table[data-wisp-wide-key] :is(th, td):first-child::after {
+    content: none;
+  }
+}
+
+@media print {
+  .prose .wisp-table-frame > :is(.wisp-lightbox-trigger, .wisp-scroll-hint) {
+    display: none !important;
+  }
+  .prose .wisp-table {
+    overflow: visible;
+    container-type: normal;
+    padding-bottom: 0;
+  }
+  .prose .wisp-table > table {
+    width: 100%;
+    font-size: 0.8125rem;
+  }
+  .prose .wisp-table tr {
+    break-inside: avoid;
+  }
+  .prose .wisp-table :is(th, td) code {
+    padding-inline: 0;
+  }
+  .prose .wisp-table thead {
+    display: table-header-group;
+  }
+  .prose .wisp-table :is(th, td),
+  .prose .wisp-table :is(th, td) :is(code, .wisp-tok) {
+    min-width: 0;
+    position: static;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ---------- 图片与图注 ---------- */
 .prose img {
   display: block;
@@ -896,10 +983,6 @@
   color: var(--wisp-muted);
   font-size: 0.875rem;
   line-height: 1.65;
-}
-.prose .wisp-notes {
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 280px;
 }
 .prose section[data-footnotes] > h2 {
   margin: 0 0 0.875rem;
