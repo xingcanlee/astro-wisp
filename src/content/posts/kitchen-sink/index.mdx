@@ -61,10 +61,10 @@ import MatMul from '../matrix-multiplication/MatMul.tsx';
 
 > 引用块内可以有多段文字。
 >
-> 第二段在同一个浅底要点块里，正文色，不用斜体。
+> 第二段沿用同一条细线，正文保持直立。
 
 > [!INTUITION]
-> 直觉提示块：用语义淡蓝底色与 `1px` 细边承载直觉拆解，内部行内代码 `q_t` 使用纸白底色。
+> 把 `q_t` 想成一个问题。键向量描述每个位置可能回答什么，点积衡量它们与问题的相关性。
 
 > [!WARNING] 注意边界
 > 注意提示块：用于标出常见误区或显存上限约束。
@@ -74,7 +74,7 @@ import MatMul from '../matrix-multiplication/MatMul.tsx';
 
 ## 引用与脚注
 
-引用标记是上标的编号，点击跳到文末「参考与注释」里对应的一条，悬停可以预览。[^a] 也可以在一段话中引用多个脚注。[^b]
+引用标记是上标的编号，点击跳到文末“参考与注释”里对应的一条，悬停可以预览。[^a] 也可以在一段话中引用多个脚注。[^b]
 
 缩放点积注意力把点积除以 $\sqrt{d_k}$，避免 softmax 进入饱和区[^attention]；FlashAttention 通过分块计算和在线 softmax 减少显存读写[^flash][^attention]。vLLM 的 PagedAttention 实现在 `csrc/attention/` 下[^vllm]。
 
@@ -352,7 +352,7 @@ pie title 一篇文章的时间分配
 
 ![Transformer block](../../shared/diagrams/transformer-block.drawio 'Figure 4. A narrow diagram whose caption is long enough to wrap onto a second line, so the actions stay on the first line')
 
-不写标题的图表只有下载链接：
+省略题注时，查看和源文件操作仍然可用。
 
 ![自注意力计算流程（无题注）](./diagrams/attention-flow.excalidraw)
 
