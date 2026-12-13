@@ -35,6 +35,50 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
     const lang = typeof fm?.lang === 'string' && fm.lang ? fm.lang : (options.lang ?? 'zh-CN');
     const zh = /^zh\b/i.test(lang);
 
+    // Keep the last few Han characters together without inserting invisible
+    // characters in the text a reader copies or the search index consumes.
+    if (zh)
+      visit(tree, 'element', (p: Element) => {
+        if (p.tagName !== 'p') return;
+        const last = p.children.at(-1);
+        if (last?.type !== 'text') return;
+        if (/^[。！？：]$/.test(last.value)) {
+          let first = p.children.length - 1;
+          while (first > 0) {
+            const prev = p.children[first - 1];
+            if (
+              prev.type !== 'element' ||
+              prev.tagName !== 'sup' ||
+              !prev.children.some(
+                (child) => child.type === 'element' && child.properties.dataFootnoteRef != null,
+              )
+            )
+              break;
+            first--;
+          }
+          // Preserve adjacent references as siblings for rehype-citations.
+          if (first < p.children.length - 1 && p.children.length - first <= 5) {
+            const tail = p.children.splice(first);
+            p.children.push({
+              type: 'element',
+              tagName: 'span',
+              properties: { className: ['wisp-keep'] },
+              children: tail,
+            });
+          }
+          return;
+        }
+        const ending = last.value.match(/\p{Script=Han}{3}[。！？]$/u)?.[0];
+        if (ending && last.value.length > ending.length) {
+          last.value = last.value.slice(0, -ending.length);
+          p.children.push({
+            type: 'element',
+            tagName: 'span',
+            properties: { className: ['wisp-keep'] },
+            children: [{ type: 'text', value: ending }],
+          });
+        }
+      });
     const processedTables = new WeakSet<Element>();
 
     visit(tree, 'element', (node: Element, index, parent) => {
@@ -79,6 +123,25 @@ export default function rehypeA11y(options: RehypeA11yOptions = {}) {
         const vis = visibleTextOf(node).trim();
         if (vis.length > 0 && vis.length <= 16 && /[=+\-<>≤≥≈→×·,∈]/.test(vis)) {
           node.properties.dataWispMathShort = '';
+        }
+        // An atomic KaTeX box can still strand the final punctuation in Chromium.
+        // Keep only a short formula and its terminal punctuation together.
+        if (
+          zh &&
+          parent?.type === 'element' &&
+          parent.tagName === 'p' &&
+          index !== undefined &&
+          vis.length <= 16
+        ) {
+          const after = parent.children[index + 1];
+          if (after?.type === 'text' && /^[）】》]*[。！？：]$/.test(after.value)) {
+            parent.children.splice(index, 2, {
+              type: 'element',
+              tagName: 'span',
+              properties: { className: ['wisp-keep'] },
+              children: [node, after],
+            });
+          }
         }
         return 'skip';
       }

@@ -72,7 +72,7 @@
   width: 2ch;
   margin-right: 1rem;
   text-align: right;
-  color: var(--wisp-subtle);
+  color: var(--wisp-muted);
   font-variant-numeric: tabular-nums;
   user-select: none;
   -webkit-user-select: none;
@@ -199,6 +199,8 @@
   right: calc(0.25rem + var(--wisp-code-bar));
 }
 .wisp-wrap[aria-pressed='true'] {
+  background-color: color-mix(in srgb, var(--wisp-accent) 10%, var(--wisp-code-bg));
+  border-bottom: 2px solid var(--wisp-accent);
   color: var(--wisp-accent);
   opacity: 1;
 }

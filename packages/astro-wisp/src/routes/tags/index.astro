@@ -95,14 +95,24 @@ if (terms.length > 0) {
       font-weight: 600;
     }
     .terms {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem 1.75rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      gap: 0.375rem 1.25rem;
       margin: 0;
       padding: 0;
       list-style: none;
     }
+    .terms li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      min-width: 0;
+      border-bottom: 1px solid var(--wisp-border);
+    }
     .terms a {
+      flex: 1;
+      overflow-wrap: anywhere;
+      padding-block: 0.375rem;
       color: var(--wisp-fg);
       transition: color 150ms;
     }

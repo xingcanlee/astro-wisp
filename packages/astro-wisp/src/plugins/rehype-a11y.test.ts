@@ -14,6 +14,11 @@ async function render(md: string, lang?: string): Promise<string> {
 }
 
 describe('rehype-a11y', () => {
+  it('让段末的连续脚注与标点同排，不拆散脚注组', async () => {
+    const html = await render('出处[^a][^b]。\n\n[^a]: 甲\n[^b]: 乙');
+    expect(html).toMatch(/wisp-keep"><sup>.*<\/sup><sup>.*<\/sup>。<\/span>/);
+  });
+
   it('表格包进 div.wisp-table；表头单元格带 scope；tabindex 带 data-wisp-tab（无 JS 回落，有 JS 时只有溢出的保留）', async () => {
     const html = await render('| a | b |\n| - | - |\n| 1 | 2 |');
     expect(html).toMatch(/^<div class="wisp-table" tabindex="0" data-wisp-tab="">\s*<table>/);
@@ -102,6 +107,11 @@ describe('rehype-a11y', () => {
     expect(html).toContain('<p>正文 <code>BatchExecutionDescriptor</code> 不拆。</p>');
   });
 
+  it('保持中文段尾及短公式后的句号同排，不改复制文本', async () => {
+    const html = await render('这里需要比较计算量。\n\n结果为 $x+1$。');
+    expect(html).toContain('<span class="wisp-keep">计算量。</span>');
+    expect(html).toMatch(/class="wisp-keep"><span class="katex"[^>]*>[\s\S]+。<\/span>/);
+  });
   it('非中文站点块级公式使用 Formula，行内公式紧跟标点标 data-wisp-kinsoku', async () => {
     const enHtml = await render('$$\nx=1\n$$', 'en');
     expect(enHtml).toContain('aria-label="Formula"');

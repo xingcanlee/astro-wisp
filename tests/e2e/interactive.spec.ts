@@ -62,9 +62,9 @@ test('全屏 dialog 保持步骤状态，Esc 关闭后焦点返回触发按钮',
       .evaluate(
         (svg: SVGSVGElement) => svg.getBoundingClientRect().width / svg.viewBox.baseVal.width,
       );
-  if (page.viewportSize()!.width > 768) {
-    await dialog.getByRole('button', { name: /原始大小/ }).click();
-  }
+  await expect(stage).toHaveAttribute('data-scale', 'fit');
+  expect(await stage.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await dialog.getByRole('button', { name: /原始大小/ }).click();
   expect(await scale()).toBeCloseTo(1, 1);
   await dialog.getByRole('button', { name: /放大到两倍/ }).click();
   expect(await scale()).toBeCloseTo(2, 1);
@@ -91,8 +91,11 @@ test('滑块边界、模式切换与自动演示开关', async ({ page }) => {
   await expect(prev).not.toHaveAttribute('disabled');
 
   const range = figure.locator('.wisp-slider__input');
+  const reset = figure.locator('[aria-keyshortcuts="r"]');
+  await expect(reset).toBeHidden();
   await expect(range).toHaveAttribute('max', '13');
   await range.fill('13');
+  await expect(reset).toBeVisible();
   await expect(figure.locator('.wisp-slider__val')).toHaveText('14 / 14');
   await expect(next).toHaveAttribute('aria-disabled', 'true');
 

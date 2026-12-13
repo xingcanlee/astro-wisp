@@ -128,18 +128,11 @@ const lead = config.home.lead ?? config.site.description;
         <p class="home-lead">{lead}</p>
         {series.length === 0 && (
           <p class="home-colophon">
-            {colophonItems.map((item, idx) => (
-              <>
-                {idx > 0 && (
-                  <span class="home-colophon-sep" aria-hidden="true">
-                    {' · '}
-                  </span>
-                )}
-                <span>
-                  {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
-                  {item.label}
-                </span>
-              </>
+            {colophonItems.map((item) => (
+              <span>
+                {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
+                {item.label}
+              </span>
             ))}
           </p>
         )}
@@ -158,18 +151,11 @@ const lead = config.home.lead ?? config.site.description;
       {series.length > 0 && (
         <aside class="home-title-aside" aria-label={zh ? '系列速览' : 'Series overview'}>
           <p class="home-colophon">
-            {colophonItems.map((item, idx) => (
-              <>
-                {idx > 0 && (
-                  <span class="home-colophon-sep" aria-hidden="true">
-                    {' · '}
-                  </span>
-                )}
-                <span>
-                  {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
-                  {item.label}
-                </span>
-              </>
+            {colophonItems.map((item) => (
+              <span>
+                {item.value !== undefined && <span class="home-stat-num">{item.value}</span>}
+                {item.label}
+              </span>
             ))}
           </p>
           <ol class="home-index-jump">
@@ -405,8 +391,24 @@ const lead = config.home.lead ?? config.site.description;
       color: var(--wisp-fg);
       font-weight: 500;
     }
-    .home-colophon-sep {
-      color: var(--wisp-subtle);
+    .home-colophon {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2rem 1rem;
+    }
+    @media (max-width: 32rem) {
+      .home-actions .wisp-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .home-actions .wisp-btn--primary + .wisp-btn {
+        background: transparent;
+        border-color: transparent;
+        color: var(--wisp-accent);
+      }
+      .home-actions .wisp-btn--primary + .wisp-btn:hover {
+        text-decoration: underline;
+      }
     }
     .home-actions {
       display: flex;

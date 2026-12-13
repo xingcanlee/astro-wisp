@@ -249,7 +249,18 @@ const searchMeta = (p: (typeof posts)[number]) =>
     const byYear = document.getElementById('arch-by-year');
     let mode =
       modeBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.archMode ?? 'year';
+    const defaultMode = mode;
     let filter = 'all';
+    function restore() {
+      const params = new URLSearchParams(location.search);
+      mode =
+        modeBtns.find((b) => b.dataset.archMode === params.get('view'))?.dataset.archMode ??
+        defaultMode;
+      filter =
+        filterBtns.find((b) => b.dataset.archSeries === params.get('series'))?.dataset.archSeries ??
+        'all';
+      if (searchInput) searchInput.value = params.get('q') ?? '';
+    }
 
     const syncCount = (sec: HTMLElement, visible: number, filtered: boolean) => {
       const countEl = sec.querySelector<HTMLElement>('.count');
@@ -258,7 +269,19 @@ const searchMeta = (p: (typeof posts)[number]) =>
       countEl.textContent = filtered ? String(visible) : countEl.dataset.total;
     };
 
-    const apply = (announce = true) => {
+    const apply = (announce = true, updateUrl = true) => {
+      if (updateUrl) {
+        const url = new URL(location.href);
+        for (const [key, value] of Object.entries({
+          q: searchInput?.value.trim(),
+          series: filter === 'all' ? '' : filter,
+          view: mode === defaultMode ? '' : mode,
+        })) {
+          if (value) url.searchParams.set(key, value);
+          else url.searchParams.delete(key);
+        }
+        if (url.href !== location.href) history.replaceState(history.state, '', url);
+      }
       const query = (searchInput?.value ?? '').trim().toLowerCase();
       const terms = query.split(/\s+/).filter(Boolean);
       const filtered = terms.length > 0 || filter !== 'all';
@@ -328,6 +351,13 @@ const searchMeta = (p: (typeof posts)[number]) =>
       }
     };
 
+    const syncLocation = () => {
+      restore();
+      apply(true, false);
+    };
+    window.addEventListener('pageshow', syncLocation);
+    window.addEventListener('popstate', syncLocation);
+    syncLocation();
     filterSelect?.addEventListener('change', () => {
       filter = filterSelect.value;
       apply(true);

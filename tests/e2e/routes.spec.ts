@@ -65,6 +65,12 @@ test('移动归档筛选保留至宽屏，搜索优先显示标题命中并标�
   const select = page.locator('[data-arch-select]');
   await expect(select).toBeVisible();
   const [series] = await select.selectOption({ index: 1 });
+  const query = page.locator('#arch-search-input');
+  await query.fill('分数');
+  await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('分数');
+  await page.reload();
+  await expect(query).toHaveValue('分数');
+  await expect(select).toHaveValue(series);
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator(`[data-arch-series="${series}"]`)).toHaveAttribute(
     'aria-pressed',
