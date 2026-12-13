@@ -220,11 +220,32 @@ class Checker:
             prev = n
 
     # ------------------------------------------------------------ 图片与图表
+    @staticmethod
+    def markdown_images(text: str):
+        """Read single-line image labels, including nested and escaped brackets."""
+        destination = re.compile(r"""\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)""")
+        for start in re.finditer(r"!\[", text):
+            depth = 1
+            pos = start.end()
+            while pos < len(text) and text[pos] not in "\r\n":
+                if text[pos] == "\\":
+                    pos += 2
+                    continue
+                if text[pos] == "[":
+                    depth += 1
+                elif text[pos] == "]":
+                    depth -= 1
+                    if depth == 0:
+                        match = destination.match(text, pos + 1)
+                        if match:
+                            yield start.start(), text[start.end():pos], match.group(1)
+                        break
+                pos += 1
+
     def check_images(self, masked: list[str]) -> None:
         text = "\n".join(masked)
-        for m in re.finditer(r"!\[([^\]\n]*)\]\(\s*<?([^)\s>]+)>?(?:\s+(?:\"([^\"]*)\"|'([^']*)'))?\s*\)", text):
-            ln = self.line_of(text, m.start())
-            alt, src = m.group(1), m.group(2)
+        for offset, alt, src in self.markdown_images(text):
+            ln = self.line_of(text, offset)
             if not alt.strip():
                 self.add(ln, "error", "img-alt", f"图片缺少 alt：{src}（描述图要表达的结论）")
             self.check_ref(ln, src)
@@ -354,7 +375,7 @@ class Checker:
             vis = re.sub(r"(?<![\\$\w])\$(?![\s$])[^$\n]+?(?<![\s\\])\$(?![\d$])", "X", vis)
             vis = re.sub(r"^\s*[-*]\s+", "", vis).replace("**", "").replace("`", "").strip()
             if len(vis) > 180:
-                self.add(i, "warning", "ppt-bold-bullet", f"单条列表过长（当前 {len(vis)} 字，建议 <= 180 字），请拆写为自然段落或短条目")
+                self.add(i, "info", "ppt-bold-bullet", f"单条列表过长（当前 {len(vis)} 字，建议 <= 180 字），请拆写为自然段落或短条目")
 
         inline_text = "\n".join(self.unmasked_inline)
         inline_text = re.sub(r"^\s*(?:import|export)\s.*$", blank, inline_text, flags=re.M)

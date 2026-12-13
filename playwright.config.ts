@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// Keep test traffic separate from Astro's default development server.
+const PORT = 4590;
 const baseURL = process.env.WISP_BASE_URL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -17,7 +18,7 @@ export default defineConfig({
     : {
         command: `pnpm build && pnpm preview --port ${PORT} --ignore-lock`,
         url: `http://localhost:${PORT}`,
-        reuseExistingServer: !process.env.CI,
+        reuseExistingServer: false,
         timeout: 300_000,
       },
   projects: [

@@ -235,12 +235,20 @@ def test_quote_mixed_warning(site, write_post, check):
     assert "quote-mixed" not in rules(check(p_ok, site))
 
 
-def test_ppt_bold_bullet_warning(site, write_post, check):
+def test_image_alt_with_array_and_escaped_bracket(site, write_post, check):
+    label = r"![上区 [3, 8]，下区 a\]b](./diagrams/missing.drawio '图 1：示例')"
+    assert list(check_post.Checker.markdown_images(label)) == [(0, label[2:label.index("](")], "./diagrams/missing.drawio")]
+    p = write_post("arrays", fm() + label + "\n")
+    assert any("missing.drawio" in f.message and f.level == "error" for f in check(p, site))
+
+
+def test_ppt_bold_bullet_advice(site, write_post, check):
     mid_desc = "这" * 110
     long_desc = "这" * 185
     p = write_post("x", fm() + f"- **核心矛盾**：{long_desc}\n- **适中条目**：{mid_desc}\n- **短条目**：只写一句话。\n")
     f = [x for x in check(p, site) if x.rule == "ppt-bold-bullet"]
-    assert len(f) == 1 and f[0].level == "warning"
+    assert len(f) == 1 and f[0].level == "info"
+    assert check_post.main(["x", "--strict", "--root", str(site)]) == 0
 
 
 def test_backtick_number_warning(site, write_post, check):

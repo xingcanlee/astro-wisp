@@ -11,7 +11,34 @@ import { describe, expect, it } from 'vitest';
 import { findUv, PACKAGE_ROOT, SKILL_CLI } from './cli.ts';
 
 const DIR = join(PACKAGE_ROOT, 'tests', 'fixtures', 'diagrams');
-const read = (f: string) => readFileSync(join(DIR, f), 'utf8');
+const read = (f: string) => readFileSync(join(DIR, f), 'utf8').replaceAll('\r\n', '\n');
+
+// Chromium 在 Windows 上测得的字宽不同。只替换文本度量，保留中心坐标和全部其他属性。
+function expectedScene() {
+  const source = read('hand-attention.excalidraw');
+  if (process.platform !== 'win32') return source;
+  const scene = JSON.parse(source);
+  const metricsPath = join(
+    PACKAGE_ROOT,
+    'skills',
+    'wisp-diagram',
+    'scripts',
+    'tests',
+    'fixtures',
+    'e2e',
+    'hand-attention.win32-metrics.json',
+  );
+  const metrics: Record<string, { x: number; width: number }> = JSON.parse(
+    readFileSync(metricsPath, 'utf8'),
+  );
+  for (const [id, { x, width }] of Object.entries(metrics)) {
+    const el = scene.elements.find((item: { id: string }) => item.id === id);
+    expect(el.type).toBe('text');
+    expect(x + width / 2).toBeCloseTo(el.x + el.width / 2, 10);
+    Object.assign(el, { x, width });
+  }
+  return JSON.stringify(scene, null, 2) + '\n';
+}
 const HUES = ['blue', 'amber', 'green', 'rose', 'violet', 'teal', 'orange', 'slate'];
 
 const OUTPUTS = [
@@ -119,9 +146,7 @@ describe.skipIf(!process.env.WISP_DIAGRAM_E2E)(
         '-o',
         join(tmp, 'hand-attention.excalidraw'),
       ]);
-      expect(readFileSync(join(tmp, 'hand-attention.excalidraw'), 'utf8')).toBe(
-        read('hand-attention.excalidraw'),
-      );
+      expect(readFileSync(join(tmp, 'hand-attention.excalidraw'), 'utf8')).toBe(expectedScene());
     }, 300_000);
 
     it('hand 与 clean（browser 导出）都与已提交产物逐字节一致', () => {
